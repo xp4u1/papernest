@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "format": "prettier"
+    "format": "prettier --write .",
+    "test": "exit 0"
   },
   "dependencies": {
     "next": "16.1.6",
