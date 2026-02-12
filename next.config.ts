@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-const { withAuth } = require("better-auth");
 
 const nextConfig: NextConfig = {
   /* config options here */
