@@ -6,6 +6,7 @@ Thank you for your interest in contributing to the Papernest! Feel free to open 
 
 - [Node.js](https://nodejs.org/) (version >=20)
 - [pnpm](https://pnpm.io/)
+- [Docker](https://www.docker.com/)
 
 ## Getting Started
 
@@ -22,7 +23,20 @@ Thank you for your interest in contributing to the Papernest! Feel free to open 
    pnpm install
    ```
 
-3. Start the development server:
+3. Configure database connection:
+
+   ```bash
+   cp .env.template .env
+   ```
+
+   Generate a strong password (for example `openssl rand -hex 32`), update the `your_password` entries in `.env`, then start the database and create the tables:
+
+   ```bash
+   docker compose up -d
+   pnpm exec drizzle-kit push
+   ```
+
+4. Start the development server:
 
    ```bash
    pnpm dev
@@ -44,6 +58,16 @@ pnpm test      # Run tests
 
 1. Start the development server (`pnpm dev`)
 2. Open <http://localhost:3000> in your browser
+
+### Database
+
+Database interactions are handled by [Drizzle ORM](https://orm.drizzle.team/docs/overview). If you modify the schema (`db/schema.ts`), ensure your development database has the latest migrations applied and generate new migrations for your changes.
+
+```bash
+pnpm exec drizzle-kit generate   # Generate migrations
+pnpm exec drizzle-kit migrate    # Migrate database
+pnpm exec drizzle-kit studio     # Interactive editor
+```
 
 ## Code Style
 
