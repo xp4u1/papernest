@@ -36,7 +36,12 @@ Thank you for your interest in contributing to the Papernest! Feel free to open 
    pnpm exec drizzle-kit push
    ```
 
-4. Start the development server:
+4. Configure OAuth:
+
+   Create a better-auth secret (for example `openssl rand -hex 32`) and add it to your `.env` file.
+   To use the Google social provider you need to follow the setup steps from the [better-auth documentation](https://better-auth.com/docs/authentication/google) and add the client id and client secret to your `.env` file.
+
+5. Start the development server:
 
    ```bash
    pnpm dev
