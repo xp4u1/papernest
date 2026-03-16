@@ -1,4 +1,6 @@
+import { db } from "@/db";
 import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 
 function requireAuthSecret(): string {
@@ -25,4 +27,7 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     },
   },
+  database: drizzleAdapter(db, {
+    provider: "pg",
+  }),
 });
