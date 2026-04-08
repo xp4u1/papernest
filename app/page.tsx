@@ -1,15 +1,33 @@
-import { db } from "../db";
+import { db } from "@/db";
+import { getCoverURL, populateBookByISBN } from "@/lib/library";
 
 export default async function Home() {
-  const result = await db.query.test.findMany();
+  const books = await db.query.book.findMany();
+
+  await populateBookByISBN("9781798421383");
+  await populateBookByISBN("9781848549562");
+  await populateBookByISBN("978-3-453-31716-1");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      {result.length > 0 && (
-        <p>{result.map((result) => result.content).join(", ")}</p>
-      )}
+    <div className="flex flex-col gap-15 min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+      <div className="flex gap-3 items-center">
+        {books.map((book) => (
+          <div
+            key={book.id}
+            className="rounded-md flex flex-col text-center gap-5"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="max-w-40 rounded-md"
+              src={getCoverURL(book.cover!, "M")}
+              alt="book cover"
+            />
+            <h1 className="font-bold">{book.title}</h1>
+          </div>
+        ))}
 
-      {result.length == 0 && <p>Empty database</p>}
+        {books.length == 0 && <p>Keine Bücher in der Datenbank</p>}
+      </div>
     </div>
   );
 }

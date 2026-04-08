@@ -1,10 +1,21 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  integer,
+  index,
+  primaryKey,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const test = pgTable("test", {
   id: text().primaryKey(),
   content: text().notNull(),
 });
+
+// Auth data
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -94,5 +105,103 @@ export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
     references: [user.id],
+  }),
+}));
+
+// Library data
+
+export const book = pgTable(
+  "book",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    openlibraryWorkKey: text("openlibrary_work_key").notNull(),
+    openlibraryEditionKey: text("openlibrary_edition_key").unique().notNull(),
+    isbn10: text("isbn_10").unique(),
+    isbn13: text("isbn_13").unique(),
+
+    title: text("title").notNull(),
+    description: text("description"),
+    series: text("series"), // todo: maybe parse this to make it queryable
+    subjects: text("subjects").array(),
+    subjectPeople: text("subject_people").array(),
+    subjectPlaces: text("subject_places").array(),
+    subjectTimes: text("subject_times").array(),
+    cover: text("cover"),
+    publishedDate: text("published_date"),
+    pages: integer("pages"),
+    physicalFormat: text("physical_format"),
+    language: text("language"),
+    publishers: text("publishers")
+      .array()
+      .default(sql`ARRAY[]::text[]`),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("book_openlibrary_work_key_idx").on(table.openlibraryWorkKey),
+    index("book_isbn10_idx").on(table.isbn10),
+    index("book_isbn13_idx").on(table.isbn13),
+    index("book_title_idx").on(table.title),
+  ],
+);
+
+export const author = pgTable(
+  "author",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    openlibraryKey: text("openlibrary_key").unique().notNull(),
+    name: text("name").notNull(),
+    aliases: text("aliases")
+      .array()
+      .default(sql`ARRAY[]::text[]`),
+    bio: text("bio"),
+    birthDate: text("birth_date"),
+    deathDate: text("death_date"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("author_name_idx").on(table.name)],
+);
+
+export const bookAuthor = pgTable(
+  "book_author",
+  {
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => author.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bookId, table.authorId] }),
+    index("book_author_book_id_idx").on(table.bookId),
+    index("book_author_author_id_idx").on(table.authorId),
+  ],
+);
+
+export const bookRelations = relations(book, ({ many }) => ({
+  authors: many(bookAuthor),
+}));
+
+export const authorRelations = relations(author, ({ many }) => ({
+  books: many(bookAuthor),
+}));
+
+export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
+  book: one(book, {
+    fields: [bookAuthor.bookId],
+    references: [book.id],
+  }),
+  author: one(author, {
+    fields: [bookAuthor.authorId],
+    references: [author.id],
   }),
 }));
