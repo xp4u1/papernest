@@ -36,6 +36,7 @@ import { populateBookByISBN, isValidISBN, getCoverURL } from "./library";
 describe("library.ts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal("fetch", fetchMock);
     fetchMock.mockReset();
     dbMock.insert.mockReset();
     dbMock.query.book.findFirst.mockReset();
