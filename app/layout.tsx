@@ -73,7 +73,9 @@ export default function RootLayout({
             </DropdownMenu>
           </div>
         </nav>
-        <div className="flex-1 bg-zinc-50 px-28 py-10">{children}</div>
+        <div className="flex-1 bg-zinc-50 dark:bg-black px-28 py-10">
+          {children}
+        </div>
       </body>
     </html>
   );
