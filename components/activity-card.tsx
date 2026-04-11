@@ -1,6 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
 
