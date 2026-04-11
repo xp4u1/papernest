@@ -4,7 +4,7 @@ import { book } from "@/db/schema";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
-export default async function BooksPage() {
+export default async function BookshelfPage() {
   const books = await db.query.book.findMany({ orderBy: book.title });
 
   return (

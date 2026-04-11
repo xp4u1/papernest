@@ -43,7 +43,7 @@ export default function RootLayout({
           <div className="flex gap-6">
             <Link href="/home">Home</Link>
             <Link href="/profile">Profil</Link>
-            <Link href="/books">Bücher</Link>
+            <Link href="/bookshelf">Bücher</Link>
             <Link href="/forum">Forum</Link>
           </div>
           <div>
