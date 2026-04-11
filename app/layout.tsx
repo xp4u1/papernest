@@ -38,11 +38,11 @@ export default function RootLayout({
       <body className="antialiased min-h-screen flex flex-col">
         <nav className="flex justify-between items-center p-4 border-b-2 border-foreground/10 text-sm">
           <h1 className="text-xl font-bold font-heading">
-            <Link href={"/home"}>Papernest</Link>
+            <Link href="/home">Papernest</Link>
           </h1>
           <div className="flex gap-6">
             <Link href="/home">Home</Link>
-            <Link href="/profile">Profil</Link>
+            <Link href="/user/test">Profil</Link>
             <Link href="/bookshelf">Bücher</Link>
             <Link href="/forum">Forum</Link>
           </div>
