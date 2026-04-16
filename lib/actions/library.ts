@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { userLib, readingStatusEnum } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { populateBookByISBN, isValidISBN } from "@/lib/library";
 
 type ReadingStatus = (typeof readingStatusEnum.enumValues)[number];
 
@@ -33,8 +34,10 @@ export async function addBookToLibrary(bookId: number, status: ReadingStatus) {
 }
 
 export async function getUserLibrary() {
-  // TODO: remove this before commit
-  const userId = "testuser1";
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  const userId = session.user.id;
 
   const entries = await db.query.userLib.findMany({
     where: (fields) => eq(fields.userId, userId),
@@ -57,8 +60,10 @@ export async function getUserLibrary() {
 export async function removeBookFromLibrary(
   entryId: number,
 ): Promise<{ success: true } | { success: false; error: string }> {
-  // TODO: remove this before commit
-  const userId = "testuser1";
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  const userId = session.user.id;
 
   const existing = await db.query.userLib.findFirst({
     where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
@@ -77,8 +82,10 @@ export async function updateReadingStatus(
   entryId: number,
   status: ReadingStatus,
 ): Promise<{ success: true } | { success: false; error: string }> {
-  // TODO: remove this before commit
-  const userId = "testuser1";
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  const userId = session.user.id;
 
   const existing = await db.query.userLib.findFirst({
     where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
@@ -91,4 +98,23 @@ export async function updateReadingStatus(
   await db.update(userLib).set({ status }).where(eq(userLib.id, entryId));
 
   return { success: true };
+}
+
+export async function searchBookByISBN(
+  isbn: string,
+): Promise<{ success: true; data: Awaited<ReturnType<typeof populateBookByISBN>> } | { success: false; error: string }> {
+  
+
+  const cleanISBN = isbn.replace(/[-\s]/g, "");
+
+  if (!isValidISBN(cleanISBN)) {
+    return { success: false, error: "Ungültige ISBN" };
+  }
+
+  try {
+    const book = await populateBookByISBN(cleanISBN);
+    return { success: true, data: book };
+  } catch {
+    return { success: false, error: "Buch nicht gefunden" };
+  }
 }
