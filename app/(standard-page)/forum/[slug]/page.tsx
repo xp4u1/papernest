@@ -1,56 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { getPostWithNestedComments, NestedComment } from "@/lib/forum";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { getPostWithNestedComments } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
-import { Reply } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
-export function Comment({ comment }: { comment: NestedComment }) {
-  return (
-    <Card key={comment.id}>
-      <CardHeader>
-        <div className="flex-1 flex gap-3 items-center">
-          <Link href={"/user/" + comment.username}>
-            <Avatar>
-              <AvatarFallback>
-                {comment.username.at(0)?.toUpperCase()}
-              </AvatarFallback>
-              <AvatarImage src={comment.image!}></AvatarImage>
-            </Avatar>
-          </Link>
-
-          <Link className="text-primary" href={"/user/" + comment.username}>
-            {comment.username}
-          </Link>
-
-          <p className="text-muted-foreground end">
-            {relativeTimestamp(comment.createdAt)}
-          </p>
-
-          <div className="flex-1" />
-
-          <Button variant="ghost">
-            <Reply />
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <p>{comment.content}</p>
-
-        {comment.replies.map((reply) => (
-          <Comment key={reply.id} comment={reply} />
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
+import Comment from "./comment";
+import Form from "next/form";
+import { createComment } from "./actions";
 
 export default async function ForumPostPage({
   params,
@@ -101,10 +59,21 @@ export default async function ForumPostPage({
         <CardContent className="space-y-3">
           <p>{post.post.content}</p>
         </CardContent>
-        <CardFooter className="flex justify-end">
-          <Button color="primary">Kommentieren</Button>
-        </CardFooter>
       </Card>
+
+      <Form action={createComment} className="flex flex-col gap-5">
+        <input name="postId" value={post.post.id} type="hidden" />
+
+        <Textarea
+          name="text"
+          placeholder="Beteilige dich an der Unterhaltung"
+          className="bg-secondary"
+        ></Textarea>
+
+        <div className="flex w-full justify-end">
+          <Button color="primary">Kommentieren</Button>
+        </div>
+      </Form>
 
       <h1 className="font-bold font-heading text-lg mt-10">Antworten</h1>
 
