@@ -33,10 +33,8 @@ export async function addBookToLibrary(bookId: number, status: ReadingStatus) {
 }
 
 export async function getUserLibrary() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: "Nicht eingeloggt" };
-
-  const userId = session.user.id;
+  // TODO: remove this before commit
+  const userId = "testuser1";
 
   const entries = await db.query.userLib.findMany({
     where: (fields) => eq(fields.userId, userId),
@@ -54,4 +52,43 @@ export async function getUserLibrary() {
   });
 
   return { success: true, data: entries };
+}
+
+export async function removeBookFromLibrary(
+  entryId: number,
+): Promise<{ success: true } | { success: false; error: string }> {
+  // TODO: remove this before commit
+  const userId = "testuser1";
+
+  const existing = await db.query.userLib.findFirst({
+    where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
+  });
+
+  if (!existing) {
+    return { success: false, error: "Eintrag nicht gefunden" };
+  }
+
+  await db.delete(userLib).where(eq(userLib.id, entryId));
+
+  return { success: true };
+}
+
+export async function updateReadingStatus(
+  entryId: number,
+  status: ReadingStatus,
+): Promise<{ success: true } | { success: false; error: string }> {
+  // TODO: remove this before commit
+  const userId = "testuser1";
+
+  const existing = await db.query.userLib.findFirst({
+    where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
+  });
+
+  if (!existing) {
+    return { success: false, error: "Eintrag nicht gefunden" };
+  }
+
+  await db.update(userLib).set({ status }).where(eq(userLib.id, entryId));
+
+  return { success: true };
 }

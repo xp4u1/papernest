@@ -3,10 +3,6 @@ import { getUserLibrary } from "@/lib/actions/library";
 export default async function LibraryPage() {
   const result = await getUserLibrary();
 
-  if (!result.success) {
-    return <p>{result.error}</p>;
-  }
-
   if (!result.success || !result.data) {
     return <p>{result.error}</p>;
   }
