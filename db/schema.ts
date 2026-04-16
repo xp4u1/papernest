@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   pgTable,
+  pgEnum,
   text,
   timestamp,
   boolean,
@@ -8,8 +9,15 @@ import {
   index,
   primaryKey,
   foreignKey,
+  unique,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+export const readingStatusEnum = pgEnum("reading_status", [
+  "reading",
+  "completed",
+  "want_to_read",
+]);
 
 export const test = pgTable("test", {
   id: text().primaryKey(),
@@ -91,9 +99,45 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+export const userLib = pgTable(
+  "userLib",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    status: readingStatusEnum("status").notNull().default("want_to_read"),
+    addedAt: timestamp("added_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("library_entry_user_book_unique").on(table.userId, table.bookId),
+    index("library_entry_user_id_idx").on(table.userId),
+    index("library_entry_book_id_idx").on(table.bookId),
+  ],
+);
+
+export const userLibRelations = relations(userLib, ({ one }) => ({
+  user: one(user, {
+    fields: [userLib.userId],
+    references: [user.id],
+  }),
+  book: one(book, {
+    fields: [userLib.bookId],
+    references: [book.id],
+  }),
+}));
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  libraryEntries: many(userLib),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -192,6 +236,7 @@ export const bookAuthor = pgTable(
 export const bookRelations = relations(book, ({ many }) => ({
   authors: many(bookAuthor),
   posts: many(post),
+  libraryEntries: many(userLib),
 }));
 
 export const authorRelations = relations(author, ({ many }) => ({
