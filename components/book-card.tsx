@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   RiMoreLine,
@@ -58,10 +59,11 @@ export function BookCard({ entry }: { entry: LibraryEntry }) {
     <div className="relative flex w-36 flex-col gap-2">
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
         {coverUrl ? (
-          <img
+          <Image
             src={coverUrl}
             alt={entry.book.title}
-            className="h-full w-full object-cover"
+            fill
+            className="object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -84,9 +86,7 @@ export function BookCard({ entry }: { entry: LibraryEntry }) {
                 <RiBookOpenLine />
                 Am Lesen
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleStatusChange("completed")}
-              >
+              <DropdownMenuItem onClick={() => handleStatusChange("completed")}>
                 <RiCheckLine />
                 Gelesen
               </DropdownMenuItem>

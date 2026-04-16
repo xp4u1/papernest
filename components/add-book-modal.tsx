@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { RiAddLine, RiSearchLine, RiBookOpenLine } from "@remixicon/react";
 import {
   Dialog,
@@ -117,10 +118,11 @@ export function AddBookModal() {
             <div className="flex gap-4">
               <div className="relative h-24 w-16 shrink-0 overflow-hidden bg-muted">
                 {coverUrl ? (
-                  <img
+                  <Image
                     src={coverUrl}
                     alt={preview.title}
-                    className="h-full w-full object-cover"
+                    fill
+                    className="object-cover"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-muted-foreground">
@@ -136,7 +138,9 @@ export function AddBookModal() {
                       key={opt.value}
                       onClick={() => setStatus(opt.value)}
                       className={`focus:outline-none transition-opacity ${
-                        status === opt.value ? "opacity-100" : "opacity-40 hover:opacity-70"
+                        status === opt.value
+                          ? "opacity-100"
+                          : "opacity-40 hover:opacity-70"
                       }`}
                     >
                       <StatusBadge status={opt.value} />

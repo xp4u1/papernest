@@ -102,9 +102,10 @@ export async function updateReadingStatus(
 
 export async function searchBookByISBN(
   isbn: string,
-): Promise<{ success: true; data: Awaited<ReturnType<typeof populateBookByISBN>> } | { success: false; error: string }> {
-  
-
+): Promise<
+  | { success: true; data: Awaited<ReturnType<typeof populateBookByISBN>> }
+  | { success: false; error: string }
+> {
   const cleanISBN = isbn.replace(/[-\s]/g, "");
 
   if (!isValidISBN(cleanISBN)) {
