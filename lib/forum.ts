@@ -18,6 +18,11 @@ export type NestedComment = {
 
 type FlatCommentRow = Omit<NestedComment, "replies">;
 
+type RawFlatCommentRow = Omit<FlatCommentRow, "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string;
+};
+
 export async function getPostWithNestedComments(postId: number) {
   const forumPost = await db.query.post.findFirst({
     where: (fields, { eq }) => eq(fields.id, postId),
@@ -36,7 +41,7 @@ export async function getPostWithNestedComments(postId: number) {
     return null;
   }
 
-  const result = await db.execute(sql<FlatCommentRow>`
+  const result = await db.execute(sql<RawFlatCommentRow>`
     WITH RECURSIVE comment_tree AS (
       SELECT
         c.id,
@@ -84,7 +89,16 @@ export async function getPostWithNestedComments(postId: number) {
     ORDER BY tree.path;
   `);
 
-  const flatComments = result.rows as FlatCommentRow[];
+  const toUtcDate = (value: string) => {
+    const isoLikeValue = value.includes("T") ? value : value.replace(" ", "T");
+    return new Date(`${isoLikeValue}Z`);
+  };
+
+  const flatComments = (result.rows as RawFlatCommentRow[]).map((row) => ({
+    ...row,
+    createdAt: toUtcDate(row.createdAt),
+    updatedAt: toUtcDate(row.updatedAt),
+  }));
   const commentById = new Map<number, NestedComment>();
   const rootComments: NestedComment[] = [];
 
