@@ -1,32 +1,37 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 
 export default function ForumEntryCard({
+  id,
   title,
-  accountName,
+  username,
+  image,
   ago,
 }: {
+  id: number;
   title: string;
-  accountName: string;
+  username: string;
+  image: string;
   ago: string;
 }) {
   return (
     <Card>
       <CardContent>
-        <Link href="/forum/test">
+        <Link href={"/forum/" + id}>
           <h1 className="font-heading text-lg">{title}</h1>
         </Link>
       </CardContent>
       <CardFooter className="flex">
         <Avatar size="sm" className="mr-3">
-          <AvatarFallback>{accountName.at(0)}</AvatarFallback>
+          <AvatarFallback>{username.at(0)?.toUpperCase()}</AvatarFallback>
+          <AvatarImage src={image} />
         </Avatar>
         <p>
-          <Link href={"/user/test"} className="font-bold text-primary">
-            {accountName}
+          <Link href={"/user/" + username} className="font-bold text-primary">
+            {username}
           </Link>{" "}
-          hat vor {ago} geantwortet
+          hat {ago} geantwortet
         </p>
       </CardFooter>
     </Card>
