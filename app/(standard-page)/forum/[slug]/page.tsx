@@ -7,6 +7,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { getPostWithNestedComments, NestedComment } from "@/lib/forum";
+import { relativeTimestamp } from "@/lib/utils";
 import { Reply } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export function Comment({ comment }: { comment: NestedComment }) {
           </Link>
 
           <p className="text-muted-foreground end">
-            {comment.createdAt.toLocaleString()}
+            {relativeTimestamp(comment.createdAt)}
           </p>
 
           <div className="flex-1" />
@@ -93,7 +94,7 @@ export default async function ForumPostPage({
             <div className="flex-1" />
 
             <p className="text-muted-foreground end">
-              {post.post.createdAt.toLocaleString()}
+              {relativeTimestamp(post.post.createdAt)}
             </p>
           </div>
         </CardHeader>
