@@ -22,12 +22,25 @@ export const auth = betterAuth({
   secret: requireAuthSecret(),
   plugins: [nextCookies()],
   socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    discord: {
+      clientId: process.env.DISCORD_CLIENT_ID || "",
+      clientSecret: process.env.DISCORD_CLIENT_SECRET || "",
+      mapProfileToUser: (profile) => {
+        return {
+          username: profile.username,
+        };
+      },
     },
   },
   database: drizzleAdapter(db, {
     provider: "pg",
   }),
+  user: {
+    additionalFields: {
+      username: {
+        type: "string",
+        input: false,
+      },
+    },
+  },
 });

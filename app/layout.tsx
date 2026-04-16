@@ -3,15 +3,7 @@ import { Inter, Roboto_Slab } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { LogOutIcon, SettingsIcon, UserIcon } from "lucide-react";
+import NavbarProfileAvatar from "@/components/navbar-profile-avatar";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -46,32 +38,7 @@ export default function RootLayout({
             <Link href="/bookshelf">Bücher</Link>
             <Link href="/forum">Forum</Link>
           </div>
-          <div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Avatar>
-                  {/* todo: add profile image from oauth provider here */}
-                  <AvatarImage src=""></AvatarImage>
-                  <AvatarFallback>PH</AvatarFallback>
-                </Avatar>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem>
-                  <UserIcon />
-                  Profil
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <SettingsIcon />
-                  Einstellungen
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive">
-                  <LogOutIcon />
-                  Abmelden
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <NavbarProfileAvatar />
         </nav>
         <div className="flex-1 bg-zinc-50 dark:bg-black">{children}</div>
       </body>
