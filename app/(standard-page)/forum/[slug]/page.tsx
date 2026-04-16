@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -6,58 +6,99 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { getPostWithNestedComments, NestedComment } from "@/lib/forum";
 import { Reply } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-export default function ForumPostPage() {
+export function Comment({ comment }: { comment: NestedComment }) {
+  return (
+    <Card key={comment.id}>
+      <CardHeader>
+        <div className="flex-1 flex gap-3 items-center">
+          <Link href={"/user/" + comment.username}>
+            <Avatar>
+              <AvatarFallback>
+                {comment.username.at(0)?.toUpperCase()}
+              </AvatarFallback>
+              <AvatarImage src={comment.image!}></AvatarImage>
+            </Avatar>
+          </Link>
+
+          <Link className="text-primary" href={"/user/" + comment.username}>
+            {comment.username}
+          </Link>
+
+          <p className="text-muted-foreground end">
+            {comment.createdAt.toLocaleString()}
+          </p>
+
+          <div className="flex-1" />
+
+          <Button variant="ghost">
+            <Reply />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <p>{comment.content}</p>
+
+        {comment.replies.map((reply) => (
+          <Comment key={reply.id} comment={reply} />
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default async function ForumPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const postId = Number.parseInt(slug);
+  if (!postId || Number.isNaN(postId)) {
+    notFound();
+  }
+
+  const post = await getPostWithNestedComments(postId);
+  if (!post) {
+    notFound();
+  }
+
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-bold font-heading text-lg">
-        [Spoiler] Der Wolf und die sieben jungen Geißlein - Diskussion
-      </h1>
+      <h1 className="font-bold font-heading text-lg">{post.post.title}</h1>
 
       <Card>
         <CardHeader>
           <div className="flex-1 flex gap-3 items-center">
-            <Link href="/user/test">
+            <Link href={"/user/" + post.post.user.username}>
               <Avatar>
-                <AvatarFallback>J</AvatarFallback>
+                <AvatarFallback>
+                  {post.post.user.username.at(0)?.toUpperCase()}
+                </AvatarFallback>
+                <AvatarImage src={post.post.user.image!}></AvatarImage>
               </Avatar>
             </Link>
 
-            <Link className="text-primary" href="/user/test">
-              Jacob
+            <Link
+              className="text-primary"
+              href={"/user/" + post.post.user.username}
+            >
+              {post.post.user.username}
             </Link>
 
             <div className="flex-1" />
 
-            <p className="text-muted-foreground end">vor 15 min</p>
+            <p className="text-muted-foreground end">
+              {post.post.createdAt.toLocaleString()}
+            </p>
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p>
-            Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam
-            nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam
-            erat, sed diam voluptua. At vero eos et accusam et justo duo dolores
-            et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est
-            Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur
-            sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore
-            et dolore magna aliquyam erat, sed diam voluptua. At vero eos et
-            accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren,
-            no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum
-            dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-            tempor invidunt ut labore et dolore magna aliquyam erat, sed diam
-            voluptua. At vero eos et accusam et justo duo dolores et ea rebum.
-            Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum
-            dolor sit amet.
-          </p>
-          <p>
-            Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse
-            molestie consequat, vel illum dolore eu feugiat nulla facilisis at
-            vero eros et accumsan et iusto odio dignissim qui blandit praesent
-            luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
-            Lorem ipsum dolor sit amet, consectetuer
-          </p>
+          <p>{post.post.content}</p>
         </CardContent>
         <CardFooter className="flex justify-end">
           <Button color="primary">Kommentieren</Button>
@@ -66,84 +107,9 @@ export default function ForumPostPage() {
 
       <h1 className="font-bold font-heading text-lg mt-10">Antworten</h1>
 
-      <Card>
-        <CardHeader>
-          <div className="flex-1 flex gap-3 items-center">
-            <Link href="/user/test">
-              <Avatar>
-                <AvatarFallback>W</AvatarFallback>
-              </Avatar>
-            </Link>
-
-            <Link className="text-primary" href="/user/test">
-              Wilhelm
-            </Link>
-
-            <p className="text-muted-foreground end">vor 10 min</p>
-
-            <div className="flex-1" />
-
-            <Button variant="ghost">
-              <Reply />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <div className="flex-1 flex gap-3 items-center">
-            <Link href="/user/test">
-              <Avatar>
-                <AvatarFallback>J</AvatarFallback>
-              </Avatar>
-            </Link>
-
-            <Link className="text-primary" href="/user/test">
-              Jacob
-            </Link>
-
-            <p className="text-muted-foreground end">vor 11 min</p>
-
-            <div className="flex-1" />
-
-            <Button variant="ghost">
-              <Reply />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <div className="flex-1 flex gap-3 items-center">
-            <Link href="/user/test">
-              <Avatar>
-                <AvatarFallback>D</AvatarFallback>
-              </Avatar>
-            </Link>
-
-            <Link className="text-primary" href="/user/test">
-              Dorothea
-            </Link>
-
-            <p className="text-muted-foreground end">vor 13 min</p>
-
-            <div className="flex-1" />
-
-            <Button variant="ghost">
-              <Reply />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
-        </CardContent>
-      </Card>
+      {post.comments.map((comment) => (
+        <Comment key={comment.id} comment={comment} />
+      ))}
     </div>
   );
 }
