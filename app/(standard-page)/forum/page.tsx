@@ -10,8 +10,24 @@ import { comment, post, user } from "@/db/schema";
 import { relativeTimestamp } from "@/lib/utils";
 import { desc, eq } from "drizzle-orm";
 import { Search } from "lucide-react";
+import Link from "next/link";
 
-export default async function ForumPage() {
+const DEFAULT_LIMIT = 4;
+const LOAD_MORE_STEP = 4;
+
+export default async function ForumPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ limit?: string | string[] }>;
+}) {
+  const { limit: limitParam } = (await searchParams) ?? {};
+  const requestedLimit = Array.isArray(limitParam) ? limitParam[0] : limitParam;
+  const parsedLimit = Number.parseInt(requestedLimit ?? "", 10);
+  const limit =
+    Number.isFinite(parsedLimit) && parsedLimit > 0
+      ? parsedLimit
+      : DEFAULT_LIMIT;
+
   const latestCommentPerPost = db
     .selectDistinctOn([comment.postId], {
       id: comment.id,
@@ -35,11 +51,11 @@ export default async function ForumPage() {
     .innerJoin(post, eq(latestCommentPerPost.postId, post.id))
     .innerJoin(user, eq(latestCommentPerPost.userId, user.id))
     .orderBy(desc(latestCommentPerPost.createdAt))
-    .limit(4);
+    .limit(limit);
 
   const newlyCreated = await db.query.post.findMany({
     orderBy: desc(post.createdAt),
-    limit: 4,
+    limit,
     columns: {
       id: true,
       title: true,
@@ -104,6 +120,16 @@ export default async function ForumPage() {
             />
           ))}
         </div>
+
+        {(recentlyActive.length === limit || newlyCreated.length === limit) && (
+          <div className="flex justify-center mt-2">
+            <Button asChild variant="outline" className="px-4">
+              <Link href={`/forum?limit=${limit + LOAD_MORE_STEP}`}>
+                Mehr Beiträge laden
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
