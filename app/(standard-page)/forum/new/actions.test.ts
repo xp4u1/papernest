@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { dbMock, getSessionMock, headersMock, redirectMock } = vi.hoisted(
+  () => ({
+    dbMock: {
+      insert: vi.fn(),
+    },
+    getSessionMock: vi.fn(),
+    headersMock: vi.fn(),
+    redirectMock: vi.fn(),
+  }),
+);
+
+vi.mock("@/db", () => ({
+  db: dbMock,
+}));
+
+vi.mock("@/db/schema", () => ({
+  post: { id: 1 },
+}));
+
+vi.mock("@/lib/auth", () => ({
+  auth: {
+    api: {
+      getSession: getSessionMock,
+    },
+  },
+}));
+
+vi.mock("next/headers", () => ({
+  headers: headersMock,
+}));
+
+vi.mock("next/navigation", () => ({
+  redirect: redirectMock,
+}));
+
+import { createPost } from "./actions";
+
+describe("createPost", () => {
+  let valuesMock: ReturnType<typeof vi.fn>;
+  let returningMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    headersMock.mockResolvedValue(new Headers());
+    valuesMock = vi.fn();
+    returningMock = vi.fn().mockResolvedValue([{ id: 123 }]);
+
+    dbMock.insert.mockReturnValue({
+      values: valuesMock.mockReturnValue({
+        returning: returningMock,
+      }),
+    });
+  });
+
+  it("creates a post with trimmed fields and redirects to the new post", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "session-id" },
+      user: { id: "user-id" },
+    });
+
+    const formData = new FormData();
+    formData.set("title", "  New post  ");
+    formData.set("content", "  Post body  ");
+
+    await createPost(formData);
+
+    expect(dbMock.insert).toHaveBeenCalledTimes(1);
+    expect(dbMock.insert).toHaveBeenCalledWith({ id: 1 });
+    expect(valuesMock).toHaveBeenCalledWith({
+      title: "New post",
+      content: "Post body",
+      userId: "user-id",
+    });
+    expect(returningMock).toHaveBeenCalledWith({ id: 1 });
+    expect(redirectMock).toHaveBeenCalledWith("/forum/123");
+  });
+
+  it("does nothing for unauthenticated users", async () => {
+    getSessionMock.mockResolvedValue(null);
+
+    const formData = new FormData();
+    formData.set("title", "Title");
+    formData.set("content", "Content");
+
+    await createPost(formData);
+
+    expect(dbMock.insert).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the title is missing", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "session-id" },
+      user: { id: "user-id" },
+    });
+
+    const formData = new FormData();
+    formData.set("content", "Content");
+
+    await createPost(formData);
+
+    expect(dbMock.insert).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the content is missing", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "session-id" },
+      user: { id: "user-id" },
+    });
+
+    const formData = new FormData();
+    formData.set("title", "Title");
+
+    await createPost(formData);
+
+    expect(dbMock.insert).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+});
