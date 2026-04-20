@@ -85,8 +85,8 @@ export default async function ForumPage({
   return (
     <div className="flex gap-15">
       <div className="w-64 flex flex-col gap-5">
-        <Button color="primary" className="p-5">
-          <p className="">Beitrag erstellen</p>
+        <Button asChild color="primary" className="p-5">
+          <Link href="/forum/new">Beitrag erstellen</Link>
         </Button>
 
         <form action="/forum" method="get">
