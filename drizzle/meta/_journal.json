@@ -36,6 +36,13 @@
       "when": 1776362163860,
       "tag": "0004_strong_aqueduct",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1776723162731,
+      "tag": "0005_wet_eternals",
+      "breakpoints": true
     }
   ]
 }

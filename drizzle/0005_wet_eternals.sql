@@ -1,0 +1,2 @@
+ALTER TABLE "post" ADD COLUMN "book_id" integer;--> statement-breakpoint
+ALTER TABLE "post" ADD CONSTRAINT "post_book_id_book_id_fk" FOREIGN KEY ("book_id") REFERENCES "public"."book"("id") ON DELETE cascade ON UPDATE no action;
