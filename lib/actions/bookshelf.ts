@@ -37,31 +37,7 @@ export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   return { success: true };
 }
 
-export async function getUserLibrary() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: "Nicht eingeloggt" };
-
-  const userId = session.user.id;
-
-  const entries = await db.query.bookshelfEntry.findMany({
-    where: (fields) => eq(fields.userId, userId),
-    with: {
-      book: {
-        with: {
-          authors: {
-            with: {
-              author: true,
-            },
-          },
-        },
-      },
-    },
-  });
-
-  return { success: true, data: entries };
-}
-
-export async function removeBookFromLibrary(
+export async function removeFromBookshelf(
   entryId: number,
 ): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth.api.getSession({ headers: await headers() });
