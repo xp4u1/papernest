@@ -34,6 +34,12 @@ export async function getPostWithNestedComments(postId: number) {
           image: true,
         },
       },
+      book: {
+        columns: {
+          id: true,
+          title: true,
+        },
+      },
     },
   });
 
