@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { AddBookModal } from "./add-book-modal";
 import { readingStatusLabels } from "@/db/schema";
+import { redirect } from "next/navigation";
 
 export default async function BookshelfPage() {
   const session = await auth.api.getSession({
@@ -12,7 +13,7 @@ export default async function BookshelfPage() {
   });
 
   if (!session?.session) {
-    return;
+    redirect("/login");
   }
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
