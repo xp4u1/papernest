@@ -2,13 +2,45 @@ import PageContainer from "@/app/(standard-page)/layout";
 import ProfileBanner from "@/app/user/[slug]/profile-banner";
 import ActivityCard from "@/components/activity-card";
 import { Card, CardContent } from "@/components/ui/card";
+import { db } from "@/db";
+import { getCoverURL } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-export default function UserPage() {
+export default async function UserPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const parsedUserId = decodeURIComponent(slug).trim();
+
+  const user = await db.query.user.findFirst({
+    where: (fields, { eq }) => eq(fields.username, parsedUserId),
+    columns: {
+      id: true,
+      username: true,
+      image: true,
+    },
+  });
+  if (!user) return notFound();
+
+  const bookshelfEntries = await db.query.bookshelfEntry.findMany({
+    where: (fields, { eq, and, not }) =>
+      and(eq(fields.userId, user.id), not(eq(fields.status, "want_to_read"))),
+    with: {
+      book: {
+        columns: {
+          cover: true,
+        },
+      },
+    },
+  });
+
   return (
     <div>
-      <ProfileBanner name="Paul" />
+      <ProfileBanner name={user.username} profileImage={user.image!} />
 
       <PageContainer>
         <div className="flex gap-15 justify-between">
@@ -33,14 +65,20 @@ export default function UserPage() {
               Bücherregal
             </h1>
 
-            <section className="flex flex-wrap gap-3">
-              {Array.from({ length: 23 }, (_, i) => (
-                <div
-                  key={i}
-                  className="w-32 h-44 bg-zinc-100 dark:bg-zinc-950 border-2 border-border"
-                />
-              ))}
-            </section>
+            <Card>
+              <CardContent className="flex flex-wrap gap-3">
+                {bookshelfEntries.map((entry) => (
+                  <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getCoverURL(entry.book.cover!, "M")}
+                      alt="book cover"
+                      className="max-h-32 w-auto"
+                    />
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
           </section>
 
           <section className="min-w-150 flex flex-col gap-5">
@@ -49,7 +87,13 @@ export default function UserPage() {
             <Card>
               <CardContent className="flex gap-5 justify-around">
                 <div className="flex flex-col content-center text-center w-[40%]">
-                  <p className="text-primary font-bold text-3xl">142</p>
+                  <p className="text-primary font-bold text-3xl">
+                    {
+                      bookshelfEntries.filter(
+                        (entry) => entry.status === "completed",
+                      ).length
+                    }
+                  </p>
                   <p className="">Bücher gelesen</p>
                 </div>
 
