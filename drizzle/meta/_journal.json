@@ -29,13 +29,6 @@
       "when": 1776350017856,
       "tag": "0003_amused_dracula",
       "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1776103386658,
-      "tag": "0004_awesome_daredevil",
-      "breakpoints": true
     }
   ]
 }
