@@ -1,5 +1,6 @@
 import { db } from "@/db";
-import { getCoverURL, populateBookByISBN } from "@/lib/library";
+import { populateBookByISBN } from "@/lib/library";
+import { getCoverURL } from "@/lib/utils";
 
 export default async function Home() {
   const books = await db.query.book.findMany();
