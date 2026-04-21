@@ -29,6 +29,27 @@
       "when": 1776350017856,
       "tag": "0003_amused_dracula",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1776362163860,
+      "tag": "0004_strong_aqueduct",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1776723162731,
+      "tag": "0005_wet_eternals",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1776789304289,
+      "tag": "0006_slim_power_man",
+      "breakpoints": true
     }
   ]
 }
