@@ -2,12 +2,14 @@ import ForumEntryCard from "@/components/forum-entry-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
-import { post } from "@/db/schema";
-import { getCoverURL } from "@/lib/library";
-import { relativeTimestamp } from "@/lib/utils";
-import { desc, eq } from "drizzle-orm";
+import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
+import { auth } from "@/lib/auth";
+import { relativeTimestamp, getCoverURL } from "@/lib/utils";
+import { and, desc, eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BookshelfCard from "./bookshelf-card";
 
 const DEFAULT_LIMIT = 3;
 const LOAD_MORE_STEP = 3;
@@ -64,6 +66,18 @@ export default async function BookPage({
       },
     },
   });
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const bookshelf: BookshelfEntry | undefined = session
+    ? await db.query.bookshelfEntry.findFirst({
+        where: and(
+          eq(bookshelfEntry.bookId, book.id),
+          eq(bookshelfEntry.userId, session.user.id),
+        ),
+      })
+    : undefined;
 
   return (
     <div>
@@ -128,7 +142,11 @@ export default async function BookPage({
           )}
 
           <div className="flex justify-end mt-2">
-            <Button asChild className="px-4">
+            <Button
+              asChild
+              variant={bookshelf ? "default" : "outline"}
+              className="px-4"
+            >
               <Link href={`/forum/new?book=${book.id}`}>
                 Neuen Beitrag erstellen
               </Link>
@@ -136,9 +154,12 @@ export default async function BookPage({
           </div>
         </div>
 
-        <div className="max-w-120 flex flex-col gap-5">
+        <div className="max-w-120 min-w-80 flex flex-col gap-5">
+          <h1 className="font-bold font-heading text-lg mt-10">Bücherregal</h1>
+          <BookshelfCard bookId={book.id} bookshelfEntry={bookshelf} />
+
           <h1 className="font-bold font-heading text-lg mt-10">Details</h1>
-          <Card className="max-w-200">
+          <Card>
             <CardContent className="flex flex-col gap-3">
               {book.publishedDate && (
                 <div>
@@ -185,7 +206,7 @@ export default async function BookPage({
           </Card>
 
           <h1 className="font-bold font-heading text-lg mt-10">Themen</h1>
-          <Card className="max-w-200">
+          <Card>
             <CardContent className="flex flex-col gap-3">
               {book.subjectPeople && (
                 <div>

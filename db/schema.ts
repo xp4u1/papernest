@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   pgTable,
+  pgEnum,
   text,
   timestamp,
   boolean,
@@ -8,6 +9,7 @@ import {
   index,
   primaryKey,
   foreignKey,
+  unique,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -94,6 +96,7 @@ export const verification = pgTable(
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  bookshelfEntries: many(bookshelfEntry),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -192,6 +195,7 @@ export const bookAuthor = pgTable(
 export const bookRelations = relations(book, ({ many }) => ({
   authors: many(bookAuthor),
   posts: many(post),
+  bookshelfEntries: many(bookshelfEntry),
 }));
 
 export const authorRelations = relations(author, ({ many }) => ({
@@ -297,6 +301,62 @@ export const commentRelations = relations(comment, ({ one, many }) => ({
   }),
 }));
 
+// Personal bookshelf
+
+const readingStatus = ["reading", "completed", "want_to_read"] as const;
+export type ReadingStatus = (typeof readingStatus)[number];
+export const readingStatusLabels: { id: ReadingStatus; label: string }[] = [
+  {
+    id: "reading",
+    label: "Momentan am Lesen",
+  },
+  {
+    id: "completed",
+    label: "Bereits gelesen",
+  },
+  {
+    id: "want_to_read",
+    label: "Wunschliste",
+  },
+];
+
+export const readingStatusEnum = pgEnum("reading_status", readingStatus);
+
+export const bookshelfEntry = pgTable(
+  "bookshelf_entry",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    status: readingStatusEnum("status").notNull().default("want_to_read"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("bookshelf_entry_user_book_unique").on(table.userId, table.bookId),
+    index("bookshelf_entry_user_id_idx").on(table.userId),
+    index("bookshelf_entry_book_id_idx").on(table.bookId),
+  ],
+);
+
+export const bookshelfEntryRelations = relations(bookshelfEntry, ({ one }) => ({
+  user: one(user, {
+    fields: [bookshelfEntry.userId],
+    references: [user.id],
+  }),
+  book: one(book, {
+    fields: [bookshelfEntry.bookId],
+    references: [book.id],
+  }),
+}));
+
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
@@ -305,3 +365,4 @@ export type Book = typeof book.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
+export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;

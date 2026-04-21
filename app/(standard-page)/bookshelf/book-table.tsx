@@ -30,7 +30,7 @@ export default function BookTable({ books }: { books: Book[] }) {
         {books.map((book) => (
           <TableRow key={book.id}>
             <TableCell>
-              <Link href="/books/test">{book.title}</Link>
+              <Link href={`/book/${book.id}`}>{book.title}</Link>
             </TableCell>
             <TableCell className="text-center">
               0 / {book.pages ?? "?"}

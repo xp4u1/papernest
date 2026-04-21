@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { book, author, bookAuthor } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { isValidISBN } from "./utils";
 
 const OPENLIBRARY_BASE_URL = "https://openlibrary.org";
 
@@ -100,26 +101,6 @@ export async function populateBookByISBN(isbn: string) {
     console.error(`Error populating book with ISBN ${isbn}:`, error);
     throw error;
   }
-}
-
-/**
- * Tests if a text is a valid ISBN
- * (checks only the number of digits)
- * @param text ISBN-10 or ISBN-13
- * @returns true if valid ISBN
- */
-export function isValidISBN(text: string): boolean {
-  return /^(?:\d{10}|\d{13})$/.test(text);
-}
-
-/**
- * Create an image url from a OpenLibrary cover id
- * @param coverID id of the book cover
- * @param size resolution for the image
- * @returns OpenLibrary cover url
- */
-export function getCoverURL(coverID: string, size: "S" | "M" | "L"): string {
-  return `https://covers.openlibrary.org/b/id/${coverID}-${size}.jpg`;
 }
 
 /**

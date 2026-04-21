@@ -1,6 +1,7 @@
-import { sql } from "drizzle-orm";
+import { desc, SQL, sql, eq } from "drizzle-orm";
 
 import { db } from "@/db";
+import { comment, post, user } from "@/db/schema";
 
 export type NestedComment = {
   id: number;
@@ -138,4 +139,35 @@ export async function getPostWithNestedComments(postId: number) {
     post: forumPost,
     comments: rootComments,
   };
+}
+
+export async function getRecentlyActivePosts(
+  filter: SQL | undefined,
+  limit: number,
+) {
+  const latestCommentPerPost = db
+    .selectDistinctOn([comment.postId], {
+      id: comment.id,
+      postId: comment.postId,
+      userId: comment.userId,
+      createdAt: comment.createdAt,
+    })
+    .from(comment)
+    .orderBy(comment.postId, desc(comment.createdAt))
+    .as("latest_comment_per_post");
+
+  return await db
+    .select({
+      id: post.id,
+      createdAt: latestCommentPerPost.createdAt,
+      postTitle: post.title,
+      username: user.username,
+      image: user.image,
+    })
+    .from(latestCommentPerPost)
+    .innerJoin(post, eq(latestCommentPerPost.postId, post.id))
+    .innerJoin(user, eq(latestCommentPerPost.userId, user.id))
+    .where(filter)
+    .orderBy(desc(latestCommentPerPost.createdAt))
+    .limit(limit);
 }

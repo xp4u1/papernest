@@ -1,34 +1,58 @@
 import { db } from "@/db";
 import BookTable from "./book-table";
-import { book } from "@/db/schema";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { eq } from "drizzle-orm";
+import { AddBookModal } from "./add-book-modal";
+import { readingStatusLabels } from "@/db/schema";
+import { redirect } from "next/navigation";
 
 export default async function BookshelfPage() {
-  const books = await db.query.book.findMany({ orderBy: book.title });
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.session) {
+    redirect("/login");
+  }
+
+  const bookshelfEntries = await db.query.bookshelfEntry.findMany({
+    where: (fields) => eq(fields.userId, session.user.id),
+    with: {
+      book: {
+        with: {
+          authors: {
+            with: {
+              author: true,
+            },
+          },
+        },
+      },
+    },
+  });
 
   return (
     <div className="flex flex-col gap-15">
       {/* todo: toggleable bookshelf view using the book covers */}
 
-      <section className="flex flex-col">
-        <h1 className="font-bold font-heading text-lg mb-3">
-          Momentan am Lesen
-        </h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-bold font-heading text-2xl">Mein Bücherregal</h1>
+        <AddBookModal />
+      </div>
 
-        <BookTable books={books} />
+      {readingStatusLabels.map((status) => (
+        <section key={status.id} className="flex flex-col">
+          <h1 className="font-bold font-heading text-lg mb-3">
+            {status.label}
+          </h1>
 
-        <Button className="mt-5 self-end">
-          <Plus />
-          Buch hinzufügen
-        </Button>
-      </section>
-
-      <section>
-        <h1 className="font-bold font-heading text-lg mb-3">Bereits gelesen</h1>
-
-        <BookTable books={[]} />
-      </section>
+          <BookTable
+            books={bookshelfEntries
+              .filter((entry) => entry.status === status.id)
+              .map((entry) => entry.book)}
+          />
+        </section>
+      ))}
     </div>
   );
 }

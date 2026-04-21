@@ -7,9 +7,10 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { db } from "@/db";
-import { comment, post, user } from "@/db/schema";
+import { post } from "@/db/schema";
+import { getRecentlyActivePosts } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
-import { desc, eq, ilike, or } from "drizzle-orm";
+import { desc, ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
@@ -37,31 +38,10 @@ export default async function ForumPage({
       )
     : undefined;
 
-  const latestCommentPerPost = db
-    .selectDistinctOn([comment.postId], {
-      id: comment.id,
-      postId: comment.postId,
-      userId: comment.userId,
-      createdAt: comment.createdAt,
-    })
-    .from(comment)
-    .orderBy(comment.postId, desc(comment.createdAt))
-    .as("latest_comment_per_post");
-
-  const recentlyActive = await db
-    .select({
-      id: post.id,
-      createdAt: latestCommentPerPost.createdAt,
-      postTitle: post.title,
-      username: user.username,
-      image: user.image,
-    })
-    .from(latestCommentPerPost)
-    .innerJoin(post, eq(latestCommentPerPost.postId, post.id))
-    .innerJoin(user, eq(latestCommentPerPost.userId, user.id))
-    .where(titleOrContentFilter)
-    .orderBy(desc(latestCommentPerPost.createdAt))
-    .limit(limit);
+  const recentlyActive = await getRecentlyActivePosts(
+    titleOrContentFilter,
+    limit,
+  );
 
   const newlyCreated = await db.query.post.findMany({
     orderBy: desc(post.createdAt),

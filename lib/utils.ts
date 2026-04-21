@@ -17,3 +17,23 @@ export function relativeTimestamp(date: Date): string | null {
     style: "long",
   });
 }
+
+/**
+ * Tests if a text is a valid ISBN
+ * (checks only the number of digits)
+ * @param text ISBN-10 or ISBN-13
+ * @returns true if valid ISBN
+ */
+export function isValidISBN(text: string): boolean {
+  return /^(?:\d{10}|\d{13})$/.test(text);
+}
+
+/**
+ * Create an image url from a OpenLibrary cover id
+ * @param coverID id of the book cover
+ * @param size resolution for the image
+ * @returns OpenLibrary cover url
+ */
+export function getCoverURL(coverID: string, size: "S" | "M" | "L"): string {
+  return `https://covers.openlibrary.org/b/id/${coverID}-${size}.jpg`;
+}

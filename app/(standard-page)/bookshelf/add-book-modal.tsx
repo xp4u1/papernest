@@ -1,0 +1,183 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { BookOpen, Plus, Search, Loader } from "lucide-react";
+import { getCoverURL } from "@/lib/utils";
+import {
+  addToBookshelf,
+  searchBookByISBN,
+} from "../../../lib/actions/bookshelf";
+import { ReadingStatus, readingStatusLabels } from "@/db/schema";
+
+type BookPreview = {
+  id: number;
+  title: string;
+  cover: string | null;
+};
+
+export function AddBookModal() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [isbn, setISBN] = useState("");
+  const [preview, setPreview] = useState<BookPreview | null>(null);
+  const [status, setStatus] = useState<ReadingStatus>("want_to_read");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function handleOpenChange(value: boolean) {
+    setOpen(value);
+
+    if (!value) {
+      setISBN("");
+      setPreview(null);
+      setStatus("want_to_read");
+      setError(null);
+    }
+  }
+
+  async function handleSearch() {
+    setLoading(true);
+    setError(null);
+    setPreview(null);
+
+    const result = await searchBookByISBN(isbn);
+
+    if (result.success) {
+      setPreview({
+        id: result.data.id,
+        title: result.data.title,
+        cover: result.data.cover,
+      });
+    } else {
+      setError(result.error);
+    }
+
+    setLoading(false);
+  }
+
+  async function handleAdd() {
+    if (!preview) return;
+    setLoading(true);
+
+    const result = await addToBookshelf(preview.id, status);
+
+    if (result.success) {
+      handleOpenChange(false);
+      router.refresh();
+    } else {
+      setError(result.error ?? "Fehler beim Hinzufügen");
+    }
+
+    setLoading(false);
+  }
+
+  const coverUrl = preview?.cover ? getCoverURL(preview.cover, "M") : null;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus />
+          Buch hinzufügen
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Buch hinzufügen</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-5 py-5">
+          <div className="flex gap-2">
+            <Input
+              placeholder="ISBN eingeben (z. B. 9780261102217)"
+              value={isbn}
+              onChange={(e) => setISBN(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleSearch}
+              disabled={loading || !isbn}
+            >
+              <Search />
+            </Button>
+          </div>
+          {error && <p className="text-xs text-destructive">{error}</p>}
+          {loading && (
+            <div className="flex gap-2">
+              <Loader
+                size={15}
+                className="animate-spin text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground">
+                Suche nach dem Buch...
+              </p>
+            </div>
+          )}
+          {preview && (
+            <div className="flex gap-4">
+              <div className="relative h-24 w-16 shrink-0 overflow-hidden bg-muted">
+                {coverUrl ? (
+                  <Image
+                    src={coverUrl}
+                    alt={preview.title}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                    <BookOpen />
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">{preview.title}</p>
+                <div className="flex flex-wrap gap-1">
+                  {readingStatusLabels.map((entry) => (
+                    <button
+                      key={entry.id}
+                      onClick={() => setStatus(entry.id)}
+                      className={`focus:outline-none transition-opacity ${
+                        status === entry.id
+                          ? "opacity-100"
+                          : "opacity-40 hover:opacity-70"
+                      }`}
+                    >
+                      <Badge
+                        variant={status === entry.id ? "default" : "secondary"}
+                      >
+                        {entry.label}
+                      </Badge>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => handleOpenChange(false)}>
+            Abbrechen
+          </Button>
+          <Button onClick={handleAdd} disabled={!preview || loading}>
+            <Plus />
+            Hinzufügen
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
