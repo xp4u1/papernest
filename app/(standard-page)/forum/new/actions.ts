@@ -17,18 +17,23 @@ export async function createPost(formData: FormData) {
 
   const title = formData.get("title")?.toString().trim();
   const content = formData.get("content")?.toString().trim();
+  const bookIdValue = formData.get("book")?.toString().trim();
+  const parsedBookId = Number.parseInt(bookIdValue ?? "", 10);
 
   if (!title || !content) {
     return;
   }
 
+  const values = {
+    title,
+    content,
+    userId: session.user.id,
+    ...(Number.isFinite(parsedBookId) ? { bookId: parsedBookId } : {}),
+  };
+
   const [createdPost] = await db
     .insert(post)
-    .values({
-      title,
-      content,
-      userId: session.user.id,
-    })
+    .values(values)
     .returning({ id: post.id });
 
   if (!createdPost) {

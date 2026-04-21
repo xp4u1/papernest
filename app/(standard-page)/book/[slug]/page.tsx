@@ -126,6 +126,14 @@ export default async function BookPage({
               </Button>
             </div>
           )}
+
+          <div className="flex justify-end mt-2">
+            <Button asChild className="px-4">
+              <Link href={`/forum/new?book=${book.id}`}>
+                Neuen Beitrag erstellen
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <div className="max-w-120 flex flex-col gap-5">
