@@ -103,18 +103,24 @@ export default async function Home() {
         <HomeSection title="Aktuelles im Forum">
           <div className="flex flex-col gap-3">
             <ForumEntryCard
+              id={1}
               title="Frühlingsbücher"
-              accountName="Dorothea"
+              username="Dorothea"
+              image=""
               ago="vor 8 Minuten"
             ></ForumEntryCard>
             <ForumEntryCard
+              id={1}
               title="[Spoiler] Die Bremer Stadtmusikanten - Diskussion "
-              accountName="Wilhelm"
+              username="Wilhelm"
+              image=""
               ago="vor 12 Minuten"
             ></ForumEntryCard>
             <ForumEntryCard
+              id={1}
               title="[Spoiler] Der Wolf und die sieben jungen Geißlein - Diskussion"
-              accountName="Jacob"
+              username="Jacob"
+              image=""
               ago="vor 15 Minuten"
             ></ForumEntryCard>
           </div>

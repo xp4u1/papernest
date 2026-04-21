@@ -1,0 +1,135 @@
+import { sql } from "drizzle-orm";
+
+import { db } from "@/db";
+
+export type NestedComment = {
+  id: number;
+  postId: number;
+  parentCommentId: number | null;
+  content: string;
+  userId: string;
+  username: string;
+  image: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  depth: number;
+  replies: NestedComment[];
+};
+
+type FlatCommentRow = Omit<NestedComment, "replies">;
+
+type RawFlatCommentRow = Omit<FlatCommentRow, "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function getPostWithNestedComments(postId: number) {
+  const forumPost = await db.query.post.findFirst({
+    where: (fields, { eq }) => eq(fields.id, postId),
+    with: {
+      user: {
+        columns: {
+          id: true,
+          username: true,
+          image: true,
+        },
+      },
+    },
+  });
+
+  if (!forumPost) {
+    return null;
+  }
+
+  const result = await db.execute(sql<RawFlatCommentRow>`
+    WITH RECURSIVE comment_tree AS (
+      SELECT
+        c.id,
+        c.post_id AS "postId",
+        c.parent_comment_id AS "parentCommentId",
+        c.content,
+        c.user_id AS "userId",
+        c.created_at AS "createdAt",
+        c.updated_at AS "updatedAt",
+        0::int AS depth,
+        ARRAY[c.id]::int[] AS path
+      FROM comment c
+      WHERE c.post_id = ${postId}
+        AND c.parent_comment_id IS NULL
+
+      UNION ALL
+
+      SELECT
+        child.id,
+        child.post_id AS "postId",
+        child.parent_comment_id AS "parentCommentId",
+        child.content,
+        child.user_id AS "userId",
+        child.created_at AS "createdAt",
+        child.updated_at AS "updatedAt",
+        tree.depth + 1 AS depth,
+        tree.path || child.id AS path
+      FROM comment child
+      INNER JOIN comment_tree tree ON child.parent_comment_id = tree.id
+      WHERE child.post_id = ${postId}
+    )
+    SELECT
+      tree.id,
+      tree."postId",
+      tree."parentCommentId",
+      tree.content,
+      tree."userId",
+      u.username,
+      u.image,
+      tree."createdAt",
+      tree."updatedAt",
+      tree.depth
+    FROM comment_tree tree
+    INNER JOIN "user" u ON u.id = tree."userId"
+    ORDER BY tree.path;
+  `);
+
+  const toUtcDate = (value: string) => {
+    const isoLikeValue = value.includes("T") ? value : value.replace(" ", "T");
+    return new Date(`${isoLikeValue}Z`);
+  };
+
+  const flatComments = (result.rows as RawFlatCommentRow[]).map((row) => ({
+    ...row,
+    createdAt: toUtcDate(row.createdAt),
+    updatedAt: toUtcDate(row.updatedAt),
+  }));
+  const commentById = new Map<number, NestedComment>();
+  const rootComments: NestedComment[] = [];
+
+  for (const row of flatComments) {
+    commentById.set(row.id, {
+      ...row,
+      replies: [],
+    });
+  }
+
+  for (const row of flatComments) {
+    const node = commentById.get(row.id);
+
+    if (!node) {
+      continue;
+    }
+
+    if (!row.parentCommentId) {
+      rootComments.push(node);
+      continue;
+    }
+
+    const parent = commentById.get(row.parentCommentId);
+
+    if (parent) {
+      parent.replies.push(node);
+    }
+  }
+
+  return {
+    post: forumPost,
+    comments: rootComments,
+  };
+}

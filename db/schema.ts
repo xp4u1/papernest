@@ -7,6 +7,7 @@ import {
   integer,
   index,
   primaryKey,
+  foreignKey,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -207,9 +208,92 @@ export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
   }),
 }));
 
+// Forum data
+
+export const post = pgTable(
+  "post",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("post_user_id_idx").on(table.userId),
+    index("post_created_at_idx").on(table.createdAt),
+  ],
+);
+
+export const comment = pgTable(
+  "comment",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => post.id, { onDelete: "cascade" }),
+    parentCommentId: integer("parent_comment_id"),
+    content: text("content").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.parentCommentId],
+      foreignColumns: [table.id],
+      name: "comment_parent_comment_id_fkey",
+    }).onDelete("cascade"),
+    index("comment_post_id_idx").on(table.postId),
+    index("comment_parent_comment_id_idx").on(table.parentCommentId),
+    index("comment_user_id_idx").on(table.userId),
+    index("comment_post_id_created_at_idx").on(table.postId, table.createdAt),
+  ],
+);
+
+export const postRelations = relations(post, ({ one, many }) => ({
+  user: one(user, {
+    fields: [post.userId],
+    references: [user.id],
+  }),
+  comments: many(comment),
+}));
+
+export const commentRelations = relations(comment, ({ one, many }) => ({
+  post: one(post, {
+    fields: [comment.postId],
+    references: [post.id],
+  }),
+  user: one(user, {
+    fields: [comment.userId],
+    references: [user.id],
+  }),
+  parent: one(comment, {
+    fields: [comment.parentCommentId],
+    references: [comment.id],
+    relationName: "comment_thread",
+  }),
+  replies: many(comment, {
+    relationName: "comment_thread",
+  }),
+}));
+
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
 export type Verification = typeof verification.$inferSelect;
 export type Book = typeof book.$inferSelect;
 export type Author = typeof author.$inferSelect;
+export type Post = typeof post.$inferSelect;
+export type Comment = typeof comment.$inferSelect;
