@@ -303,11 +303,24 @@ export const commentRelations = relations(comment, ({ one, many }) => ({
 
 // Personal bookshelf
 
-export const readingStatusEnum = pgEnum("reading_status", [
-  "reading",
-  "completed",
-  "want_to_read",
-]);
+const readingStatus = ["reading", "completed", "want_to_read"] as const;
+export type ReadingStatus = (typeof readingStatus)[number];
+export const readingStatusLabels: { id: ReadingStatus; label: string }[] = [
+  {
+    id: "reading",
+    label: "Momentan am Lesen",
+  },
+  {
+    id: "completed",
+    label: "Bereits gelesen",
+  },
+  {
+    id: "want_to_read",
+    label: "Wunschliste",
+  },
+];
+
+export const readingStatusEnum = pgEnum("reading_status", readingStatus);
 
 export const bookshelfEntry = pgTable(
   "bookshelf_entry",
