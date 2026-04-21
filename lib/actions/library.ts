@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { userLib, readingStatusEnum } from "@/db/schema";
+import { bookshelfEntry, readingStatusEnum } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { populateBookByISBN, isValidISBN } from "@/lib/library";
@@ -24,7 +24,7 @@ export async function addBookToLibrary(bookId: number, status: ReadingStatus) {
     return { success: false, error: "Buch bereits in deiner Bibliothek" };
   }
 
-  await db.insert(userLib).values({
+  await db.insert(bookshelfEntry).values({
     userId,
     bookId,
     status,
@@ -73,7 +73,7 @@ export async function removeBookFromLibrary(
     return { success: false, error: "Eintrag nicht gefunden" };
   }
 
-  await db.delete(userLib).where(eq(userLib.id, entryId));
+  await db.delete(bookshelfEntry).where(eq(bookshelfEntry.id, entryId));
 
   return { success: true };
 }
@@ -95,7 +95,10 @@ export async function updateReadingStatus(
     return { success: false, error: "Eintrag nicht gefunden" };
   }
 
-  await db.update(userLib).set({ status }).where(eq(userLib.id, entryId));
+  await db
+    .update(bookshelfEntry)
+    .set({ status })
+    .where(eq(bookshelfEntry.id, entryId));
 
   return { success: true };
 }
