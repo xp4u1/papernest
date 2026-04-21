@@ -50,7 +50,11 @@ export default function Comment({ comment }: { comment: NestedComment }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        <p>{comment.content}</p>
+        <div className="space-y-1">
+          {comment.content.split("\n").map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
 
         {showForm && (
           <Form

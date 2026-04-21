@@ -56,8 +56,10 @@ export default async function ForumPostPage({
             </p>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p>{post.post.content}</p>
+        <CardContent className="space-y-1">
+          {post.post.content.split("\n").map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </CardContent>
       </Card>
 
