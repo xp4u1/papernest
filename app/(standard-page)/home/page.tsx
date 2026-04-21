@@ -1,9 +1,14 @@
 import ActivityCard from "@/components/activity-card";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { Card, CardContent } from "@/components/ui/card";
+import { db } from "@/db";
+import { auth } from "@/lib/auth";
 import { getRecentlyActivePosts } from "@/lib/forum";
-import { relativeTimestamp } from "@/lib/utils";
+import { getCoverURL, relativeTimestamp } from "@/lib/utils";
+import { and, eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 function HomeSection({
@@ -21,11 +26,27 @@ function HomeSection({
   );
 }
 
-function BookDummy() {
-  return <div className="w-20 h-28 bg-zinc-100 dark:bg-zinc-950" />;
-}
-
 export default async function Home() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.session) {
+    redirect("/login");
+  }
+
+  const bookshelfEntries = await db.query.bookshelfEntry.findMany({
+    where: (fields) =>
+      and(eq(fields.userId, session.user.id), eq(fields.status, "reading")),
+    with: {
+      book: {
+        columns: {
+          cover: true,
+        },
+      },
+    },
+  });
+
   return (
     <div className="flex gap-15">
       <div className="flex flex-col w-full gap-4">
@@ -89,13 +110,20 @@ export default async function Home() {
           </div>
         </HomeSection>
       </div>
-      <div className="flex flex-col gap-10 max-w-lg">
+      <div className="flex flex-col gap-10 max-w-lg min-w-96">
         <HomeSection title="Momentan am Lesen">
           <Card>
             <CardContent>
               <div className="flex flex-row flex-wrap gap-4">
-                {Array.from({ length: 7 }, (_, i) => (
-                  <BookDummy key={i} />
+                {bookshelfEntries.map((entry) => (
+                  <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getCoverURL(entry.book.cover!, "M")}
+                      alt="book cover"
+                      className="max-h-32 w-auto"
+                    />
+                  </Link>
                 ))}
               </div>
             </CardContent>
