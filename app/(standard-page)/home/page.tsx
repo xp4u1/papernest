@@ -1,6 +1,8 @@
 import ActivityCard from "@/components/activity-card";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { Card, CardContent } from "@/components/ui/card";
+import { getRecentlyActivePosts } from "@/lib/forum";
+import { relativeTimestamp } from "@/lib/utils";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -102,27 +104,17 @@ export default async function Home() {
 
         <HomeSection title="Aktuelles im Forum">
           <div className="flex flex-col gap-3">
-            <ForumEntryCard
-              id={1}
-              title="Frühlingsbücher"
-              username="Dorothea"
-              image=""
-              ago="vor 8 Minuten"
-            ></ForumEntryCard>
-            <ForumEntryCard
-              id={1}
-              title="[Spoiler] Die Bremer Stadtmusikanten - Diskussion "
-              username="Wilhelm"
-              image=""
-              ago="vor 12 Minuten"
-            ></ForumEntryCard>
-            <ForumEntryCard
-              id={1}
-              title="[Spoiler] Der Wolf und die sieben jungen Geißlein - Diskussion"
-              username="Jacob"
-              image=""
-              ago="vor 15 Minuten"
-            ></ForumEntryCard>
+            {(await getRecentlyActivePosts(undefined, 3)).map((post) => (
+              <ForumEntryCard
+                key={post.id}
+                id={post.id}
+                title={post.postTitle}
+                username={post.username}
+                image={post.image!}
+                ago={relativeTimestamp(post.createdAt)!}
+                actionType="answered"
+              />
+            ))}
           </div>
         </HomeSection>
       </div>
