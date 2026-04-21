@@ -8,12 +8,14 @@ export default function ForumEntryCard({
   username,
   image,
   ago,
+  actionType,
 }: {
   id: number;
   title: string;
   username: string;
   image: string;
   ago: string;
+  actionType: "answered" | "created";
 }) {
   return (
     <Card>
@@ -31,7 +33,7 @@ export default function ForumEntryCard({
           <Link href={"/user/" + username} className="font-bold text-primary">
             {username}
           </Link>{" "}
-          hat {ago} geantwortet
+          hat {ago} {actionType === "answered" ? "geantwortet" : "gepostet"}
         </p>
       </CardFooter>
     </Card>
