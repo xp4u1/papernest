@@ -5,23 +5,27 @@ import { db } from "@/db";
 import { bookshelfEntry, readingStatusEnum } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { populateBookByISBN, isValidISBN } from "@/lib/library";
+import { populateBookByISBN } from "@/lib/library";
+import { isValidISBN } from "@/lib/utils";
 
 type ReadingStatus = (typeof readingStatusEnum.enumValues)[number];
 
-export async function addBookToLibrary(bookId: number, status: ReadingStatus) {
+export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: "Nicht eingeloggt" };
 
   const userId = session.user.id;
 
-  const existing = await db.query.userLib.findFirst({
+  const existing = await db.query.bookshelfEntry.findFirst({
     where: (fields) =>
       and(eq(fields.userId, userId), eq(fields.bookId, bookId)),
   });
 
   if (existing) {
-    return { success: false, error: "Buch bereits in deiner Bibliothek" };
+    return {
+      success: false,
+      error: "Das Buch ist bereits in deinem Bücherregal",
+    };
   }
 
   await db.insert(bookshelfEntry).values({
@@ -39,7 +43,7 @@ export async function getUserLibrary() {
 
   const userId = session.user.id;
 
-  const entries = await db.query.userLib.findMany({
+  const entries = await db.query.bookshelfEntry.findMany({
     where: (fields) => eq(fields.userId, userId),
     with: {
       book: {
@@ -65,7 +69,7 @@ export async function removeBookFromLibrary(
 
   const userId = session.user.id;
 
-  const existing = await db.query.userLib.findFirst({
+  const existing = await db.query.bookshelfEntry.findFirst({
     where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
   });
 
@@ -87,7 +91,7 @@ export async function updateReadingStatus(
 
   const userId = session.user.id;
 
-  const existing = await db.query.userLib.findFirst({
+  const existing = await db.query.bookshelfEntry.findFirst({
     where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, userId)),
   });
 
