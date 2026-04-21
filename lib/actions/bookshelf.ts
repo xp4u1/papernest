@@ -2,13 +2,11 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { bookshelfEntry, readingStatusEnum } from "@/db/schema";
+import { bookshelfEntry, ReadingStatus } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { populateBookByISBN } from "@/lib/library";
 import { isValidISBN } from "@/lib/utils";
-
-type ReadingStatus = (typeof readingStatusEnum.enumValues)[number];
 
 export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   const session = await auth.api.getSession({ headers: await headers() });
