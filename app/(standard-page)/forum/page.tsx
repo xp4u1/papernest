@@ -7,10 +7,10 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { db } from "@/db";
-import { comment, post, user } from "@/db/schema";
+import { post } from "@/db/schema";
 import { getRecentlyActivePosts } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
-import { desc, eq, ilike, or } from "drizzle-orm";
+import { desc, ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
