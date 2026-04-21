@@ -77,6 +77,27 @@ describe("createPost", () => {
     expect(redirectMock).toHaveBeenCalledWith("/forum/123");
   });
 
+  it("creates a post with a book relation when provided", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "session-id" },
+      user: { id: "user-id" },
+    });
+
+    const formData = new FormData();
+    formData.set("title", "Title");
+    formData.set("content", "Content");
+    formData.set("book", "42");
+
+    await createPost(formData);
+
+    expect(valuesMock).toHaveBeenCalledWith({
+      title: "Title",
+      content: "Content",
+      userId: "user-id",
+      bookId: 42,
+    });
+  });
+
   it("does nothing for unauthenticated users", async () => {
     getSessionMock.mockResolvedValue(null);
 

@@ -123,6 +123,7 @@ export default async function ForumPage({
               username={entry.username}
               image={entry.image!}
               ago={relativeTimestamp(entry.createdAt) || ""}
+              actionType="answered"
             />
           ))}
         </div>
@@ -140,6 +141,7 @@ export default async function ForumPage({
               username={entry.user.username}
               image={entry.user.image!}
               ago={relativeTimestamp(entry.createdAt) || ""}
+              actionType="created"
             />
           ))}
         </div>

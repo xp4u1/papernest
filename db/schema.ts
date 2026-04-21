@@ -191,6 +191,7 @@ export const bookAuthor = pgTable(
 
 export const bookRelations = relations(book, ({ many }) => ({
   authors: many(bookAuthor),
+  posts: many(post),
 }));
 
 export const authorRelations = relations(author, ({ many }) => ({
@@ -219,6 +220,9 @@ export const post = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id").references(() => book.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -266,6 +270,10 @@ export const postRelations = relations(post, ({ one, many }) => ({
   user: one(user, {
     fields: [post.userId],
     references: [user.id],
+  }),
+  book: one(book, {
+    fields: [post.bookId],
+    references: [book.id],
   }),
   comments: many(comment),
 }));

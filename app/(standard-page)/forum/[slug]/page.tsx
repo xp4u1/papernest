@@ -28,7 +28,18 @@ export default async function ForumPostPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-bold font-heading text-lg">{post.post.title}</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="font-bold font-heading text-lg">{post.post.title}</h1>
+
+        {post.post.book && (
+          <p className="text-muted-foreground text-xs">
+            Link zum Buch:{" "}
+            <Link href={`/book/${post.post.book.id}`} className="text-primary">
+              {post.post.book.title}
+            </Link>
+          </p>
+        )}
+      </div>
 
       <Card>
         <CardHeader>
@@ -56,8 +67,10 @@ export default async function ForumPostPage({
             </p>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <p>{post.post.content}</p>
+        <CardContent className="space-y-1">
+          {post.post.content.split("\n").map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </CardContent>
       </Card>
 

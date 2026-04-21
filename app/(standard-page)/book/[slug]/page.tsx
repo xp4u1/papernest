@@ -1,12 +1,41 @@
 import ForumEntryCard from "@/components/forum-entry-card";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
+import { post } from "@/db/schema";
 import { getCoverURL } from "@/lib/library";
-import { redirect } from "next/navigation";
+import { relativeTimestamp } from "@/lib/utils";
+import { desc, eq } from "drizzle-orm";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
-export default async function BookPage() {
+const DEFAULT_LIMIT = 3;
+const LOAD_MORE_STEP = 3;
+
+export default async function BookPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ limit?: string | string[] }>;
+}) {
+  const { slug } = await params;
+  const { limit: limitParam } = (await searchParams) ?? {};
+  const requestedLimit = Array.isArray(limitParam) ? limitParam[0] : limitParam;
+  const parsedLimit = Number.parseInt(requestedLimit ?? "", 10);
+  const limit =
+    Number.isFinite(parsedLimit) && parsedLimit > 0
+      ? parsedLimit
+      : DEFAULT_LIMIT;
+
+  const parsedBookId = Number.parseInt(decodeURIComponent(slug).trim(), 10);
+
+  if (!Number.isFinite(parsedBookId)) {
+    notFound();
+  }
+
   const book = await db.query.book.findFirst({
-    offset: 2,
+    where: (fields, { eq }) => eq(fields.id, parsedBookId),
     with: {
       authors: {
         with: {
@@ -15,7 +44,26 @@ export default async function BookPage() {
       },
     },
   });
-  if (!book) return redirect("/");
+  if (!book) return notFound();
+
+  const relatedPosts = await db.query.post.findMany({
+    where: eq(post.bookId, book.id),
+    orderBy: desc(post.createdAt),
+    limit,
+    columns: {
+      id: true,
+      title: true,
+      createdAt: true,
+    },
+    with: {
+      user: {
+        columns: {
+          username: true,
+          image: true,
+        },
+      },
+    },
+  });
 
   return (
     <div>
@@ -50,27 +98,41 @@ export default async function BookPage() {
 
           <h1 className="font-bold font-heading text-lg mt-5">Community</h1>
           <div className="flex flex-col gap-3">
-            <ForumEntryCard
-              id={1}
-              title="Frühlingsbücher"
-              username="Dorothea"
-              image=""
-              ago="vor 8 Minuten"
-            ></ForumEntryCard>
-            <ForumEntryCard
-              id={1}
-              title="[Spoiler] Die Bremer Stadtmusikanten - Diskussion "
-              username="Wilhelm"
-              image=""
-              ago="vor 12 Minuten"
-            ></ForumEntryCard>
-            <ForumEntryCard
-              id={1}
-              title="[Spoiler] Der Wolf und die sieben jungen Geißlein - Diskussion"
-              username="Jacob"
-              image=""
-              ago="vor 15 Minuten"
-            ></ForumEntryCard>
+            {relatedPosts.length > 0 ? (
+              relatedPosts.map((entry) => (
+                <ForumEntryCard
+                  key={entry.id}
+                  id={entry.id}
+                  title={entry.title}
+                  username={entry.user.username}
+                  image={entry.user.image ?? ""}
+                  ago={relativeTimestamp(entry.createdAt) || ""}
+                  actionType="created"
+                />
+              ))
+            ) : (
+              <p className="text-muted-foreground">
+                Zu diesem Buch gibt es noch keine Diskussionen.
+              </p>
+            )}
+          </div>
+
+          {relatedPosts.length === limit && (
+            <div className="flex justify-center mt-2">
+              <Button asChild variant="outline" className="px-4">
+                <Link href={`?limit=${limit + LOAD_MORE_STEP}`}>
+                  Mehr Beiträge laden
+                </Link>
+              </Button>
+            </div>
+          )}
+
+          <div className="flex justify-end mt-2">
+            <Button asChild className="px-4">
+              <Link href={`/forum/new?book=${book.id}`}>
+                Neuen Beitrag erstellen
+              </Link>
+            </Button>
           </div>
         </div>
 
