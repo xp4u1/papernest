@@ -9,6 +9,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM base AS builder
+ENV BETTER_AUTH_SECRET="temporary_set_for_build_purposes"
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
