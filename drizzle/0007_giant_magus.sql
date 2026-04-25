@@ -1,0 +1,1 @@
+ALTER TABLE "bookshelf_entry" ADD COLUMN "currentPage" integer DEFAULT 0 NOT NULL;

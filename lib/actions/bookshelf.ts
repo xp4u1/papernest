@@ -100,3 +100,21 @@ export async function searchBookByISBN(
     return { success: false, error: "Buch nicht gefunden" };
   }
 }
+
+export async function updateCurrentPage(
+  entryId: number,
+  currentPage: number 
+): Promise<{ success: true } | { success: false; error: string }> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  const existing = await db.query.bookshelfEntry.findFirst({
+    where: (fields) => and(eq(fields.id, entryId), eq(fields.userId, session.user.id)),
+  });
+
+  if (!existing) return {success: false, error:"Eintrag nicht gefunden"};
+
+  await db.update(bookshelfEntry).set({currentPage}).where(eq(bookshelfEntry.id, entryId));
+
+  return{success: true};
+}

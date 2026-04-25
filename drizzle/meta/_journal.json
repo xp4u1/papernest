@@ -50,6 +50,13 @@
       "when": 1776789304289,
       "tag": "0006_slim_power_man",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1777126464768,
+      "tag": "0007_giant_magus",
+      "breakpoints": true
     }
   ]
 }
