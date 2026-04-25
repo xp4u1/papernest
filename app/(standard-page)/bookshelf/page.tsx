@@ -49,7 +49,11 @@ export default async function BookshelfPage() {
           <BookTable
             books={bookshelfEntries
               .filter((entry) => entry.status === status.id)
-              .map((entry) => ({ ...entry.book, entryId: entry.id, currentPage: entry.currentPage }))}
+              .map((entry) => ({
+                ...entry.book,
+                entryId: entry.id,
+                currentPage: entry.currentPage,
+              }))}
           />
         </section>
       ))}

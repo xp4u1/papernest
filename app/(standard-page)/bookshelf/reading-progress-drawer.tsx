@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Minus, Plus } from "lucide-react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import * as React from "react";
+import { Minus, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Drawer,
   DrawerClose,
@@ -14,13 +14,13 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer"
-import { updateCurrentPage } from "@/lib/actions/bookshelf"
+} from "@/components/ui/drawer";
+import { updateCurrentPage } from "@/lib/actions/bookshelf";
 
 interface ReadingProgressDrawerProps {
-  entryId: number
-  currentPage: number
-  totalPages: number | null
+  entryId: number;
+  currentPage: number;
+  totalPages: number | null;
 }
 
 export function ReadingProgressDrawer({
@@ -28,23 +28,32 @@ export function ReadingProgressDrawer({
   currentPage,
   totalPages,
 }: ReadingProgressDrawerProps) {
-  const [pageInput, setPageInput] = React.useState(currentPage === 0 ? "" : String(currentPage))
-  const [open, setOpen] = React.useState(false)
-  const router = useRouter()
+  const [pageInput, setPageInput] = React.useState(
+    currentPage === 0 ? "" : String(currentPage),
+  );
+  const [open, setOpen] = React.useState(false);
+  const router = useRouter();
 
-  const pageNumber = pageInput === "" ? 0 : Math.max(0, Math.min(totalPages ?? Infinity, Number(pageInput)))
+  const pageNumber =
+    pageInput === ""
+      ? 0
+      : Math.max(0, Math.min(totalPages ?? Infinity, Number(pageInput)));
 
   function adjust(amount: number) {
-    setPageInput(String(Math.max(0, Math.min(totalPages ?? Infinity, pageNumber + amount))))
+    setPageInput(
+      String(
+        Math.max(0, Math.min(totalPages ?? Infinity, pageNumber + amount)),
+      ),
+    );
   }
 
   async function handleSubmit() {
-    await updateCurrentPage(entryId, pageNumber)
-    setOpen(false)
-    router.refresh()
+    await updateCurrentPage(entryId, pageNumber);
+    setOpen(false);
+    router.refresh();
   }
 
-  const progress = totalPages ? Math.round((pageNumber / totalPages) * 100) : 0
+  const progress = totalPages ? Math.round((pageNumber / totalPages) * 100) : 0;
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
@@ -74,7 +83,9 @@ export function ReadingProgressDrawer({
                 <span className="sr-only">Weniger</span>
               </Button>
               <div className="flex-1 text-center">
-                <div className="text-7xl font-bold tracking-tighter">{pageNumber}</div>
+                <div className="text-7xl font-bold tracking-tighter">
+                  {pageNumber}
+                </div>
                 <div className="text-[0.70rem] text-muted-foreground uppercase">
                   {totalPages ? `von ${totalPages} Seiten` : "Seiten"}
                 </div>
@@ -98,8 +109,8 @@ export function ReadingProgressDrawer({
                 max={totalPages ?? undefined}
                 value={pageInput}
                 onChange={(e) => {
-                  const val = e.target.value
-                  if (val === "" || /^\d+$/.test(val)) setPageInput(val)
+                  const val = e.target.value;
+                  if (val === "" || /^\d+$/.test(val)) setPageInput(val);
                 }}
                 className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
@@ -127,5 +138,5 @@ export function ReadingProgressDrawer({
         </div>
       </DrawerContent>
     </Drawer>
-  )
+  );
 }
