@@ -2,10 +2,10 @@ import ActivityCard from "@/components/activity-card";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
+import { parseActivityPayload } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { getRecentlyActivePosts } from "@/lib/forum";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
-import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -36,7 +36,7 @@ export default async function Home() {
   }
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
-    where: (fields) =>
+    where: (fields, { and, eq }) =>
       and(eq(fields.userId, session.user.id), eq(fields.status, "reading")),
     with: {
       book: {
@@ -47,66 +47,28 @@ export default async function Home() {
     },
   });
 
+  const activityEntriesRaw = await db.query.activityEvent.findMany({
+    where: (fields, { eq }) => eq(fields.actorUserId, session.user.id),
+    orderBy: (fields, { desc }) => [desc(fields.createdAt)],
+    limit: 20,
+  });
+  const activityEntries = activityEntriesRaw.map((entry) => ({
+    ...entry,
+    data: parseActivityPayload(entry.payload),
+  }));
+
   return (
     <div className="flex gap-15">
       <div className="flex flex-col w-full gap-4">
         <HomeSection title="Aktivität">
-          <div className="flex flex-col gap-3">
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 2 Tagen"
-            >
-              <p>
-                Hat Seiten 21 - 42 von{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                gelesen.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 4 Tagen"
-            >
-              <p>
-                Hat Seiten 1 - 21 von{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                gelesen.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/10193254-M.jpg"
-              accountName="Paul"
-              ago="vor 5 Tagen"
-            >
-              <p>
-                Hat{" "}
-                <Link href="/book/test" className="text-primary">
-                  Die drei Sonnen
-                </Link>{" "}
-                beendet.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 10 Tagen"
-            >
-              <p>
-                Will demnächst{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                lesen.
-              </p>
-            </ActivityCard>
+          <div className="flex flex-col gap-3 mb-20">
+            {activityEntries.map((entry) => (
+              <ActivityCard
+                key={entry.id}
+                payload={entry.data}
+                ago={relativeTimestamp(entry.createdAt)!}
+              />
+            ))}
           </div>
         </HomeSection>
       </div>

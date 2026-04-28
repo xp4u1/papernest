@@ -3,7 +3,8 @@ import ProfileBanner from "@/app/user/[slug]/profile-banner";
 import ActivityCard from "@/components/activity-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
-import { getCoverURL } from "@/lib/utils";
+import { parseActivityPayload } from "@/lib/activity";
+import { getCoverURL, relativeTimestamp } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,6 +38,16 @@ export default async function UserPage({
       },
     },
   });
+
+  const activityEntriesRaw = await db.query.activityEvent.findMany({
+    where: (fields, { eq }) => eq(fields.actorUserId, user.id),
+    orderBy: (fields, { desc }) => [desc(fields.createdAt)],
+    limit: 20,
+  });
+  const activityEntries = activityEntriesRaw.map((entry) => ({
+    ...entry,
+    data: parseActivityPayload(entry.payload),
+  }));
 
   return (
     <div>
@@ -113,61 +124,13 @@ export default async function UserPage({
 
             <h1 className="font-bold font-heading text-lg mt-10">Aktivität</h1>
 
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 2 Tagen"
-            >
-              <p>
-                Hat Seiten 21 - 42 von{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                gelesen.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 4 Tagen"
-            >
-              <p>
-                Hat Seiten 1 - 21 von{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                gelesen.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/10193254-M.jpg"
-              accountName="Paul"
-              ago="vor 5 Tagen"
-            >
-              <p>
-                Hat{" "}
-                <Link href="/book/test" className="text-primary">
-                  Die drei Sonnen
-                </Link>{" "}
-                beendet.
-              </p>
-            </ActivityCard>
-
-            <ActivityCard
-              bookImage="https://covers.openlibrary.org/b/id/11541266-M.jpg"
-              accountName="Paul"
-              ago="vor 10 Tagen"
-            >
-              <p>
-                Will demnächst{" "}
-                <Link href="/book/test" className="text-primary">
-                  The Hole
-                </Link>{" "}
-                lesen.
-              </p>
-            </ActivityCard>
+            {activityEntries.map((entry) => (
+              <ActivityCard
+                key={entry.id}
+                ago={relativeTimestamp(entry.createdAt)!}
+                payload={entry.data}
+              />
+            ))}
           </section>
         </div>
       </PageContainer>

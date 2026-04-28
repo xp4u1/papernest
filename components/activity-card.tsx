@@ -1,38 +1,76 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
-import { ReactNode } from "react";
+import {
+  ActivityPayload,
+  isPageActivity,
+  isStatusActivity,
+} from "@/lib/activity";
+import { getCoverURL } from "@/lib/utils";
+
+function BookLink({ payload }: { payload: ActivityPayload }) {
+  return (
+    <Link className="text-primary" href={`/book/${payload.bookId}`}>
+      {payload.bookTitle}
+    </Link>
+  );
+}
 
 export default function ActivityCard({
-  bookImage,
-  accountName,
+  payload,
   ago,
-  children,
 }: {
-  bookImage: string;
-  accountName: string;
+  payload: ActivityPayload;
   ago: string;
-  children: ReactNode;
 }) {
   return (
     <Card>
       <CardContent>
         <div className="flex gap-6 items-stretch">
-          <div className="">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={bookImage} alt="book cover" className="max-h-32 w-auto" />
-          </div>
+          {payload.bookCover && (
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={getCoverURL(payload.bookCover, "M")}
+                alt="book cover"
+                className="max-h-32 w-auto"
+              />
+            </div>
+          )}
           <div className="flex flex-row w-full">
             <div className="flex-1 flex flex-col gap-2 justify-center">
-              <Link className="text-primary" href="/user/test">
-                {accountName}
+              <Link className="text-primary" href={`/user/${payload.userName}`}>
+                {payload.userName}
               </Link>
 
-              {children}
+              {isPageActivity(payload) && (
+                <p>
+                  Hat Seiten {payload.startPage} - {payload.endPage} von{" "}
+                  <BookLink payload={payload} /> gelesen.
+                </p>
+              )}
 
-              <Link href="/user/test">
+              {isStatusActivity(payload) && payload.status === "completed" && (
+                <p>
+                  Hat <BookLink payload={payload} /> beendet.
+                </p>
+              )}
+              {isStatusActivity(payload) && payload.status === "reading" && (
+                <p>
+                  Hat angefangen <BookLink payload={payload} /> zu lesen.
+                </p>
+              )}
+              {isStatusActivity(payload) &&
+                payload.status === "want_to_read" && (
+                  <p>
+                    Will demnächst <BookLink payload={payload} /> lesen.
+                  </p>
+                )}
+
+              <Link href={`/user/${payload.userName}`}>
                 <Avatar>
-                  <AvatarFallback>{accountName.at(0)}</AvatarFallback>
+                  <AvatarImage src={payload.userImage || ""} />
+                  <AvatarFallback>{payload.userName.at(0)}</AvatarFallback>
                 </Avatar>
               </Link>
             </div>
