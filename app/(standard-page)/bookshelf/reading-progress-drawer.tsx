@@ -58,8 +58,8 @@ export function ReadingProgressDrawer({
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <button className="invisible group-hover:visible ml-1 text-muted-foreground hover:text-foreground transition-colors">
-          <Plus className="inline h-3 w-3" />
+        <button className="invisible group-hover:visible cursor-pointer">
+          <Plus className="h-3 w-3" />
         </button>
       </DrawerTrigger>
       <DrawerContent>

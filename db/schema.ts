@@ -333,7 +333,7 @@ export const bookshelfEntry = pgTable(
       .notNull()
       .references(() => book.id, { onDelete: "cascade" }),
     status: readingStatusEnum("status").notNull().default("want_to_read"),
-    currentPage: integer("currentPage").notNull().default(0),
+    currentPage: integer("current_page").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

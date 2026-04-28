@@ -1,0 +1,1 @@
+ALTER TABLE "bookshelf_entry" RENAME COLUMN "currentPage" TO "current_page";

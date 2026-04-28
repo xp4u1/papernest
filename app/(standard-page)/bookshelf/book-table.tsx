@@ -1,5 +1,3 @@
-"use client";
-
 import { Book } from "@/db/schema";
 import { ReadingProgressDrawer } from "./reading-progress-drawer";
 import {
@@ -37,13 +35,15 @@ export default function BookTable({ books }: { books: BookWithProgress[] }) {
             <TableCell>
               <Link href={`/book/${book.id}`}>{book.title}</Link>
             </TableCell>
-            <TableCell className="text-center group">
-              {book.currentPage} / {book.pages ?? "?"}
-              <ReadingProgressDrawer
-                entryId={book.entryId}
-                currentPage={book.currentPage}
-                totalPages={book.pages}
-              />
+            <TableCell className="group">
+              <span className="inline-flex items-center justify-center w-full gap-1">
+                <span>{book.currentPage} / {book.pages ?? "?"}</span>
+                <ReadingProgressDrawer
+                  entryId={book.entryId}
+                  currentPage={book.currentPage}
+                  totalPages={book.pages}
+                />
+              </span>
             </TableCell>
             <TableCell className="text-center"></TableCell>
             <TableCell className="text-center">{book.physicalFormat}</TableCell>
