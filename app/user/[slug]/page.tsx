@@ -100,7 +100,12 @@ export default async function UserPage({
                 <div className="bg-border w-1"></div>
 
                 <div className="flex flex-col content-center text-center w-[40%]">
-                  <p className="text-primary font-bold text-3xl">42,2k</p>
+                  <p className="text-primary font-bold text-3xl">
+                    {bookshelfEntries.reduce(
+                      (sum, entry) => sum + entry.currentPage,
+                      0,
+                    )}
+                  </p>
                   <p className="">Seiten gelesen</p>
                 </div>
               </CardContent>

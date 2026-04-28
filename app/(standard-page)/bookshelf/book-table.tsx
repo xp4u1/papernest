@@ -1,4 +1,5 @@
 import { Book } from "@/db/schema";
+import { ReadingProgressDrawer } from "./reading-progress-drawer";
 import {
   Table,
   TableBody,
@@ -9,7 +10,9 @@ import {
 } from "@/components/ui/table";
 import Link from "next/link";
 
-export default function BookTable({ books }: { books: Book[] }) {
+type BookWithProgress = Book & { entryId: number; currentPage: number };
+
+export default function BookTable({ books }: { books: BookWithProgress[] }) {
   return (
     <Table className="bg-card text-card-foreground border table-fixed">
       <colgroup>
@@ -32,8 +35,17 @@ export default function BookTable({ books }: { books: Book[] }) {
             <TableCell>
               <Link href={`/book/${book.id}`}>{book.title}</Link>
             </TableCell>
-            <TableCell className="text-center">
-              0 / {book.pages ?? "?"}
+            <TableCell className="group">
+              <span className="inline-flex items-center justify-center w-full gap-1">
+                <span>
+                  {book.currentPage} / {book.pages ?? "?"}
+                </span>
+                <ReadingProgressDrawer
+                  entryId={book.entryId}
+                  currentPage={book.currentPage}
+                  totalPages={book.pages}
+                />
+              </span>
             </TableCell>
             <TableCell className="text-center"></TableCell>
             <TableCell className="text-center">{book.physicalFormat}</TableCell>
