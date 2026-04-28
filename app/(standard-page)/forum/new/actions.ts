@@ -2,6 +2,7 @@
 
 import { db } from "@/db";
 import { post } from "@/db/schema";
+import { createForumActivity } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -39,6 +40,8 @@ export async function createPost(formData: FormData) {
   if (!createdPost) {
     return;
   }
+
+  await createForumActivity(session.user.id, createdPost.id, "post");
 
   redirect(`/forum/${createdPost.id}`);
 }

@@ -2,6 +2,7 @@
 
 import { db } from "@/db";
 import { comment } from "@/db/schema";
+import { createForumActivity } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -20,15 +21,19 @@ export async function createComment(formData: FormData) {
     return;
   }
 
-  const newComment: typeof comment.$inferInsert = {
+  const postId = Number.parseInt(formData.get("postId")?.toString() || "");
+
+  const values: typeof comment.$inferInsert = {
     content: content.toString(),
-    postId: Number.parseInt(formData.get("postId")?.toString() || ""),
+    postId: postId,
     userId: session.user.id,
     parentCommentId: formData.has("parentCommentId")
       ? Number.parseInt(formData.get("parentCommentId")?.toString() || "")
       : null,
   };
 
-  await db.insert(comment).values(newComment);
+  await db.insert(comment).values(values);
+  await createForumActivity(session.user.id, postId, "comment");
+
   redirect("/forum/" + formData.get("postId")?.toString());
 }
