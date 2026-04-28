@@ -115,6 +115,16 @@ export default async function Home() {
           <Card>
             <CardContent>
               <div className="flex flex-row flex-wrap gap-4">
+                {bookshelfEntries.length === 0 && (
+                  <p>
+                    Klicke{" "}
+                    <Link className="text-primary" href="/bookshelf">
+                      hier
+                    </Link>
+                    , um Bücher hinzuzufügen.
+                  </p>
+                )}
+
                 {bookshelfEntries.map((entry) => (
                   <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
