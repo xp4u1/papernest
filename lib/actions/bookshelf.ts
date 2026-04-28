@@ -7,7 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { populateBookByISBN } from "@/lib/library";
 import { isValidISBN } from "@/lib/utils";
-import { createStatusActivity } from "../activity";
+import { createPageActivity, createStatusActivity } from "../activity";
 
 export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -124,6 +124,13 @@ export async function updateCurrentPage(
     .update(bookshelfEntry)
     .set({ currentPage })
     .where(eq(bookshelfEntry.id, entryId));
+
+  await createPageActivity(
+    session.user.id,
+    entryId,
+    existing.currentPage,
+    currentPage,
+  );
 
   return { success: true };
 }
