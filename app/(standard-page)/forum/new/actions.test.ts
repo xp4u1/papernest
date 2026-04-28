@@ -1,15 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dbMock, getSessionMock, headersMock, redirectMock } = vi.hoisted(
-  () => ({
-    dbMock: {
-      insert: vi.fn(),
-    },
-    getSessionMock: vi.fn(),
-    headersMock: vi.fn(),
-    redirectMock: vi.fn(),
-  }),
-);
+const {
+  dbMock,
+  getSessionMock,
+  headersMock,
+  redirectMock,
+  createForumActivityMock,
+} = vi.hoisted(() => ({
+  dbMock: {
+    insert: vi.fn(),
+  },
+  getSessionMock: vi.fn(),
+  headersMock: vi.fn(),
+  redirectMock: vi.fn(),
+  createForumActivityMock: vi.fn(),
+}));
 
 vi.mock("@/db", () => ({
   db: dbMock,
@@ -35,6 +40,10 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
+vi.mock("@/lib/activity", () => ({
+  createForumActivity: createForumActivityMock,
+}));
+
 import { createPost } from "./actions";
 
 describe("createPost", () => {
@@ -52,6 +61,7 @@ describe("createPost", () => {
         returning: returningMock,
       }),
     });
+    createForumActivityMock.mockResolvedValue(undefined);
   });
 
   it("creates a post with trimmed fields and redirects to the new post", async () => {
@@ -75,6 +85,11 @@ describe("createPost", () => {
     });
     expect(returningMock).toHaveBeenCalledWith({ id: 1 });
     expect(redirectMock).toHaveBeenCalledWith("/forum/123");
+    expect(createForumActivityMock).toHaveBeenCalledWith(
+      "user-id",
+      123,
+      "post",
+    );
   });
 
   it("creates a post with a book relation when provided", async () => {
@@ -96,6 +111,11 @@ describe("createPost", () => {
       userId: "user-id",
       bookId: 42,
     });
+    expect(createForumActivityMock).toHaveBeenCalledWith(
+      "user-id",
+      123,
+      "post",
+    );
   });
 
   it("does nothing for unauthenticated users", async () => {
@@ -109,6 +129,7 @@ describe("createPost", () => {
 
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
+    expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 
   it("does nothing when the title is missing", async () => {
@@ -124,6 +145,7 @@ describe("createPost", () => {
 
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
+    expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 
   it("does nothing when the content is missing", async () => {
