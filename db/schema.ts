@@ -2,10 +2,12 @@ import { relations } from "drizzle-orm";
 import {
   pgTable,
   pgEnum,
+  bigint,
   text,
   timestamp,
   boolean,
   integer,
+  jsonb,
   index,
   primaryKey,
   foreignKey,
@@ -97,6 +99,7 @@ export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   bookshelfEntries: many(bookshelfEntry),
+  activityEvents: many(activityEvent),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -358,6 +361,35 @@ export const bookshelfEntryRelations = relations(bookshelfEntry, ({ one }) => ({
   }),
 }));
 
+export const activityEvent = pgTable(
+  "activity_event",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    actorUserId: text("actor_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    activityType: text("activity_type"),
+    payload: jsonb("payload")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("activity_event_created_at_idx").on(table.createdAt),
+    index("activity_event_actor_user_id_created_at_idx").on(
+      table.actorUserId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const activityEventRelations = relations(activityEvent, ({ one }) => ({
+  actorUser: one(user, {
+    fields: [activityEvent.actorUserId],
+    references: [user.id],
+  }),
+}));
+
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
@@ -367,3 +399,4 @@ export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
+export type ActivityEvent = typeof activityEvent.$inferSelect;
