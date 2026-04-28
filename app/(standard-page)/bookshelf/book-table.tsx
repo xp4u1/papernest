@@ -37,7 +37,9 @@ export default function BookTable({ books }: { books: BookWithProgress[] }) {
             </TableCell>
             <TableCell className="group">
               <span className="inline-flex items-center justify-center w-full gap-1">
-                <span>{book.currentPage} / {book.pages ?? "?"}</span>
+                <span>
+                  {book.currentPage} / {book.pages ?? "?"}
+                </span>
                 <ReadingProgressDrawer
                   entryId={book.entryId}
                   currentPage={book.currentPage}
