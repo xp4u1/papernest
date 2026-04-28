@@ -1,15 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dbMock, getSessionMock, headersMock, redirectMock } = vi.hoisted(
-  () => ({
-    dbMock: {
-      insert: vi.fn(),
-    },
-    getSessionMock: vi.fn(),
-    headersMock: vi.fn(),
-    redirectMock: vi.fn(),
-  }),
-);
+const {
+  dbMock,
+  getSessionMock,
+  headersMock,
+  redirectMock,
+  createForumActivityMock,
+} = vi.hoisted(() => ({
+  dbMock: {
+    insert: vi.fn(),
+  },
+  getSessionMock: vi.fn(),
+  headersMock: vi.fn(),
+  redirectMock: vi.fn(),
+  createForumActivityMock: vi.fn(),
+}));
 
 vi.mock("@/db", () => ({
   db: dbMock,
@@ -35,6 +40,10 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
+vi.mock("@/lib/activity", () => ({
+  createForumActivity: createForumActivityMock,
+}));
+
 import { createComment } from "./actions";
 
 describe("createComment", () => {
@@ -44,6 +53,7 @@ describe("createComment", () => {
     vi.clearAllMocks();
     headersMock.mockResolvedValue(new Headers());
     valuesMock = vi.fn().mockResolvedValue(undefined);
+    createForumActivityMock.mockResolvedValue(undefined);
 
     dbMock.insert.mockReturnValue({
       values: valuesMock,
@@ -71,6 +81,11 @@ describe("createComment", () => {
       parentCommentId: null,
     });
     expect(redirectMock).toHaveBeenCalledWith("/forum/42");
+    expect(createForumActivityMock).toHaveBeenCalledWith(
+      "user-id",
+      42,
+      "comment",
+    );
   });
 
   it("creates a reply with a parent comment id", async () => {
@@ -95,6 +110,11 @@ describe("createComment", () => {
       parentCommentId: 7,
     });
     expect(redirectMock).toHaveBeenCalledWith("/forum/42");
+    expect(createForumActivityMock).toHaveBeenCalledWith(
+      "user-id",
+      42,
+      "comment",
+    );
   });
 
   it("does nothing for unauthenticated users", async () => {
@@ -108,6 +128,7 @@ describe("createComment", () => {
 
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
+    expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 
   it("does nothing when comment text is missing", async () => {
@@ -123,5 +144,6 @@ describe("createComment", () => {
 
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
+    expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 });

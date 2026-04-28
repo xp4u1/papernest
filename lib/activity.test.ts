@@ -272,7 +272,7 @@ describe("activity.ts", () => {
       };
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        username: "John Doe",
         image: "http://example.com/avatar.jpg",
       };
       dbMock.query.book.findFirst.mockResolvedValue(mockBook);
@@ -291,7 +291,7 @@ describe("activity.ts", () => {
     it("throws when book not found", async () => {
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        username: "John Doe",
         image: null,
       };
       dbMock.query.book.findFirst.mockResolvedValue(null);
@@ -328,7 +328,7 @@ describe("activity.ts", () => {
       };
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        username: "John Doe",
         image: null,
       };
       dbMock.query.book.findFirst.mockResolvedValue(mockBook);
@@ -352,7 +352,7 @@ describe("activity.ts", () => {
         expect.objectContaining({
           columns: {
             id: true,
-            name: true,
+            username: true,
             image: true,
           },
         }),
@@ -369,7 +369,7 @@ describe("activity.ts", () => {
       };
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        username: "John Doe",
         image: "http://example.com/avatar.jpg",
       };
       dbMock.query.book.findFirst.mockResolvedValue(mockBook);
@@ -388,7 +388,7 @@ describe("activity.ts", () => {
     it("throws when book not found", async () => {
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        username: "John Doe",
         image: null,
       };
       dbMock.query.book.findFirst.mockResolvedValue(null);
@@ -425,7 +425,7 @@ describe("activity.ts", () => {
       };
       const mockUser = {
         id: "user1",
-        name: "John Doe",
+        userName: "John Doe",
         image: null,
       };
       dbMock.query.book.findFirst.mockResolvedValue(mockBook);
@@ -449,7 +449,7 @@ describe("activity.ts", () => {
         expect.objectContaining({
           columns: {
             id: true,
-            name: true,
+            username: true,
             image: true,
           },
         }),
