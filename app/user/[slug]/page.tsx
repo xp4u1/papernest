@@ -1,13 +1,13 @@
 import PageContainer from "@/app/(standard-page)/layout";
 import ProfileBanner from "@/app/user/[slug]/profile-banner";
 import ActivityCard from "@/components/activity-card";
+import ReadingHeatmap from "@/components/reading-heatmap";
 import { Card, CardContent } from "@/components/ui/card";
 import XpStatsCard from "@/components/xp-stats-card";
 import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
 import { getUserLevel } from "@/lib/xp";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -53,6 +53,42 @@ export default async function UserPage({
     data: parseActivityPayload(entry.payload),
   }));
 
+
+  const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+  const rawPageActivities = await db.query.activityEvent.findMany({
+    where: (fields, { eq, and, gte }) =>
+      and(
+        eq(fields.actorUserId, user.id),
+        eq(fields.activityType, "page"),
+        gte(fields.createdAt, oneYearAgo),
+      ),
+    columns: {
+      payload: true,
+      createdAt: true,
+    },
+  });
+
+
+  const pagesPerDay = new Map<string, number>();
+
+  for (const event of rawPageActivities) {
+    const p = event.payload as { startPage: number; endPage: number };
+    const pages = p.endPage - p.startPage;
+    if (pages === 0) continue;
+
+    const d = event.createdAt;
+    const dateKey = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+
+    pagesPerDay.set(dateKey, Math.max(0, (pagesPerDay.get(dateKey) ?? 0) + pages));
+  }
+
+const heatmapData = Array.from(pagesPerDay.entries())
+  .filter(([, count]) => count > 0)
+  .map(([date, count]) => ({ date, count }));
+
+
   return (
     <div>
       <ProfileBanner name={user.username} profileImage={user.image!} />
@@ -65,14 +101,8 @@ export default async function UserPage({
             </h1>
 
             <Card>
-              <CardContent className="flex justify-center">
-                <Image
-                  src="/heatmap-placeholder.png"
-                  alt="profile banner"
-                  width={640}
-                  height={102}
-                  priority
-                />
+              <CardContent>
+                <ReadingHeatmap data={heatmapData} />
               </CardContent>
             </Card>
 
