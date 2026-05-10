@@ -17,7 +17,10 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
   oneYearAgo.setFullYear(today.getFullYear() - 1);
 
   const rectRender = useCallback(
-    (props: React.SVGProps<SVGRectElement>, value: { date?: string; count?: number }) => (
+    (
+      props: React.SVGProps<SVGRectElement>,
+      value: { date?: string; count?: number },
+    ) => (
       <rect
         {...props}
         onMouseEnter={(e) =>
@@ -42,14 +45,24 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
         endDate={today}
         weekLabels={["", "Mo", "", "Mi", "", "Fr", ""]}
         monthLabels={[
-          "Jan", "Feb", "Mär", "Apr", "Mai", "Jun",
-          "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
+          "Jan",
+          "Feb",
+          "Mär",
+          "Apr",
+          "Mai",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Dez",
         ]}
         panelColors={{
-          0:   "#ebedf0",
-          50:   "#9be9a8",
-          100:  "#40c463",
-          150:  "#30a14e",
+          0: "#ebedf0",
+          50: "#9be9a8",
+          100: "#40c463",
+          150: "#30a14e",
           99999: "#216e39",
         }}
         rectSize={10}
@@ -60,10 +73,16 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
       {tooltip && (
         <div
           className="fixed z-50 px-2 py-1.5 text-xs bg-popover text-popover-foreground border border-border rounded shadow-md pointer-events-none"
-          style={{ left: tooltip.x, top: tooltip.y - 52, transform: "translateX(-50%)" }}
+          style={{
+            left: tooltip.x,
+            top: tooltip.y - 52,
+            transform: "translateX(-50%)",
+          }}
         >
           <p className="font-medium">
-            {tooltip.count > 0 ? `${tooltip.count} Seiten gelesen` : "Keine Aktivität"}
+            {tooltip.count > 0
+              ? `${tooltip.count} Seiten gelesen`
+              : "Keine Aktivität"}
           </p>
           <p className="text-muted-foreground">{formatDate(tooltip.date)}</p>
         </div>
@@ -75,6 +94,8 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split(/[-\/]/).map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("de-DE", {
-    day: "numeric", month: "short", year: "numeric",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }

@@ -53,9 +53,8 @@ export default async function UserPage({
     data: parseActivityPayload(entry.payload),
   }));
 
-
   const oneYearAgo = new Date();
-    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
 
   const rawPageActivities = await db.query.activityEvent.findMany({
     where: (fields, { eq, and, gte }) =>
@@ -70,7 +69,6 @@ export default async function UserPage({
     },
   });
 
-
   const pagesPerDay = new Map<string, number>();
 
   for (const event of rawPageActivities) {
@@ -81,13 +79,15 @@ export default async function UserPage({
     const d = event.createdAt;
     const dateKey = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
 
-    pagesPerDay.set(dateKey, Math.max(0, (pagesPerDay.get(dateKey) ?? 0) + pages));
+    pagesPerDay.set(
+      dateKey,
+      Math.max(0, (pagesPerDay.get(dateKey) ?? 0) + pages),
+    );
   }
 
-const heatmapData = Array.from(pagesPerDay.entries())
-  .filter(([, count]) => count > 0)
-  .map(([date, count]) => ({ date, count }));
-
+  const heatmapData = Array.from(pagesPerDay.entries())
+    .filter(([, count]) => count > 0)
+    .map(([date, count]) => ({ date, count }));
 
   return (
     <div>
