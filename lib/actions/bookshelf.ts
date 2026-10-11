@@ -127,7 +127,7 @@ export async function updateCurrentPage(
 
   await createPageActivity(
     session.user.id,
-    entryId,
+    existing.bookId,
     existing.currentPage,
     currentPage,
   );
