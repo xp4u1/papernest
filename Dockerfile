@@ -1,30 +1,41 @@
-FROM node:22-alpine AS base
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+FROM node:24-alpine AS base
+RUN corepack enable && corepack prepare pnpm@11.28.6 --activate
 
-FROM base AS deps
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+# ==========
 
 FROM base AS builder
-ENV BETTER_AUTH_SECRET="temporary_set_for_build_purposes"
+
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+ENV BETTER_AUTH_SECRET="temporary_set_for_build_purposes"
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
 COPY . .
-RUN pnpm build
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm build && pnpm build:migrate
+
+# ==========
 
 FROM base AS runner
+
 WORKDIR /app
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
-COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder --chown=node:node /app/public ./public
+
+RUN mkdir .next
+RUN chown node:node .next
+
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+# Migrations run on container start (see docker-entrypoint.sh)
+COPY --from=builder --chown=node:node /app/dist-migrate/migrate.mjs ./migrate.mjs
+COPY --from=builder --chown=node:node /app/drizzle ./drizzle
+COPY --chown=node:node docker-entrypoint.sh ./docker-entrypoint.sh
+
+USER node
 
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD ["./docker-entrypoint.sh"]

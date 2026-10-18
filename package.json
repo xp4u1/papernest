@@ -2,13 +2,15 @@
   "name": "papernest",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.28.6",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "pnpm exec drizzle-kit migrate && next start",
+    "build:migrate": "vite build --config vite.migrate.config.ts",
+    "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
     "test": "vitest run",
@@ -48,6 +50,7 @@
     "prettier": "3.8.1",
     "tailwindcss": "4.1.18",
     "typescript": "5.9.3",
+    "vite": "7.3.1",
     "vitest": "4.0.18"
   }
 }
