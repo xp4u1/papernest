@@ -1,4 +1,4 @@
-import { SettingsIcon, UserIcon } from "lucide-react";
+import { SettingsIcon, UsersIcon } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -39,9 +39,9 @@ export default async function NavbarProfileAvatar() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link href={"/user/" + session.user.username}>
-            <UserIcon />
-            Profil
+          <Link href="/friends">
+            <UsersIcon />
+            Freunde
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem>

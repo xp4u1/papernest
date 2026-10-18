@@ -12,6 +12,7 @@ import {
   primaryKey,
   foreignKey,
   unique,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -100,6 +101,12 @@ export const userRelations = relations(user, ({ many }) => ({
   accounts: many(account),
   bookshelfEntries: many(bookshelfEntry),
   activityEvents: many(activityEvent),
+  sentFriendRequests: many(friendship, {
+    relationName: "friendship_requester",
+  }),
+  receivedFriendRequests: many(friendship, {
+    relationName: "friendship_addressee",
+  }),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -390,6 +397,60 @@ export const activityEventRelations = relations(activityEvent, ({ one }) => ({
   }),
 }));
 
+// Friends
+
+const friendshipStatus = ["pending", "accepted"] as const;
+export type FriendshipStatus = (typeof friendshipStatus)[number];
+
+export const friendshipStatusEnum = pgEnum(
+  "friendship_status",
+  friendshipStatus,
+);
+
+export const friendship = pgTable(
+  "friendship",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    requesterId: text("requester_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    addresseeId: text("addressee_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    status: friendshipStatusEnum("status").notNull().default("pending"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    unique("friendship_requester_addressee_unique").on(
+      table.requesterId,
+      table.addresseeId,
+    ),
+    check(
+      "friendship_not_self",
+      sql`${table.requesterId} <> ${table.addresseeId}`,
+    ),
+    index("friendship_requester_id_idx").on(table.requesterId),
+    index("friendship_addressee_id_idx").on(table.addresseeId),
+  ],
+);
+
+export const friendshipRelations = relations(friendship, ({ one }) => ({
+  requester: one(user, {
+    fields: [friendship.requesterId],
+    references: [user.id],
+    relationName: "friendship_requester",
+  }),
+  addressee: one(user, {
+    fields: [friendship.addresseeId],
+    references: [user.id],
+    relationName: "friendship_addressee",
+  }),
+}));
+
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
@@ -400,3 +461,4 @@ export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
 export type ActivityEvent = typeof activityEvent.$inferSelect;
+export type Friendship = typeof friendship.$inferSelect;
