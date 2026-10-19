@@ -1,0 +1,32 @@
+services:
+  database:
+    image: postgres:18-alpine
+    restart: always
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: papernest
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/docker
+
+  # papernest:
+  #   image: papernest:latest
+  #   depends_on:
+  #     database:
+  #       condition: service_healthy
+  #       restart: true
+  #   ports:
+  #     - 3000:3000
+  #   env_file:
+  #     - .env
+
+volumes:
+  postgres_data:
