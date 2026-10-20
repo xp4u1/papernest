@@ -47,8 +47,25 @@ export default async function Home() {
     },
   });
 
+  const friendships = await db.query.friendship.findMany({
+    where: (fields, { and, eq, or }) =>
+      and(
+        eq(fields.status, "accepted"),
+        or(
+          eq(fields.requesterId, session.user.id),
+          eq(fields.addresseeId, session.user.id),
+        ),
+      ),
+  });
+  const friendIds = friendships.map((friendship) =>
+    friendship.requesterId === session.user.id
+      ? friendship.addresseeId
+      : friendship.requesterId,
+  );
+
   const activityEntriesRaw = await db.query.activityEvent.findMany({
-    where: (fields, { eq }) => eq(fields.actorUserId, session.user.id),
+    where: (fields, { inArray }) =>
+      inArray(fields.actorUserId, [session.user.id, ...friendIds]),
     orderBy: (fields, { desc }) => [desc(fields.createdAt)],
     limit: 20,
   });
