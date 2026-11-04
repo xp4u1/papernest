@@ -457,9 +457,9 @@ export const userXp = pgTable("user_xp", {
     .references(() => user.id, { onDelete: "cascade" }),
   totalXP: integer("total_xp").notNull().default(0),
   updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull(),
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
 });
 
 export type User = typeof user.$inferSelect;

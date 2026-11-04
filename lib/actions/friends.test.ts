@@ -1,27 +1,39 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { dbMock, getSessionMock, setMock, valuesMock } = vi.hoisted(() => ({
-  dbMock: {
-    query: {
-      user: { findFirst: vi.fn() },
-      friendship: { findFirst: vi.fn() },
+const { dbMock, getSessionMock, setMock, valuesMock, addXpMock } = vi.hoisted(
+  () => ({
+    dbMock: {
+      query: {
+        user: { findFirst: vi.fn() },
+        friendship: { findFirst: vi.fn() },
+      },
+      insert: vi.fn(),
+      update: vi.fn(),
     },
-    insert: vi.fn(),
-    update: vi.fn(),
-  },
-  getSessionMock: vi.fn(),
-  setMock: vi.fn(),
-  valuesMock: vi.fn(),
-}));
+    getSessionMock: vi.fn(),
+    setMock: vi.fn(),
+    valuesMock: vi.fn(),
+    addXpMock: vi.fn(),
+  }),
+);
 
 vi.mock("@/db", () => ({ db: dbMock }));
+
 vi.mock("@/db/schema", () => ({ friendship: {} }));
+
 vi.mock("drizzle-orm", () => ({ and: vi.fn(), eq: vi.fn(), or: vi.fn() }));
+
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: getSessionMock } },
 }));
+
 vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
+}));
+
+vi.mock("@/lib/xp", () => ({
+  addXp: addXpMock,
+  XP_REWARDS: { friendAccepted: 10 },
 }));
 
 import { acceptFriendRequest, addFriend } from "./friends";
@@ -96,5 +108,20 @@ describe("acceptFriendRequest", () => {
       set: () => ({ where: () => ({ returning: async () => [] }) }),
     });
     expect((await acceptFriendRequest(1)).success).toBe(false);
+  });
+
+  it("awards XP to both users", async () => {
+    getSessionMock.mockResolvedValue({ user: { id: "me" } });
+    dbMock.update.mockReturnValue({
+      set: () => ({
+        where: () => ({
+          returning: async () => [{ id: 1, requesterId: "other" }],
+        }),
+      }),
+    });
+
+    expect((await acceptFriendRequest(1)).success).toBe(true);
+    expect(addXpMock).toHaveBeenCalledWith("me", 10);
+    expect(addXpMock).toHaveBeenCalledWith("other", 10);
   });
 });

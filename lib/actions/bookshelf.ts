@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { populateBookByISBN } from "@/lib/library";
 import { isValidISBN } from "@/lib/utils";
 import { createPageActivity, createStatusActivity } from "../activity";
+import { addXp, xpForPages, XP_REWARDS } from "@/lib/xp";
 
 export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -34,6 +35,11 @@ export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   });
 
   await createStatusActivity(userId, bookId, status);
+
+  await addXp(userId, XP_REWARDS.bookAdded);
+  if (status === "completed") {
+    await addXp(userId, XP_REWARDS.bookCompleted);
+  }
 
   return { success: true };
 }
@@ -83,6 +89,10 @@ export async function updateReadingStatus(
 
   await createStatusActivity(userId, existing.bookId, status);
 
+  if (status === "completed" && existing.status !== "completed") {
+    await addXp(userId, XP_REWARDS.bookCompleted);
+  }
+
   return { success: true };
 }
 
@@ -131,6 +141,8 @@ export async function updateCurrentPage(
     existing.currentPage,
     currentPage,
   );
+
+  await addXp(session.user.id, xpForPages(existing.currentPage, currentPage));
 
   return { success: true };
 }

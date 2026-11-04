@@ -6,6 +6,7 @@ import { createForumActivity } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { addXp, XP_REWARDS } from "@/lib/xp";
 
 export async function createPost(formData: FormData) {
   const session = await auth.api.getSession({
@@ -42,6 +43,8 @@ export async function createPost(formData: FormData) {
   }
 
   await createForumActivity(session.user.id, createdPost.id, "post");
+
+  await addXp(session.user.id, XP_REWARDS.forumPost);
 
   redirect(`/forum/${createdPost.id}`);
 }

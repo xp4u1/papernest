@@ -6,6 +6,7 @@ const {
   headersMock,
   redirectMock,
   createForumActivityMock,
+  addXpMock,
 } = vi.hoisted(() => ({
   dbMock: {
     insert: vi.fn(),
@@ -14,6 +15,7 @@ const {
   headersMock: vi.fn(),
   redirectMock: vi.fn(),
   createForumActivityMock: vi.fn(),
+  addXpMock: vi.fn(),
 }));
 
 vi.mock("@/db", () => ({
@@ -42,6 +44,11 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/activity", () => ({
   createForumActivity: createForumActivityMock,
+}));
+
+vi.mock("@/lib/xp", () => ({
+  addXp: addXpMock,
+  XP_REWARDS: { comment: 3 },
 }));
 
 import { createComment } from "./actions";

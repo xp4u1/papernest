@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { friendship } from "@/db/schema";
 import { and, eq, or } from "drizzle-orm";
 import { headers } from "next/headers";
+import { addXp, XP_REWARDS } from "@/lib/xp";
 
 export async function addFriend(username: string) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -71,11 +72,15 @@ export async function acceptFriendRequest(friendshipId: number) {
         eq(friendship.status, "pending"),
       ),
     )
-    .returning({ id: friendship.id });
+    .returning({ id: friendship.id, requesterId: friendship.requesterId });
 
   if (updated.length === 0) {
     return { success: false, error: "Anfrage nicht gefunden" };
   }
+
+  await addXp(session.user.id, XP_REWARDS.friendAccepted);
+  await addXp(updated[0].requesterId, XP_REWARDS.friendAccepted);
+
   return { success: true };
 }
 
