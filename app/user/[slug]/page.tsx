@@ -2,9 +2,11 @@ import PageContainer from "@/app/(standard-page)/layout";
 import ProfileBanner from "@/app/user/[slug]/profile-banner";
 import ActivityCard from "@/components/activity-card";
 import { Card, CardContent } from "@/components/ui/card";
+import XpStatsCard from "@/components/xp-stats-card";
 import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
+import { getUserLevel } from "@/lib/xp";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,6 +28,8 @@ export default async function UserPage({
     },
   });
   if (!user) return notFound();
+
+  const levelInfo = await getUserLevel(user.id);
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
     where: (fields, { eq, and, not }) =>
@@ -94,7 +98,12 @@ export default async function UserPage({
 
           <section className="min-w-150 flex flex-col gap-5">
             <h1 className="font-bold font-heading text-lg">Statistik</h1>
-
+            <XpStatsCard
+              username={user.username}
+              image={user.image}
+              levelInfo={levelInfo}
+              showProfileButton
+            />
             <Card>
               <CardContent className="flex gap-5 justify-around">
                 <div className="flex flex-col content-center text-center w-[40%]">
