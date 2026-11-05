@@ -95,7 +95,7 @@ export default async function UserPage({
 
       <PageContainer>
         <div className="flex gap-15 justify-between">
-          <section className="flex-1 flex flex-col gap-5">
+          <section className="flex-1 min-w-0 flex flex-col gap-5">
             <h1 className="font-bold font-heading text-lg">
               Aktivitätsverlauf
             </h1>
