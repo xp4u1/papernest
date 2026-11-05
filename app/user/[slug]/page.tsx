@@ -102,7 +102,6 @@ export default async function UserPage({
               username={user.username}
               image={user.image}
               levelInfo={levelInfo}
-              showProfileButton
             />
             <Card>
               <CardContent className="flex gap-5 justify-around">
