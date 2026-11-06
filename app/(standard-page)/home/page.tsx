@@ -53,6 +53,14 @@ export default async function Home() {
     },
   });
 
+  const completedBookshelfEntries = await db.query.bookshelfEntry.findMany({
+    where: (fields, { and, eq }) =>
+      and(eq(fields.userId, session.user.id), eq(fields.status, "completed")),
+    columns: {
+      bookId: true,
+    },
+  });
+
   const friendships = await db.query.friendship.findMany({
     where: (fields, { and, eq, or }) =>
       and(
@@ -102,6 +110,7 @@ export default async function Home() {
             image={session.user.image}
             levelInfo={levelInfo}
             streak={streak}
+            booksRead={completedBookshelfEntries.length}
             showProfileButton
           />
         </HomeSection>

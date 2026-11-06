@@ -135,18 +135,18 @@ export default async function UserPage({
               image={user.image}
               levelInfo={levelInfo}
               streak={streak}
+              booksRead={
+                bookshelfEntries.filter((entry) => entry.status === "completed")
+                  .length
+              }
             />
             <Card>
               <CardContent className="flex gap-5 justify-around">
                 <div className="flex flex-col content-center text-center w-[40%]">
                   <p className="text-primary font-bold text-3xl">
-                    {
-                      bookshelfEntries.filter(
-                        (entry) => entry.status === "completed",
-                      ).length
-                    }
+                    {bookshelfEntries.length}
                   </p>
-                  <p className="">Bücher gelesen</p>
+                  <p className="">Bücher im Regal</p>
                 </div>
 
                 <div className="bg-border w-1"></div>

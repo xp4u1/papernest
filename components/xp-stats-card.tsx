@@ -22,12 +22,14 @@ export default function XpStatsCard({
   image,
   levelInfo,
   streak,
+  booksRead,
   showProfileButton = false,
 }: {
   username: string;
   image: string | null | undefined;
   levelInfo: LevelInfo;
   streak: Streak;
+  booksRead: number;
   showProfileButton?: boolean;
 }) {
   const progress = (levelInfo.xpIntoLevel / levelInfo.xpForNext) * 100;
@@ -74,10 +76,13 @@ export default function XpStatsCard({
             <p className="font-bold text-sm">{streak.current}</p>
             <p className="text-muted-foreground">Lese-Streak</p>
           </div>
-          <StatPlaceholder
-            icon={<BookCheck className="size-5" />}
-            label="Gelesene Bücher"
-          />
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-muted-foreground">
+              <BookCheck className="size-5" />
+            </span>
+            <p className="font-bold text-sm">{booksRead}</p>
+            <p className="text-muted-foreground">Gelesene Bücher</p>
+          </div>
           <StatPlaceholder icon={<Award className="size-5" />} label="Badges" />
         </div>
       </CardContent>
