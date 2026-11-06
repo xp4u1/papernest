@@ -451,6 +451,17 @@ export const friendshipRelations = relations(friendship, ({ one }) => ({
   }),
 }));
 
+export const userXp = pgTable("user_xp", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  totalXP: integer("total_xp").notNull().default(0),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
 export type User = typeof user.$inferSelect;
 export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
@@ -462,3 +473,4 @@ export type Comment = typeof comment.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
 export type ActivityEvent = typeof activityEvent.$inferSelect;
 export type Friendship = typeof friendship.$inferSelect;
+export type UserXP = typeof userXp.$inferSelect;

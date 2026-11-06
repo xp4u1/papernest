@@ -1,11 +1,13 @@
 import ActivityCard from "@/components/activity-card";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { Card, CardContent } from "@/components/ui/card";
+import XpStatsCard from "@/components/xp-stats-card";
 import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { getRecentlyActivePosts } from "@/lib/forum";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
+import { getUserLevel } from "@/lib/xp";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -34,6 +36,8 @@ export default async function Home() {
   if (!session?.session) {
     redirect("/login");
   }
+
+  const levelInfo = await getUserLevel(session.user.id);
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
     where: (fields, { and, eq }) =>
@@ -90,6 +94,14 @@ export default async function Home() {
         </HomeSection>
       </div>
       <div className="flex flex-col gap-10 max-w-lg min-w-96">
+        <HomeSection title="Deine Stats">
+          <XpStatsCard
+            username={session.user.username}
+            image={session.user.image}
+            levelInfo={levelInfo}
+            showProfileButton
+          />
+        </HomeSection>
         <HomeSection title="Momentan am Lesen">
           <Card>
             <CardContent>

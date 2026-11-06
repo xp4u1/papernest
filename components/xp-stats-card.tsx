@@ -1,0 +1,80 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import type { LevelInfo } from "@/lib/xp";
+import { Award, BookCheck, Flame } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+function StatPlaceholder({ icon, label }: { icon: ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span className="text-muted-foreground">{icon}</span>
+      <p className="font-bold text-sm">–</p>
+      <p className="text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+export default function XpStatsCard({
+  username,
+  image,
+  levelInfo,
+  showProfileButton = false,
+}: {
+  username: string;
+  image: string | null | undefined;
+  levelInfo: LevelInfo;
+  showProfileButton?: boolean;
+}) {
+  const progress = (levelInfo.xpIntoLevel / levelInfo.xpForNext) * 100;
+
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <Avatar className="size-16">
+            <AvatarFallback>{username.at(0)?.toUpperCase()}</AvatarFallback>
+            <AvatarImage src={image ?? undefined} />
+          </Avatar>
+
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <p className="font-heading text-lg">{username}</p>
+              {showProfileButton && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={"/user/" + username}>Zum Profil</Link>
+                </Button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <p>Level {levelInfo.level}</p>
+              <div className="h-2 flex-1 bg-muted">
+                <div
+                  className="h-full bg-primary"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="font-bold">
+                {levelInfo.xpIntoLevel}/{levelInfo.xpForNext} XP
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-around">
+          <StatPlaceholder
+            icon={<Flame className="size-5" />}
+            label="Lese-Streak"
+          />
+          <StatPlaceholder
+            icon={<BookCheck className="size-5" />}
+            label="Gelesene Bücher"
+          />
+          <StatPlaceholder icon={<Award className="size-5" />} label="Badges" />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
