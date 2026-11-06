@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import type { Streak } from "@/lib/streak";
 import type { LevelInfo } from "@/lib/xp";
 import { Award, BookCheck, Flame } from "lucide-react";
 import Link from "next/link";
@@ -20,11 +21,13 @@ export default function XpStatsCard({
   username,
   image,
   levelInfo,
+  streak,
   showProfileButton = false,
 }: {
   username: string;
   image: string | null | undefined;
   levelInfo: LevelInfo;
+  streak: Streak;
   showProfileButton?: boolean;
 }) {
   const progress = (levelInfo.xpIntoLevel / levelInfo.xpForNext) * 100;
@@ -64,10 +67,13 @@ export default function XpStatsCard({
         </div>
 
         <div className="flex justify-around">
-          <StatPlaceholder
-            icon={<Flame className="size-5" />}
-            label="Lese-Streak"
-          />
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-muted-foreground">
+              <Flame className="size-5" />
+            </span>
+            <p className="font-bold text-sm">{streak.current}</p>
+            <p className="text-muted-foreground">Lese-Streak</p>
+          </div>
           <StatPlaceholder
             icon={<BookCheck className="size-5" />}
             label="Gelesene Bücher"
