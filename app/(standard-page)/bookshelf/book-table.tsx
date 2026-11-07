@@ -9,8 +9,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Link from "next/link";
+import { BookCheck } from "lucide-react";
 
-type BookWithProgress = Book & { entryId: number; currentPage: number };
+type BookWithProgress = Book & {
+  entryId: number;
+  currentPage: number;
+  owned: boolean;
+};
 
 export default function BookTable({ books }: { books: BookWithProgress[] }) {
   return (
@@ -33,7 +38,15 @@ export default function BookTable({ books }: { books: BookWithProgress[] }) {
         {books.map((book) => (
           <TableRow key={book.id}>
             <TableCell>
-              <Link href={`/book/${book.id}`}>{book.title}</Link>
+              <span className="inline-flex items-center gap-2">
+                <Link href={`/book/${book.id}`}>{book.title}</Link>
+                {book.owned && (
+                  <BookCheck
+                    className="size-4 text-muted-foreground shrink-0"
+                    aria-label="Im Besitz"
+                  />
+                )}
+              </span>
             </TableCell>
             <TableCell className="group">
               <span className="inline-flex items-center justify-center w-full gap-1">

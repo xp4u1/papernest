@@ -19,10 +19,11 @@ import {
 import {
   addToBookshelf,
   removeFromBookshelf,
+  updateOwned,
   updateReadingStatus,
 } from "@/lib/actions/bookshelf";
 import { relativeTimestamp } from "@/lib/utils";
-import { Trash2 } from "lucide-react";
+import { BookCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -50,6 +51,8 @@ export default function BookshelfCard({
   const [isUpdating, setIsUpdating] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [owned, setOwned] = useState(bookshelfEntry?.owned ?? false);
+  const [isUpdatingOwned, setIsUpdatingOwned] = useState(false);
 
   async function handleAdd() {
     if (bookshelfEntry || isAdding) {
@@ -117,6 +120,28 @@ export default function BookshelfCard({
       router.refresh();
     } finally {
       setIsRemoving(false);
+    }
+  }
+
+  async function handleOwnedToggle() {
+    if (!bookshelfEntry || isUpdatingOwned) return;
+
+    setError(null);
+    const previous = owned;
+    setOwned(!previous);
+    setIsUpdatingOwned(true);
+
+    try {
+      const result = await updateOwned(bookshelfEntry.id, !previous);
+
+      if (!result.success) {
+        setOwned(previous);
+        setError(result.error ?? "Besitz konnte nicht aktualisiert werden");
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setIsUpdatingOwned(false);
     }
   }
 
@@ -194,6 +219,19 @@ export default function BookshelfCard({
                 </DialogContent>
               </Dialog>
             </div>
+
+            <button
+              onClick={() => void handleOwnedToggle()}
+              disabled={isUpdatingOwned || isRemoving}
+              className={`self-start focus:outline-none transition-opacity ${
+                owned ? "opacity-100" : "opacity-40 hover:opacity-70"
+              }`}
+            >
+              <Badge variant={owned ? "default" : "outline"}>
+                <BookCheck />
+                {owned ? "Im Besitz" : "Nicht im Besitz"}
+              </Badge>
+            </button>
 
             {error && <p className="text-xs text-destructive">{error}</p>}
 

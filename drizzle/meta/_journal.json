@@ -85,6 +85,13 @@
       "when": 1792795336176,
       "tag": "0011_yellow_the_call",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794090898706,
+      "tag": "0012_strong_meltdown",
+      "breakpoints": true
     }
   ]
 }

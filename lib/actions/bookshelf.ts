@@ -146,3 +146,25 @@ export async function updateCurrentPage(
 
   return { success: true };
 }
+
+export async function updateOwned(
+  entryId: number,
+  owned: boolean,
+): Promise<{ success: true } | { success: false; error: string }> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  const existing = await db.query.bookshelfEntry.findFirst({
+    where: (fields) =>
+      and(eq(fields.id, entryId), eq(fields.userId, session.user.id)),
+  });
+
+  if (!existing) return { success: false, error: "Eintrag nicht gefunden" };
+
+  await db
+    .update(bookshelfEntry)
+    .set({ owned })
+    .where(eq(bookshelfEntry.id, entryId));
+
+  return { success: true };
+}

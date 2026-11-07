@@ -1,0 +1,1 @@
+ALTER TABLE "bookshelf_entry" ADD COLUMN "owned" boolean DEFAULT false NOT NULL;
