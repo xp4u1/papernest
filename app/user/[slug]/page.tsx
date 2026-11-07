@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import XpStatsCard from "@/components/xp-stats-card";
 import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
+import { getUserStreak } from "@/lib/streak";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
 import { getUserLevel } from "@/lib/xp";
 import Link from "next/link";
@@ -30,6 +31,7 @@ export default async function UserPage({
   if (!user) return notFound();
 
   const levelInfo = await getUserLevel(user.id);
+  const streak = await getUserStreak(user.id);
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
     where: (fields, { eq, and, not }) =>
@@ -132,18 +134,19 @@ export default async function UserPage({
               username={user.username}
               image={user.image}
               levelInfo={levelInfo}
+              streak={streak}
+              booksRead={
+                bookshelfEntries.filter((entry) => entry.status === "completed")
+                  .length
+              }
             />
             <Card>
               <CardContent className="flex gap-5 justify-around">
                 <div className="flex flex-col content-center text-center w-[40%]">
                   <p className="text-primary font-bold text-3xl">
-                    {
-                      bookshelfEntries.filter(
-                        (entry) => entry.status === "completed",
-                      ).length
-                    }
+                    {bookshelfEntries.length}
                   </p>
-                  <p className="">Bücher gelesen</p>
+                  <p className="">Bücher im Regal</p>
                 </div>
 
                 <div className="bg-border w-1"></div>

@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { getRecentlyActivePosts } from "@/lib/forum";
+import { getUserStreak } from "@/lib/streak";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
 import { getUserLevel } from "@/lib/xp";
 import { headers } from "next/headers";
@@ -38,6 +39,7 @@ export default async function Home() {
   }
 
   const levelInfo = await getUserLevel(session.user.id);
+  const streak = await getUserStreak(session.user.id);
 
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
     where: (fields, { and, eq }) =>
@@ -48,6 +50,14 @@ export default async function Home() {
           cover: true,
         },
       },
+    },
+  });
+
+  const completedBookshelfEntries = await db.query.bookshelfEntry.findMany({
+    where: (fields, { and, eq }) =>
+      and(eq(fields.userId, session.user.id), eq(fields.status, "completed")),
+    columns: {
+      bookId: true,
     },
   });
 
@@ -99,6 +109,8 @@ export default async function Home() {
             username={session.user.username}
             image={session.user.image}
             levelInfo={levelInfo}
+            streak={streak}
+            booksRead={completedBookshelfEntries.length}
             showProfileButton
           />
         </HomeSection>
