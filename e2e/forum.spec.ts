@@ -15,3 +15,22 @@ test("creates a forum post when logged in", async ({ page, context }) => {
   await page.waitForURL(/\/forum\/(?!new$)[^/]+$/);
   await expect(page.getByText(title).first()).toBeVisible();
 });
+
+test("adds a comment to a forum post", async ({ page, context }) => {
+  const user = await createUser();
+  await loginAs(context, user.id);
+
+  await page.goto("/forum/new");
+  await page.getByPlaceholder("Titel").fill(`E2E post ${Date.now()}`);
+  await page.getByPlaceholder("Beitragstext").fill("Test content");
+  await page.getByRole("button", { name: "Posten" }).click();
+  await page.waitForURL(/\/forum\/(?!new$)[^/]+$/);
+
+  const comment = `E2E comment ${Date.now()}`;
+  await page
+    .getByPlaceholder("Beteilige dich an der Unterhaltung")
+    .fill(comment);
+  await page.getByRole("button", { name: "Kommentieren" }).first().click();
+
+  await expect(page.getByText(comment)).toBeVisible();
+});

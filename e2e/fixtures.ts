@@ -6,7 +6,7 @@
  * running app accepts it. Requires `DATABASE_URL` and `BETTER_AUTH_SECRET`
  * to match the server under test.
  */
-import type { BrowserContext } from "@playwright/test";
+import type { Browser, BrowserContext, Page, Request } from "@playwright/test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -103,4 +103,66 @@ export async function seedBook() {
   });
   if (!book) throw new Error("E2E book seed failed");
   return book;
+}
+
+/**
+ * Opens a new browser context logged in as `userId`.
+ *
+ * @param browser - The Playwright browser to create the context from.
+ * @param userId - The id of the user to log in.
+ * @returns The context (close it when done) and a page inside it.
+ */
+export async function openPageAs(browser: Browser, userId: string) {
+  const context = await browser.newContext();
+  await loginAs(context, userId);
+  return { context, page: await context.newPage() };
+}
+
+/**
+ * Captures the next Next.js server action request issued by `page`.
+ *
+ * The matching request is aborted, so the action never runs as the page's
+ * own user. Call `replayAs` with the returned request to send it as someone
+ * else.
+ *
+ * @param page - The page whose UI issues the action.
+ * @param urlPattern - Glob of the URL that receives the action POST.
+ * @returns An object whose `request` resolves to the captured request.
+ */
+export async function interceptServerAction(page: Page, urlPattern: string) {
+  let resolveRequest!: (request: Request) => void;
+  const request = new Promise<Request>((resolve) => {
+    resolveRequest = resolve;
+  });
+  await page.route(urlPattern, async (route, req) => {
+    if (req.headers()["next-action"]) {
+      resolveRequest(req);
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  return { request };
+}
+
+/**
+ * Re-sends a captured server action request with another user's session.
+ *
+ * The original cookie is dropped and the browser context's cookies are used
+ * instead. Rejected actions return a body containing `"success":false`.
+ *
+ * @param context - The context whose session should send the request.
+ * @param request - The request captured by {@link interceptServerAction}.
+ * @returns The raw response body.
+ */
+export async function replayAs(context: BrowserContext, request: Request) {
+  const headers = { ...request.headers() };
+  for (const name of ["cookie", "host", "content-length"]) {
+    delete headers[name];
+  }
+  const response = await context.request.post(request.url(), {
+    headers,
+    data: request.postDataBuffer() ?? undefined,
+  });
+  return response.text();
 }
