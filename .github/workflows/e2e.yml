@@ -1,0 +1,80 @@
+# Local testing with act:
+#   act --job e2e --env-file /dev/null
+#
+# Why: act loads the repo's gitignored `.env` into job containers by default.
+# That file holds a DATABASE_URL for the local dev database, which overrides the
+# value set below and makes the migration fail with "password authentication
+# failed". GitHub Actions never sees `.env`, so this only matters for act.
+
+name: E2E Tests
+
+# manual only
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: papernest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/papernest
+      BETTER_AUTH_SECRET: e2e-only-secret-not-used-in-prod
+      BETTER_AUTH_URL: http://localhost:3000
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      # Dummy values: Discord login is bypassed in E2E tests
+      DISCORD_CLIENT_ID: e2e
+      DISCORD_CLIENT_SECRET: e2e
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run migrations
+        run: pnpm exec drizzle-kit migrate
+
+      - name: Build app
+        run: pnpm build
+
+      - name: Prepare standalone server
+        run: |
+          cp -r public .next/standalone/public
+          cp -r .next/static .next/standalone/.next/static
+
+      - name: Run E2E tests
+        run: pnpm exec playwright test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
