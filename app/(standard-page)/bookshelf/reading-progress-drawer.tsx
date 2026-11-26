@@ -58,7 +58,10 @@ export function ReadingProgressDrawer({
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <button className="invisible group-hover:visible cursor-pointer">
+        <button
+          aria-label="Lesefortschritt bearbeiten"
+          className="invisible group-hover:visible cursor-pointer"
+        >
           <Plus className="h-3 w-3" />
         </button>
       </DrawerTrigger>

@@ -157,6 +157,7 @@ export default function BookshelfCard({
               <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
                 <DialogTrigger asChild>
                   <button
+                    aria-label="Buch aus Bücherregal entfernen"
                     disabled={isUpdating || isRemoving}
                     className="focus:outline-none transition-opacity opacity-40 hover:opacity-70"
                   >
