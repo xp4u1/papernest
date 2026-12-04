@@ -6,6 +6,7 @@ import { globalSearch } from "@/lib/search";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
 import { headers } from "next/headers";
 import Link from "next/link";
+import Image from "next/image";
 
 export default async function SearchPage({
   searchParams,
@@ -17,13 +18,12 @@ export default async function SearchPage({
   const searchQuery = rawQuery?.trim() ?? "";
 
   if (!searchQuery) {
-    return (
-      <p className="text-muted-foreground">Gib einen Suchbegriff ein.</p>
-    );
+    return <p className="text-muted-foreground">Gib einen Suchbegriff ein.</p>;
   }
 
   const ip =
-    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown";
 
   if (isRateLimited(ip)) {
     return (
@@ -65,10 +65,12 @@ export default async function SearchPage({
               <Card key={entry.id}>
                 <CardContent className="flex gap-4 items-center">
                   {entry.cover && (
-                    <img
+                    <Image
                       src={getCoverURL(entry.cover, "S")}
                       alt={entry.title}
-                      className="w-10 h-14 object-cover rounded"
+                      width={40}
+                      height={56}
+                      className="object-cover rounded"
                     />
                   )}
                   <div>
@@ -76,9 +78,7 @@ export default async function SearchPage({
                       <h3 className="font-heading text-lg">{entry.title}</h3>
                     </Link>
                     <p className="text-sm text-muted-foreground">
-                      {entry.authors
-                        .map((ba) => ba.author.name)
-                        .join(", ")}
+                      {entry.authors.map((ba) => ba.author.name).join(", ")}
                     </p>
                   </div>
                 </CardContent>

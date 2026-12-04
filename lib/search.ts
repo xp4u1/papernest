@@ -6,10 +6,7 @@ import { author, book, post, user } from "@/db/schema";
 const MAX_RESULTS = 5;
 
 function sanitizeQuery(raw: string): string {
-  return raw
-    .trim()
-    .replace(/%/g, "\\%")
-    .replace(/_/g, "\\_");
+  return raw.trim().replace(/%/g, "\\%").replace(/_/g, "\\_");
 }
 
 export type SearchResults = {
