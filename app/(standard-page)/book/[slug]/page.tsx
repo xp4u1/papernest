@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
 import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { getUserReviewPostId } from "@/lib/forum";
+import CommunityRatingCard from "@/components/community-rating-card";
+import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
 import { relativeTimestamp, getCoverURL } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -79,6 +80,8 @@ export default async function BookPage({
         ),
       })
     : undefined;
+
+  const reviewStats = await getBookReviewStats(book.id);
 
   // A user may review each book only once, so the review button is hidden after that.
   const userReviewPostId = session
@@ -170,6 +173,11 @@ export default async function BookPage({
         <div className="max-w-120 min-w-80 flex flex-col gap-5">
           <h1 className="font-bold font-heading text-lg mt-10">Bücherregal</h1>
           <BookshelfCard bookId={book.id} bookshelfEntry={bookshelf} />
+
+          <h1 className="font-bold font-heading text-lg mt-10">
+            Community-Bewertung
+          </h1>
+          <CommunityRatingCard rating={reviewStats} />
 
           <h1 className="font-bold font-heading text-lg mt-10">Details</h1>
           <Card>

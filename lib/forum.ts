@@ -1,4 +1,4 @@
-import { and, asc, desc, gte, SQL, sql, eq } from "drizzle-orm";
+import { and, asc, avg, count, desc, gte, SQL, sql, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { comment, event, post, review, user } from "@/db/schema";
@@ -219,6 +219,26 @@ export async function getReviewDetails(postId: number) {
       hasSpoiler: true,
     },
   });
+}
+
+/**
+ * Aggregates the community ratings of a book over all of its reviews.
+ *
+ * @param bookId - The id of the reviewed book.
+ * @returns The number of reviews and their average rating (`null` when there are none).
+ */
+export async function getBookReviewStats(bookId: number) {
+  const [row] = await db
+    .select({
+      count: count(),
+      average: avg(review.rating),
+    })
+    .from(review)
+    .where(eq(review.bookId, bookId));
+
+  const reviewCount = Number(row?.count ?? 0);
+  const average = row?.average == null ? null : Number(row.average);
+  return { count: reviewCount, average: reviewCount > 0 ? average : null };
 }
 
 /**
