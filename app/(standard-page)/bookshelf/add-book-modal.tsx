@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -35,6 +36,7 @@ export function AddBookModal() {
   const [status, setStatus] = useState<ReadingStatus>("want_to_read");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
   function handleOpenChange(value: boolean) {
     setOpen(value);
@@ -44,12 +46,14 @@ export function AddBookModal() {
       setPreview(null);
       setStatus("want_to_read");
       setError(null);
+      setNotFound(false);
     }
   }
 
   async function handleSearch() {
     setLoading(true);
     setError(null);
+    setNotFound(false);
     setPreview(null);
 
     const result = await searchBookByISBN(isbn);
@@ -62,6 +66,7 @@ export function AddBookModal() {
       });
     } else {
       setError(result.error);
+      setNotFound(result.error === "Buch nicht gefunden");
     }
 
     setLoading(false);
@@ -115,6 +120,22 @@ export function AddBookModal() {
             </Button>
           </div>
           {error && <p className="text-xs text-destructive">{error}</p>}
+          {notFound && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted-foreground">
+                Zu dieser ISBN gibt es noch kein Buch in Papernest. Du kannst es
+                selbst anlegen.
+              </p>
+              <Button asChild variant="outline" className="self-start">
+                <Link
+                  href={`/book/new?isbn=${encodeURIComponent(isbn.replace(/[-\s]/g, ""))}`}
+                  onClick={() => handleOpenChange(false)}
+                >
+                  Buch neu anlegen
+                </Link>
+              </Button>
+            </div>
+          )}
           {loading && (
             <div className="flex gap-2">
               <Loader
