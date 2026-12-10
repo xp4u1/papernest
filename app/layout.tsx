@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import NavbarProfileAvatar from "@/components/navbar-profile-avatar";
+import NavbarModLink from "@/components/navbar-mod-link";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -37,6 +38,7 @@ export default function RootLayout({
             <Link href="/user">Profil</Link>
             <Link href="/bookshelf">Bücher</Link>
             <Link href="/forum">Forum</Link>
+            <NavbarModLink />
           </div>
           <NavbarProfileAvatar />
         </nav>

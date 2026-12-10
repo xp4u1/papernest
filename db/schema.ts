@@ -146,10 +146,12 @@ export const book = pgTable(
   "book",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryWorkKey: text("openlibrary_work_key").notNull(),
-    openlibraryEditionKey: text("openlibrary_edition_key").unique().notNull(),
     isbn10: text("isbn_10").unique(),
     isbn13: text("isbn_13").unique(),
+
+    /** OpenLibrary identifiers, only set for books imported from OpenLibrary. */
+    openlibraryWorkKey: text("openlibrary_work_key"),
+    openlibraryEditionKey: text("openlibrary_edition_key").unique(),
 
     title: text("title").notNull(),
     description: text("description"),
@@ -158,7 +160,6 @@ export const book = pgTable(
     subjectPeople: text("subject_people").array(),
     subjectPlaces: text("subject_places").array(),
     subjectTimes: text("subject_times").array(),
-    cover: text("cover"),
     publishedDate: text("published_date"),
     pages: integer("pages"),
     physicalFormat: text("physical_format"),
@@ -166,6 +167,11 @@ export const book = pgTable(
     publishers: text("publishers")
       .array()
       .default(sql`ARRAY[]::text[]`),
+
+    /** External cover image links (https only, no own storage), one per size. */
+    coverSmallUrl: text("cover_small_url"),
+    coverMediumUrl: text("cover_medium_url"),
+    coverLargeUrl: text("cover_large_url"),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -185,7 +191,6 @@ export const author = pgTable(
   "author",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryKey: text("openlibrary_key").unique().notNull(),
     name: text("name").notNull(),
     aliases: text("aliases")
       .array()
@@ -193,6 +198,10 @@ export const author = pgTable(
     bio: text("bio"),
     birthDate: text("birth_date"),
     deathDate: text("death_date"),
+
+    /** OpenLibrary author key, only set for authors imported from OpenLibrary. */
+    openlibraryKey: text("openlibrary_key").unique(),
+
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -434,6 +443,76 @@ export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
   }),
 }));
 
+/** Whether an entry created a record or changed an existing one. */
+export const editKind = pgEnum("edit_kind", ["create", "update"]);
+
+/** Review state of an entry: not yet checked, approved, or reverted. */
+export const editStatus = pgEnum("edit_status", [
+  "pending",
+  "approved",
+  "reverted",
+]);
+
+/**
+ * Changelog of direct edits by community moderators, for books and authors.
+ * Each entry belongs to exactly one book or one author. `changes` maps each
+ * edited field to `{ from, to }`; creating a record counts every filled field
+ * as changed from `null`.
+ */
+export const editLog = pgTable(
+  "edit_log",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    bookId: integer("book_id").references(() => book.id, {
+      onDelete: "cascade",
+    }),
+    authorId: integer("author_id").references(() => author.id, {
+      onDelete: "cascade",
+    }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: editKind("kind").notNull().default("update"),
+    status: editStatus("status").notNull().default("pending"),
+    /** Moderator who approved or reverted the entry. */
+    reviewedByUserId: text("reviewed_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at"),
+    changes: jsonb("changes").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("edit_log_book_id_idx").on(table.bookId),
+    index("edit_log_author_id_idx").on(table.authorId),
+    check(
+      "edit_log_target_check",
+      sql`(${table.bookId} IS NULL) <> (${table.authorId} IS NULL)`,
+    ),
+  ],
+);
+
+export const editLogRelations = relations(editLog, ({ one }) => ({
+  book: one(book, {
+    fields: [editLog.bookId],
+    references: [book.id],
+  }),
+  author: one(author, {
+    fields: [editLog.authorId],
+    references: [author.id],
+  }),
+  user: one(user, {
+    fields: [editLog.userId],
+    references: [user.id],
+    relationName: "edit_log_user",
+  }),
+  reviewer: one(user, {
+    fields: [editLog.reviewedByUserId],
+    references: [user.id],
+    relationName: "edit_log_reviewer",
+  }),
+}));
+
 // Personal bookshelf
 
 const readingStatus = ["reading", "completed", "want_to_read"] as const;
@@ -590,6 +669,7 @@ export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
 export type Verification = typeof verification.$inferSelect;
 export type Book = typeof book.$inferSelect;
+export type EditLog = typeof editLog.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;

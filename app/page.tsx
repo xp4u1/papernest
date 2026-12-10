@@ -1,6 +1,5 @@
 import { db } from "@/db";
 import { populateBookByISBN } from "@/lib/library";
-import { getCoverURL } from "@/lib/utils";
 
 export default async function Home() {
   const books = await db.query.book.findMany();
@@ -20,7 +19,7 @@ export default async function Home() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="max-w-40 rounded-md"
-              src={getCoverURL(book.cover!, "M")}
+              src={book.coverMediumUrl ?? undefined}
               alt="book cover"
             />
             <h1 className="font-bold">{book.title}</h1>

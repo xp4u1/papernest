@@ -10,7 +10,7 @@ import { getUserStreak } from "@/lib/streak";
 import { areFriends } from "@/lib/profile-visibility";
 import { canViewProfile } from "@/lib/profile-visibility-rules";
 import { auth } from "@/lib/auth";
-import { getCoverURL, relativeTimestamp } from "@/lib/utils";
+import { relativeTimestamp } from "@/lib/utils";
 import { getUserLevel } from "@/lib/xp";
 import { RiLockLine } from "@remixicon/react";
 import { headers } from "next/headers";
@@ -83,7 +83,7 @@ export default async function UserPage({
     with: {
       book: {
         columns: {
-          cover: true,
+          coverMediumUrl: true,
         },
       },
     },
@@ -162,7 +162,7 @@ export default async function UserPage({
                   <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={getCoverURL(entry.book.cover!, "M")}
+                      src={entry.book.coverMediumUrl ?? undefined}
                       alt="book cover"
                       className="max-h-32 w-auto"
                     />

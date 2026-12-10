@@ -120,6 +120,41 @@
       "when": 1796937439014,
       "tag": "0016_hide_spoilers",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796940000000,
+      "tag": "0017_book_cover_urls",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796941000000,
+      "tag": "0018_book_edit",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796942000000,
+      "tag": "0019_author_manual",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796943000000,
+      "tag": "0020_edit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796944000000,
+      "tag": "0021_edit_review",
+      "breakpoints": true
     }
   ]
 }

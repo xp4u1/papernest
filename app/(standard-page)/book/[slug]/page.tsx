@@ -6,7 +6,7 @@ import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import CommunityRatingCard from "@/components/community-rating-card";
 import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
-import { relativeTimestamp, getCoverURL } from "@/lib/utils";
+import { relativeTimestamp } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -81,6 +81,8 @@ export default async function BookPage({
       })
     : undefined;
 
+  const canEdit = session !== null;
+
   const reviewStats = await getBookReviewStats(book.id);
 
   // A user may review each book only once, so the review button is hidden after that.
@@ -94,7 +96,7 @@ export default async function BookPage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="rounded-sm shadow-xl"
-          src={getCoverURL(book.cover!, "M")}
+          src={book.coverMediumUrl ?? undefined}
           alt="cover"
         />
 
@@ -107,6 +109,14 @@ export default async function BookPage({
           </p>
         </div>
       </header>
+
+      {canEdit && (
+        <div className="mt-5 flex justify-end">
+          <Button asChild variant="outline" className="px-4">
+            <Link href={`/book/${book.id}/edit`}>Buch bearbeiten</Link>
+          </Button>
+        </div>
+      )}
 
       <div className="flex gap-15">
         <div className="flex-1 flex flex-col gap-5">
