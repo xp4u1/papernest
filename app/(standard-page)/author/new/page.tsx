@@ -1,12 +1,11 @@
 import { auth } from "@/lib/auth";
 import { toAuthorFormValues } from "@/lib/author-editor";
-import { isCommunityMod } from "@/lib/community-mod";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import AuthorEditorForm from "../author-editor-form";
 
 /**
- * Creates an author by hand. Only community moderators may open this page.
+ * Creates an author by hand. Only logged-in users may open this page.
  * With `returnTo` (a book editor address), the moderator is sent back there
  * after the author is saved.
  */
@@ -16,8 +15,8 @@ export default async function NewAuthorPage({
   searchParams?: Promise<{ returnTo?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || !(await isCommunityMod(session.user.id))) {
-    redirect("/bookshelf");
+  if (!session) {
+    redirect("/login");
   }
 
   const { returnTo: returnToParam } = (await searchParams) ?? {};

@@ -106,13 +106,11 @@ describe("author-editor actions", () => {
     );
   });
 
-  it("refuses users who are not community mods", async () => {
+  it("lets any logged-in user create an author", async () => {
     isCommunityModMock.mockResolvedValue(false);
-    const result = await createAuthor(buildForm({ name: "Kafka" }));
-    expect(result).toEqual({
-      error: "Nur Community-Mods können Autoren bearbeiten.",
-    });
-    expect(dbMock.transaction).not.toHaveBeenCalled();
+    stubInserts(12, []);
+    await createAuthor(buildForm({ name: "Kafka" }));
+    expect(redirectMock).toHaveBeenCalledWith("/author/12/edit");
   });
 
   it("rejects a name that another author already has", async () => {

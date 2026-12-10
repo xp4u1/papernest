@@ -2,14 +2,13 @@ import { db } from "@/db";
 import { author, book, editLog } from "@/db/schema";
 import { bookFieldsFromRow, toFormValues } from "@/lib/book-editor";
 import { auth } from "@/lib/auth";
-import { isCommunityMod } from "@/lib/community-mod";
 import { desc, eq } from "drizzle-orm";
 import EditLogList from "@/components/edit-log-list";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import BookEditorForm from "../../book-editor-form";
 
-/** Book editor for community moderators. Shows the stored values of the book. */
+/** Book editor for logged-in users. Shows the stored values of the book. */
 async function addedAuthorFrom(value: string | string[] | undefined) {
   const raw = Array.isArray(value) ? value[0] : value;
   const id = Number.parseInt(raw ?? "", 10);
@@ -30,8 +29,8 @@ export default async function EditBookPage({
   searchParams?: Promise<{ addAuthor?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || !(await isCommunityMod(session.user.id))) {
-    redirect("/bookshelf");
+  if (!session) {
+    redirect("/login");
   }
 
   const { slug } = await params;

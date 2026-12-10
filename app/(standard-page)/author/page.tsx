@@ -3,7 +3,6 @@ import { Input } from "@/components/ui/input";
 import { db } from "@/db";
 import { author } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { isCommunityMod } from "@/lib/community-mod";
 import { ilike } from "drizzle-orm";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -11,15 +10,15 @@ import { redirect } from "next/navigation";
 
 const MAX_RESULTS = 50;
 
-/** Author overview with search. Only community moderators may open this page. */
+/** Author overview with search. Only logged-in users may open this page. */
 export default async function AuthorsPage({
   searchParams,
 }: {
   searchParams?: Promise<{ q?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || !(await isCommunityMod(session.user.id))) {
-    redirect("/bookshelf");
+  if (!session) {
+    redirect("/login");
   }
 
   const { q: queryParam } = (await searchParams) ?? {};

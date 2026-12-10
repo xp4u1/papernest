@@ -3,7 +3,7 @@
 /**
  * Server actions for creating and editing authors by hand.
  *
- * Both actions are restricted to community moderators and validate their input
+ * Both actions require a logged-in user and validate their input
  * with {@link parseAuthorForm} before writing. Author names must be unique in
  * the app, because the author picker in the book editor matches on names.
  */
@@ -18,7 +18,6 @@ import {
 } from "@/lib/author-editor";
 import { diffFields } from "@/lib/changelog";
 import { auth } from "@/lib/auth";
-import { isCommunityMod } from "@/lib/community-mod";
 import { and, eq, ne } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -36,20 +35,17 @@ export type AuthorEditorResult =
   | undefined;
 
 /**
- * Checks that the current request comes from a logged-in community moderator.
+ * Checks that the current request comes from a logged-in user.
  *
  * @returns the id of the logged-in user, or an error message if the user is
- *   not logged in or is not a community moderator
+ *   not logged in
  */
-async function requireCommunityMod(): Promise<
+async function requireSignedIn(): Promise<
   { userId: string } | { error: string }
 > {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.session) {
     return { error: "Du musst eingeloggt sein, um Autoren zu bearbeiten." };
-  }
-  if (!(await isCommunityMod(session.user.id))) {
-    return { error: "Nur Community-Mods können Autoren bearbeiten." };
   }
   return { userId: session.user.id };
 }
@@ -78,7 +74,7 @@ async function nameIsTaken(name: string, exceptId?: number): Promise<boolean> {
 /**
  * Creates a new author from the author form.
  *
- * Only community moderators may create authors. The new author has no
+ * Any logged-in user may create authors. The new author has no
  * OpenLibrary key. The creation is recorded in the changelog (`edit_log`). Names must be unique, so an existing author is never
  * duplicated by accident.
  *
@@ -97,7 +93,7 @@ async function nameIsTaken(name: string, exceptId?: number): Promise<boolean> {
 export async function createAuthor(
   formData: FormData,
 ): Promise<AuthorEditorResult> {
-  const access = await requireCommunityMod();
+  const access = await requireSignedIn();
   if ("error" in access) return access;
 
   const parsed = parseAuthorForm(formData);
@@ -131,7 +127,7 @@ export async function createAuthor(
 /**
  * Saves all editable metadata of an existing author.
  *
- * Only community moderators may edit authors. The name, aliases, biography and
+ * Any logged-in user may edit authors. The name, aliases, biography and
  * the birth and death dates are replaced with the submitted values. The
  * OpenLibrary key is not part of the form and is never changed here. Every save
  * that changes something is recorded in the changelog (`edit_log`).
@@ -146,7 +142,7 @@ export async function updateAuthor(
   authorId: number,
   formData: FormData,
 ): Promise<AuthorEditorResult> {
-  const access = await requireCommunityMod();
+  const access = await requireSignedIn();
   if ("error" in access) return access;
 
   const parsed = parseAuthorForm(formData);

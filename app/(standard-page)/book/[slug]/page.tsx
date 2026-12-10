@@ -4,7 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
 import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { isCommunityMod } from "@/lib/community-mod";
 import CommunityRatingCard from "@/components/community-rating-card";
 import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
@@ -82,7 +81,7 @@ export default async function BookPage({
       })
     : undefined;
 
-  const isMod = session ? await isCommunityMod(session.user.id) : false;
+  const canEdit = session !== null;
 
   const reviewStats = await getBookReviewStats(book.id);
 
@@ -111,7 +110,7 @@ export default async function BookPage({
         </div>
       </header>
 
-      {isMod && (
+      {canEdit && (
         <div className="mt-5 flex justify-end">
           <Button asChild variant="outline" className="px-4">
             <Link href={`/book/${book.id}/edit`}>Buch bearbeiten</Link>

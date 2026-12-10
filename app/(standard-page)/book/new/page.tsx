@@ -5,7 +5,6 @@ import { db } from "@/db";
 import { author } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { fetchBookDraftByISBN } from "@/lib/library";
-import { isCommunityMod } from "@/lib/community-mod";
 import { toFormValues } from "@/lib/book-editor";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -37,8 +36,8 @@ export default async function NewBookPage({
   }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || !(await isCommunityMod(session.user.id))) {
-    redirect("/bookshelf");
+  if (!session) {
+    redirect("/login");
   }
 
   const { isbn: isbnParam, addAuthor } = (await searchParams) ?? {};

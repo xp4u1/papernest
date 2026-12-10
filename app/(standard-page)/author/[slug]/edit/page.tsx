@@ -6,14 +6,13 @@ import {
   toAuthorFormValues,
 } from "@/lib/author-editor";
 import { auth } from "@/lib/auth";
-import { isCommunityMod } from "@/lib/community-mod";
 import { desc, eq } from "drizzle-orm";
 import EditLogList from "@/components/edit-log-list";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import AuthorEditorForm from "../../author-editor-form";
 
-/** Edits all metadata of an author. Only community moderators may open this page. */
+/** Edits all metadata of an author. Only logged-in users may open this page. */
 export default async function EditAuthorPage({
   params,
   searchParams,
@@ -22,8 +21,8 @@ export default async function EditAuthorPage({
   searchParams?: Promise<{ returnTo?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || !(await isCommunityMod(session.user.id))) {
-    redirect("/bookshelf");
+  if (!session) {
+    redirect("/login");
   }
 
   const { slug } = await params;

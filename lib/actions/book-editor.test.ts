@@ -149,13 +149,12 @@ describe("book-editor actions", () => {
       expect(dbMock.transaction).not.toHaveBeenCalled();
     });
 
-    it("refuses users who are not community mods", async () => {
+    it("lets any logged-in user update a book", async () => {
       isCommunityModMock.mockResolvedValue(false);
+      txMock.query.book.findFirst.mockResolvedValue(undefined);
       const result = await updateBook(7, buildForm({ title: "T" }));
-      expect(result).toEqual({
-        error: "Nur Community-Mods können Bücher bearbeiten.",
-      });
-      expect(dbMock.transaction).not.toHaveBeenCalled();
+      // Passed the login check and reached the lookup of the book.
+      expect(result).toEqual({ error: "Buch nicht gefunden." });
     });
   });
 

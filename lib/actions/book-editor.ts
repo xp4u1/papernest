@@ -10,7 +10,6 @@ import {
   normalizeAuthorNames,
   parseBookForm,
 } from "@/lib/book-editor";
-import { isCommunityMod } from "@/lib/community-mod";
 import { parseAuthorIds } from "@/lib/events";
 import { eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -27,16 +26,13 @@ function isUniqueViolation(error: unknown): boolean {
   return code === "23505" || causeCode === "23505";
 }
 
-/** Shared checks: logged in and community moderator. */
-async function requireCommunityMod(): Promise<
+/** Checks that the request comes from a logged-in user. */
+async function requireSignedIn(): Promise<
   { userId: string } | { error: string }
 > {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.session) {
     return { error: "Du musst eingeloggt sein, um Bücher zu bearbeiten." };
-  }
-  if (!(await isCommunityMod(session.user.id))) {
-    return { error: "Nur Community-Mods können Bücher bearbeiten." };
   }
   return { userId: session.user.id };
 }
@@ -93,7 +89,7 @@ async function saveBookAuthors(
 }
 
 /**
- * Creates a book directly from the editor form. Only community moderators may
+ * Creates a book directly from the editor form. Any logged-in user may
  * create books. The creation is recorded in the book's edit history.
  *
  * @param formData editor fields, see {@link parseBookForm}
@@ -102,7 +98,7 @@ async function saveBookAuthors(
 export async function createBook(
   formData: FormData,
 ): Promise<BookEditorResult> {
-  const access = await requireCommunityMod();
+  const access = await requireSignedIn();
   if ("error" in access) return access;
 
   const parsed = parseBookForm(formData);
@@ -154,7 +150,7 @@ export async function updateBook(
   bookId: number,
   formData: FormData,
 ): Promise<BookEditorResult> {
-  const access = await requireCommunityMod();
+  const access = await requireSignedIn();
   if ("error" in access) return access;
 
   const parsed = parseBookForm(formData);
