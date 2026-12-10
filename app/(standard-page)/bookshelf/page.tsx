@@ -16,6 +16,14 @@ export default async function BookshelfPage() {
     redirect("/login");
   }
 
+  const userReviews = await db.query.review.findMany({
+    where: (fields) => eq(fields.userId, session.user.id),
+    columns: { bookId: true, rating: true },
+  });
+  const ratingByBookId = new Map(
+    userReviews.map((entry) => [entry.bookId, entry.rating]),
+  );
+
   const bookshelfEntries = await db.query.bookshelfEntry.findMany({
     where: (fields) => eq(fields.userId, session.user.id),
     with: {
@@ -53,6 +61,7 @@ export default async function BookshelfPage() {
                 ...entry.book,
                 entryId: entry.id,
                 currentPage: entry.currentPage,
+                rating: ratingByBookId.get(entry.bookId) ?? null,
               }))}
           />
         </section>
