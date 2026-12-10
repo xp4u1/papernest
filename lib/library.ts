@@ -1,23 +1,92 @@
 import { db } from "@/db";
 import { book, author, bookAuthor } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { BookFields } from "./book-editor";
 import { isValidISBN, openlibraryCoverUrl } from "./utils";
 
 const OPENLIBRARY_BASE_URL = "https://openlibrary.org";
 
 /**
- * Prefills the cover links from an OpenLibrary cover id. The links point to
- * OpenLibrary; nothing is downloaded or stored by us.
+ * Maps an OpenLibrary edition and work to our book fields. OpenLibrary is only
+ * a source of suggested values: nothing here is stored by itself.
  */
-function coverUrlsFromOpenLibraryId(coverId: number | undefined) {
-  if (coverId === undefined) {
-    return { coverSmallUrl: null, coverMediumUrl: null, coverLargeUrl: null };
-  }
+function bookFieldsFromOpenLibrary(
+  edition: OpenLibraryEdition,
+  work: OpenLibraryWork,
+): BookFields {
+  const coverId = edition.covers?.at(0);
+  const description =
+    typeof edition.description === "string"
+      ? edition.description
+      : (edition.description?.value ?? null);
+  const series = edition.series?.[0];
+
   return {
-    coverSmallUrl: openlibraryCoverUrl(coverId, "S"),
-    coverMediumUrl: openlibraryCoverUrl(coverId, "M"),
-    coverLargeUrl: openlibraryCoverUrl(coverId, "L"),
+    title: edition.title,
+    description,
+    series: typeof series === "string" ? series : null,
+    subjects: work.subjects ?? [],
+    subjectPeople: work.subject_people ?? [],
+    subjectPlaces: work.subject_places ?? [],
+    subjectTimes: work.subject_times ?? [],
+    isbn10: edition.isbn_10?.[0] ?? null,
+    isbn13: edition.isbn_13?.[0] ?? null,
+    publishedDate: edition.publish_date ?? null,
+    pages: edition.number_of_pages ?? null,
+    physicalFormat: edition.physical_format ?? null,
+    language: edition.languages?.at(0)?.key ?? null,
+    publishers: edition.publishers ?? [],
+    coverSmallUrl:
+      coverId === undefined ? null : openlibraryCoverUrl(coverId, "S"),
+    coverMediumUrl:
+      coverId === undefined ? null : openlibraryCoverUrl(coverId, "M"),
+    coverLargeUrl:
+      coverId === undefined ? null : openlibraryCoverUrl(coverId, "L"),
   };
+}
+
+/**
+ * Loads the OpenLibrary edition and its work for an ISBN.
+ * @throws if the ISBN is unknown to OpenLibrary
+ */
+async function loadOpenLibrary(isbn: string) {
+  const edition = await getBookByISBN(isbn);
+  if (!edition) {
+    throw new Error(`No book data found for ISBN: ${isbn}`);
+  }
+
+  const workKey: string = edition["works"][0]["key"];
+  const work = await getElement(workKey);
+  if (!work) {
+    throw new Error(`No work data found for ISBN: ${isbn}`);
+  }
+
+  return { edition, work, workKey } as {
+    edition: OpenLibraryEdition;
+    work: OpenLibraryWork;
+    workKey: string;
+  };
+}
+
+/**
+ * Looks up an ISBN on OpenLibrary and returns suggested editor values.
+ * Nothing is written to the database; the editor shows these values as a
+ * prefilled form that the moderator reviews before saving.
+ * @param isbn ISBN-10 or ISBN-13, with or without dashes
+ * @returns suggested field values, or `null` if OpenLibrary does not know the ISBN
+ */
+export async function fetchBookDraftByISBN(
+  isbn: string,
+): Promise<BookFields | null> {
+  const cleanISBN = isbn.replace(/[-\s]/g, "");
+  if (!isValidISBN(cleanISBN)) return null;
+
+  try {
+    const { edition, work } = await loadOpenLibrary(cleanISBN);
+    return bookFieldsFromOpenLibrary(edition, work);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -40,74 +109,49 @@ export async function populateBookByISBN(isbn: string) {
       return existingBook;
     }
 
-    const bookData = await getBookByISBN(cleanISBN);
-
-    if (!bookData) {
-      throw new Error(`No book data found for ISBN: ${cleanISBN}`);
-    }
-
-    const workKey = bookData["works"][0]["key"];
-    const workData = await getElement(workKey);
-    if (!workData) {
-      throw new Error(`No work data found for ISBN: ${cleanISBN}`);
-    }
+    const { edition, work, workKey } = await loadOpenLibrary(cleanISBN);
+    const fields = bookFieldsFromOpenLibrary(edition, work);
 
     const [insertedBook] = await db
       .insert(book)
       .values({
+        ...fields,
         openlibraryWorkKey: workKey,
-        openlibraryEditionKey: bookData["key"],
-        isbn10: bookData.isbn_10?.[0],
-        isbn13: bookData.isbn_13?.[0],
-        title: bookData.title,
-        description: bookData.description,
-        series: bookData.series?.[0]?.key,
-        subjects: workData.subjects,
-        subjectPeople: workData.subject_people,
-        subjectPlaces: workData.subject_places,
-        subjectTimes: workData.subject_times,
-        ...coverUrlsFromOpenLibraryId(bookData.covers?.at(0)),
-        publishedDate: bookData.publish_date,
-        pages: bookData.number_of_pages,
-        physicalFormat: bookData.physical_format,
-        language: bookData.languages?.at(0)?.key,
-        publishers: bookData.publishers,
+        openlibraryEditionKey: edition["key"],
       })
       .returning();
 
-    if (bookData.authors || workData.authors) {
-      const authorData = bookData.authors || workData.authors || [];
+    const authorData = edition.authors || work.authors || [];
 
-      for (const authorRef of authorData) {
-        const authorKey = authorRef.author?.key || authorRef.key;
-        let existingAuthor = await db.query.author.findFirst({
-          where: eq(author.openlibraryKey, authorKey),
-        });
+    for (const authorRef of authorData) {
+      const authorKey = authorRef.author?.key || authorRef.key;
+      let existingAuthor = await db.query.author.findFirst({
+        where: eq(author.openlibraryKey, authorKey),
+      });
 
-        if (!existingAuthor) {
-          const authorData = await getElement(authorKey);
-          if (!authorData) continue;
-          [existingAuthor] = await db
-            .insert(author)
-            .values({
-              openlibraryKey: authorKey,
-              name: authorData.name,
-              aliases: authorData.alternate_names,
-              bio: authorData.bio,
-              birthDate: authorData.birth_date,
-              deathDate: authorData.death_date,
-            })
-            .returning();
-        }
-
-        await db
-          .insert(bookAuthor)
+      if (!existingAuthor) {
+        const authorData = await getElement(authorKey);
+        if (!authorData) continue;
+        [existingAuthor] = await db
+          .insert(author)
           .values({
-            bookId: insertedBook.id,
-            authorId: existingAuthor.id,
+            openlibraryKey: authorKey,
+            name: authorData.name,
+            aliases: authorData.alternate_names,
+            bio: authorData.bio,
+            birthDate: authorData.birth_date,
+            deathDate: authorData.death_date,
           })
-          .onConflictDoNothing();
+          .returning();
       }
+
+      await db
+        .insert(bookAuthor)
+        .values({
+          bookId: insertedBook.id,
+          authorId: existingAuthor.id,
+        })
+        .onConflictDoNothing();
     }
 
     console.log(`Successfully populated book: ${insertedBook.title}`);
@@ -117,6 +161,13 @@ export async function populateBookByISBN(isbn: string) {
     throw error;
   }
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/** The parts of an OpenLibrary edition (`/books/...`) that we read. */
+type OpenLibraryEdition = any;
+/** The parts of an OpenLibrary work (`/works/...`) that we read. */
+type OpenLibraryWork = any;
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
  * Fetches a book by its ISBN from the OpenLibrary API

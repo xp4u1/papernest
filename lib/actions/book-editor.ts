@@ -1,0 +1,136 @@
+"use server";
+
+import { db } from "@/db";
+import { book, bookEdit } from "@/db/schema";
+import { auth } from "@/lib/auth";
+import {
+  bookFieldsFromRow,
+  diffBookFields,
+  parseBookForm,
+} from "@/lib/book-editor";
+import { isCommunityMod } from "@/lib/community-mod";
+import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+export type BookEditorResult = { error: string } | undefined;
+
+/** Postgres unique violation (23505), possibly wrapped by drizzle. */
+function isUniqueViolation(error: unknown): boolean {
+  const code = (error as { code?: string })?.code;
+  const causeCode = (error as { cause?: { code?: string } })?.cause?.code;
+  return code === "23505" || causeCode === "23505";
+}
+
+/** Shared checks: logged in and community moderator. */
+async function requireCommunityMod(): Promise<
+  { userId: string } | { error: string }
+> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.session) {
+    return { error: "Du musst eingeloggt sein, um Bücher zu bearbeiten." };
+  }
+  if (!(await isCommunityMod(session.user.id))) {
+    return { error: "Nur Community-Mods können Bücher bearbeiten." };
+  }
+  return { userId: session.user.id };
+}
+
+/**
+ * Creates a book directly from the editor form. Only community moderators may
+ * create books. The creation is recorded in the book's edit history.
+ *
+ * @param formData editor fields, see {@link parseBookForm}
+ * @returns an error message for the form; on success the action redirects to the book
+ */
+export async function createBook(
+  formData: FormData,
+): Promise<BookEditorResult> {
+  const access = await requireCommunityMod();
+  if ("error" in access) return access;
+
+  const parsed = parseBookForm(formData);
+  if (!parsed.ok) return { error: parsed.error };
+
+  let bookId: number;
+  try {
+    bookId = await db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(book)
+        .values(parsed.fields)
+        .returning({ id: book.id });
+
+      await tx.insert(bookEdit).values({
+        bookId: created.id,
+        userId: access.userId,
+        changes: diffBookFields(null, parsed.fields),
+      });
+
+      return created.id;
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { error: "Ein Buch mit dieser ISBN existiert bereits." };
+    }
+    throw error;
+  }
+
+  redirect(`/book/${bookId}`);
+}
+
+/**
+ * Saves the editor form for an existing book. Only the changed fields are
+ * written, and each save with changes adds an entry to the edit history.
+ * OpenLibrary identifiers and authors are not touched by this action.
+ *
+ * @param bookId id of the book to edit
+ * @param formData editor fields, see {@link parseBookForm}
+ * @returns an error message for the form; on success the action redirects to the book
+ */
+export async function updateBook(
+  bookId: number,
+  formData: FormData,
+): Promise<BookEditorResult> {
+  const access = await requireCommunityMod();
+  if ("error" in access) return access;
+
+  const parsed = parseBookForm(formData);
+  if (!parsed.ok) return { error: parsed.error };
+
+  try {
+    await db.transaction(async (tx) => {
+      const existing = await tx.query.book.findFirst({
+        where: eq(book.id, bookId),
+      });
+      if (!existing) {
+        throw new BookNotFoundError();
+      }
+
+      const changes = diffBookFields(
+        bookFieldsFromRow(existing),
+        parsed.fields,
+      );
+      if (Object.keys(changes).length === 0) return;
+
+      await tx.update(book).set(parsed.fields).where(eq(book.id, bookId));
+
+      await tx.insert(bookEdit).values({
+        bookId,
+        userId: access.userId,
+        changes,
+      });
+    });
+  } catch (error) {
+    if (error instanceof BookNotFoundError) {
+      return { error: "Buch nicht gefunden." };
+    }
+    if (isUniqueViolation(error)) {
+      return { error: "Ein Buch mit dieser ISBN existiert bereits." };
+    }
+    throw error;
+  }
+
+  redirect(`/book/${bookId}`);
+}
+
+class BookNotFoundError extends Error {}

@@ -440,6 +440,26 @@ export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
   }),
 }));
 
+/**
+ * History of direct edits to a book by community moderators. `changes` maps each
+ * edited field to `{ from, to }`; creating a book records every field as changed from `null`.
+ */
+export const bookEdit = pgTable(
+  "book_edit",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    changes: jsonb("changes").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("book_edit_book_id_idx").on(table.bookId)],
+);
+
 // Personal bookshelf
 
 const readingStatus = ["reading", "completed", "want_to_read"] as const;
@@ -596,6 +616,7 @@ export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
 export type Verification = typeof verification.$inferSelect;
 export type Book = typeof book.$inferSelect;
+export type BookEdit = typeof bookEdit.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
