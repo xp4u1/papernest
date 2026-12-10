@@ -51,7 +51,7 @@ vi.mock("@/lib/xp", () => ({
   XP_REWARDS: { comment: 3 },
 }));
 
-import { createComment } from "./actions";
+import { createComment } from "./comments";
 
 describe("createComment", () => {
   let valuesMock: ReturnType<typeof vi.fn>;

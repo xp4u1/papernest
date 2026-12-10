@@ -45,6 +45,7 @@ export const user = pgTable("user", {
   profileVisibility: profileVisibilityEnum("profile_visibility")
     .notNull()
     .default("public"),
+  communityMod: boolean("community_mod").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -225,6 +226,7 @@ export const bookRelations = relations(book, ({ many }) => ({
 
 export const authorRelations = relations(author, ({ many }) => ({
   books: many(bookAuthor),
+  events: many(eventAuthor),
 }));
 
 export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
@@ -305,6 +307,7 @@ export const postRelations = relations(post, ({ one, many }) => ({
     references: [book.id],
   }),
   comments: many(comment),
+  event: one(event),
 }));
 
 export const commentRelations = relations(comment, ({ one, many }) => ({
@@ -323,6 +326,67 @@ export const commentRelations = relations(comment, ({ one, many }) => ({
   }),
   replies: many(comment, {
     relationName: "comment_thread",
+  }),
+}));
+
+/**
+ * A forum post that is also an event (book fair, reading, signing, ...).
+ * The event keeps its own metadata; title and body live on the linked post,
+ * so the event page can render the normal forum post.
+ */
+export const event = pgTable(
+  "event",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    postId: integer("post_id")
+      .notNull()
+      .unique()
+      .references(() => post.id, { onDelete: "cascade" }),
+    /** Free-text location, e.g. "Frankfurter Buchmesse, Halle 4.1". */
+    location: text("location").notNull(),
+    startsAt: timestamp("starts_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("event_starts_at_idx").on(table.startsAt)],
+);
+
+/** Join table: an event can feature several book authors. */
+export const eventAuthor = pgTable(
+  "event_author",
+  {
+    eventId: integer("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => author.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.authorId] }),
+    index("event_author_author_id_idx").on(table.authorId),
+  ],
+);
+
+export const eventRelations = relations(event, ({ one, many }) => ({
+  post: one(post, {
+    fields: [event.postId],
+    references: [post.id],
+  }),
+  authors: many(eventAuthor),
+}));
+
+export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
+  event: one(event, {
+    fields: [eventAuthor.eventId],
+    references: [event.id],
+  }),
+  author: one(author, {
+    fields: [eventAuthor.authorId],
+    references: [author.id],
   }),
 }));
 
@@ -485,6 +549,7 @@ export type Book = typeof book.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
+export type Event = typeof event.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
 export type ActivityEvent = typeof activityEvent.$inferSelect;
 export type Friendship = typeof friendship.$inferSelect;

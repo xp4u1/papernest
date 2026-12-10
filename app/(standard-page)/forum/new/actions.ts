@@ -8,13 +8,20 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { addXp, XP_REWARDS } from "@/lib/xp";
 
-export async function createPost(formData: FormData) {
+/** Returned to the form when creating a post fails; on success the action redirects. */
+export type CreatePostResult = { error: string } | undefined;
+
+export async function createPost(
+  formData: FormData,
+): Promise<CreatePostResult> {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
   if (!session?.session) {
-    return;
+    return {
+      error: "Du musst eingeloggt sein, um einen Beitrag zu erstellen.",
+    };
   }
 
   const title = formData.get("title")?.toString().trim();
@@ -22,8 +29,12 @@ export async function createPost(formData: FormData) {
   const bookIdValue = formData.get("book")?.toString().trim();
   const parsedBookId = Number.parseInt(bookIdValue ?? "", 10);
 
-  if (!title || !content) {
-    return;
+  if (!title) {
+    return { error: "Bitte gib einen Titel ein." };
+  }
+
+  if (!content) {
+    return { error: "Bitte gib einen Beitragstext ein." };
   }
 
   const values = {
@@ -39,7 +50,7 @@ export async function createPost(formData: FormData) {
     .returning({ id: post.id });
 
   if (!createdPost) {
-    return;
+    return { error: "Der Beitrag konnte nicht gespeichert werden." };
   }
 
   await createForumActivity(session.user.id, createdPost.id, "post");

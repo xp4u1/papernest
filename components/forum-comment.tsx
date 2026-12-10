@@ -4,13 +4,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { createComment } from "@/lib/actions/comments";
 import { NestedComment } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
 import { Reply } from "lucide-react";
 import Link from "next/link";
 import Form from "next/form";
 import { useState } from "react";
-import { createComment } from "./actions";
 
 export default function Comment({ comment }: { comment: NestedComment }) {
   const [showForm, setShowForm] = useState(false);

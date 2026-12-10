@@ -1,7 +1,7 @@
-import { desc, SQL, sql, eq } from "drizzle-orm";
+import { asc, desc, gte, SQL, sql, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { comment, post, user } from "@/db/schema";
+import { comment, event, post, user } from "@/db/schema";
 
 export type NestedComment = {
   id: number;
@@ -39,6 +39,11 @@ export async function getPostWithNestedComments(postId: number) {
         columns: {
           id: true,
           title: true,
+        },
+      },
+      event: {
+        columns: {
+          id: true,
         },
       },
     },
@@ -170,4 +175,55 @@ export async function getRecentlyActivePosts(
     .where(filter)
     .orderBy(desc(latestCommentPerPost.createdAt))
     .limit(limit);
+}
+
+/**
+ * Lists events that have not started yet, soonest first.
+ *
+ * Past events are left out, so the list only shows what is still ahead.
+ *
+ * @param limit - Maximum number of events to return.
+ * @returns Each event's post id, title and start.
+ */
+export async function getUpcomingEvents(limit: number) {
+  return await db
+    .select({
+      postId: post.id,
+      title: post.title,
+      startsAt: event.startsAt,
+    })
+    .from(event)
+    .innerJoin(post, eq(event.postId, post.id))
+    .where(gte(event.startsAt, new Date()))
+    .orderBy(asc(event.startsAt))
+    .limit(limit);
+}
+
+/**
+ * Loads the event-specific metadata for a post: location, start and authors.
+ *
+ * @param postId - The id of the forum post that backs the event.
+ * @returns The event with its authors, or `null` if the post is not an event.
+ */
+export async function getEventDetails(postId: number) {
+  return await db.query.event.findFirst({
+    where: (fields, { eq }) => eq(fields.postId, postId),
+    columns: {
+      id: true,
+      location: true,
+      startsAt: true,
+    },
+    with: {
+      authors: {
+        with: {
+          author: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
 }

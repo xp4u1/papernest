@@ -125,21 +125,22 @@ describe("createPost", () => {
     );
   });
 
-  it("does nothing for unauthenticated users", async () => {
+  it("returns an error for unauthenticated users", async () => {
     getSessionMock.mockResolvedValue(null);
 
     const formData = new FormData();
     formData.set("title", "Title");
     formData.set("content", "Content");
 
-    await createPost(formData);
+    const result = await createPost(formData);
 
+    expect(result?.error).toMatch(/eingeloggt/);
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
     expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 
-  it("does nothing when the title is missing", async () => {
+  it("returns an error when the title is missing", async () => {
     getSessionMock.mockResolvedValue({
       session: { id: "session-id" },
       user: { id: "user-id" },
@@ -148,14 +149,15 @@ describe("createPost", () => {
     const formData = new FormData();
     formData.set("content", "Content");
 
-    await createPost(formData);
+    const result = await createPost(formData);
 
+    expect(result).toEqual({ error: "Bitte gib einen Titel ein." });
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
     expect(createForumActivityMock).not.toHaveBeenCalled();
   });
 
-  it("does nothing when the content is missing", async () => {
+  it("returns an error when the content is missing", async () => {
     getSessionMock.mockResolvedValue({
       session: { id: "session-id" },
       user: { id: "user-id" },
@@ -164,8 +166,9 @@ describe("createPost", () => {
     const formData = new FormData();
     formData.set("title", "Title");
 
-    await createPost(formData);
+    const result = await createPost(formData);
 
+    expect(result).toEqual({ error: "Bitte gib einen Beitragstext ein." });
     expect(dbMock.insert).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
   });

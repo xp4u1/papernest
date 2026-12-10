@@ -32,9 +32,10 @@ export const E2E_BOOK_ISBN13 = "9780261102217";
  * Every call generates a fresh id, email and username, so tests can run in
  * parallel and be repeated without clashing on unique columns.
  *
+ * @param options - Set `communityMod` to create a community moderator.
  * @returns The new user's `id` and `username`.
  */
-export async function createUser() {
+export async function createUser(options: { communityMod?: boolean } = {}) {
   const suffix = randomUUID().slice(0, 8);
   const id = randomUUID();
   const username = `e2e${suffix}`;
@@ -43,8 +44,24 @@ export async function createUser() {
     name: `E2E ${suffix}`,
     email: `${username}@e2e.invalid`,
     username,
+    communityMod: options.communityMod ?? false,
   });
   return { id, username };
+}
+
+/**
+ * Inserts a new book author with a unique name, for event author tests.
+ *
+ * @returns The author's `id` and `name`.
+ */
+export async function seedAuthor() {
+  const suffix = randomUUID().slice(0, 8);
+  const name = `E2E Autor ${suffix}`;
+  const [row] = await db
+    .insert(schema.author)
+    .values({ openlibraryKey: `/authors/E2E-${suffix}`, name })
+    .returning({ id: schema.author.id });
+  return { id: row.id, name };
 }
 
 /**
