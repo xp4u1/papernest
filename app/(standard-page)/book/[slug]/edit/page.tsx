@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { book } from "@/db/schema";
+import { author, book } from "@/db/schema";
 import { bookFieldsFromRow, toFormValues } from "@/lib/book-editor";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
@@ -9,10 +9,24 @@ import { notFound, redirect } from "next/navigation";
 import BookEditorForm from "../../book-editor-form";
 
 /** Book editor for community moderators. Shows the stored values of the book. */
+async function addedAuthorFrom(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const id = Number.parseInt(raw ?? "", 10);
+  if (!Number.isFinite(id)) return null;
+  return (
+    (await db.query.author.findFirst({
+      where: eq(author.id, id),
+      columns: { id: true, name: true },
+    })) ?? null
+  );
+}
+
 export default async function EditBookPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ addAuthor?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || !(await isCommunityMod(session.user.id))) {
@@ -20,11 +34,14 @@ export default async function EditBookPage({
   }
 
   const { slug } = await params;
+  const { addAuthor } = (await searchParams) ?? {};
+  const addedAuthor = await addedAuthorFrom(addAuthor);
   const bookId = Number.parseInt(decodeURIComponent(slug).trim(), 10);
   if (!Number.isFinite(bookId)) notFound();
 
   const row = await db.query.book.findFirst({
     where: eq(book.id, bookId),
+    with: { authors: { with: { author: true } } },
   });
   if (!row) notFound();
 
@@ -35,6 +52,11 @@ export default async function EditBookPage({
       <BookEditorForm
         bookId={row.id}
         defaults={toFormValues(bookFieldsFromRow(row))}
+        initialAuthors={row.authors.map((link) => ({
+          id: link.author.id,
+          name: link.author.name,
+        }))}
+        addedAuthor={addedAuthor}
       />
     </div>
   );

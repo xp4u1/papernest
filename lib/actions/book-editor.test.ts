@@ -13,6 +13,8 @@ const {
     query: { book: { findFirst: vi.fn() } },
     insert: vi.fn(),
     update: vi.fn(),
+    select: vi.fn(),
+    delete: vi.fn(),
   },
   getSessionMock: vi.fn(),
   headersMock: vi.fn(),
@@ -23,12 +25,11 @@ const {
 vi.mock("@/db", () => ({ db: dbMock }));
 
 vi.mock("@/db/schema", () => ({
-  book: { id: "book.id" },
+  book: { id: "book.id", name: "book" },
   bookEdit: { name: "bookEdit" },
+  author: { id: "author.id", name: "author.name", table: "author" },
+  bookAuthor: { name: "bookAuthor" },
 }));
-
-// Keep the real editor logic; vitest has no "@/" alias configured.
-vi.mock("@/lib/book-editor", () => vi.importActual("../book-editor"));
 
 vi.mock("@/lib/auth", () => ({
   auth: { api: { getSession: getSessionMock } },
@@ -38,16 +39,25 @@ vi.mock("@/lib/community-mod", () => ({
   isCommunityMod: isCommunityModMock,
 }));
 
+// Keep the real editor and parsing logic; vitest has no "@/" alias configured.
+vi.mock("@/lib/book-editor", () => vi.importActual("../book-editor"));
+vi.mock("@/lib/events", () => vi.importActual("../events"));
+
 vi.mock("next/headers", () => ({ headers: headersMock }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
-vi.mock("drizzle-orm", () => ({ eq: vi.fn(() => "eq") }));
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((column: unknown, value: unknown) => ["eq", column, value]),
+  inArray: vi.fn((column: unknown, values: unknown) => ["in", column, values]),
+}));
 
 import { createBook, updateBook } from "./book-editor";
 
-function buildForm(fields: Record<string, string>) {
+function buildForm(fields: Record<string, string | string[]>) {
   const formData = new FormData();
   for (const [key, value] of Object.entries(fields)) {
-    formData.append(key, value);
+    for (const item of Array.isArray(value) ? value : [value]) {
+      formData.append(key, item);
+    }
   }
   return formData;
 }
@@ -73,7 +83,43 @@ const storedRow = {
   coverLargeUrl: null,
   openlibraryWorkKey: "/works/OL1W",
   openlibraryEditionKey: "/books/OL1M",
+  authors: [] as { author: { name: string } }[],
 };
+
+/**
+ * Stub for `tx.select(...).from(...).where(...)`, optionally followed by `.limit(...)`.
+ * Each call returns the next queued result set.
+ */
+function queueSelects(...results: unknown[][]) {
+  txMock.select.mockImplementation(() => {
+    const rows = results.shift() ?? [];
+    const where = () =>
+      Object.assign(Promise.resolve(rows), {
+        limit: () => Promise.resolve(rows),
+      });
+    return { from: () => ({ where }) };
+  });
+}
+
+/** Stub for `tx.insert(table).values(...)`, returning the given id for authors. */
+function stubInserts(authorId: number, history: unknown[]) {
+  txMock.insert.mockImplementation((table: { name?: string }) => ({
+    values: (values: unknown) => {
+      if (table.name === "bookEdit") history.push(values);
+      return {
+        returning: () =>
+          Promise.resolve([
+            table.name === "author"
+              ? { id: authorId }
+              : table.name === "book"
+                ? { id: 42 }
+                : { id: 0 },
+          ]),
+        then: (resolve: (value: unknown) => void) => resolve(undefined),
+      };
+    },
+  }));
+}
 
 describe("book-editor actions", () => {
   beforeEach(() => {
@@ -84,6 +130,10 @@ describe("book-editor actions", () => {
       user: { id: "mod-1" },
     });
     isCommunityModMock.mockResolvedValue(true);
+    txMock.delete.mockReturnValue({
+      where: vi.fn().mockResolvedValue(undefined),
+    });
+    queueSelects();
     dbMock.transaction.mockImplementation((fn: (tx: unknown) => unknown) =>
       fn(txMock),
     );
@@ -111,26 +161,67 @@ describe("book-editor actions", () => {
 
   describe("createBook", () => {
     it("inserts the book and a history entry, then redirects to it", async () => {
-      const returning = vi.fn().mockResolvedValue([{ id: 42 }]);
-      const values = vi.fn(() => ({ returning }));
-      const historyValues = vi.fn().mockResolvedValue(undefined);
-      txMock.insert
-        .mockReturnValueOnce({ values })
-        .mockReturnValueOnce({ values: historyValues });
+      const history: unknown[] = [];
+      stubInserts(5, history);
 
       await createBook(buildForm({ title: "Neu", subjects: "Krimi" }));
 
-      expect(values).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "Neu", subjects: ["Krimi"] }),
-      );
-      expect(historyValues).toHaveBeenCalledWith({
-        bookId: 42,
-        userId: "mod-1",
-        changes: expect.objectContaining({
-          title: { from: null, to: "Neu" },
-        }),
-      });
+      expect(history).toEqual([
+        {
+          bookId: 42,
+          userId: "mod-1",
+          changes: expect.objectContaining({
+            title: { from: null, to: "Neu" },
+          }),
+        },
+      ]);
       expect(redirectMock).toHaveBeenCalledWith("/book/42");
+    });
+
+    it("creates typed authors and links them to the book", async () => {
+      const history: unknown[] = [];
+      const bookAuthorValues = vi.fn();
+      stubInserts(5, history);
+      const baseInsert = txMock.insert.getMockImplementation()!;
+      txMock.insert.mockImplementation((table: { name?: string }) =>
+        table.name === "bookAuthor"
+          ? { values: bookAuthorValues }
+          : baseInsert(table),
+      );
+      // 1st select: name lookup (none), 2nd select: resolve the author ids.
+      queueSelects([], [{ id: 5, name: "Franz Kafka" }]);
+
+      await createBook(
+        buildForm({ title: "Der Process", newAuthorNames: "Franz Kafka" }),
+      );
+
+      expect(bookAuthorValues).toHaveBeenCalledWith([
+        { bookId: 42, authorId: 5 },
+      ]);
+      expect(history[0]).toEqual(
+        expect.objectContaining({
+          changes: expect.objectContaining({
+            authors: { from: null, to: ["Franz Kafka"] },
+          }),
+        }),
+      );
+    });
+
+    it("reuses an existing author with the same name instead of creating one", async () => {
+      const history: unknown[] = [];
+      const authorInsert = vi.fn();
+      stubInserts(5, history);
+      const baseInsert = txMock.insert.getMockImplementation()!;
+      txMock.insert.mockImplementation((table: { name?: string }) =>
+        table.name === "author" ? { values: authorInsert } : baseInsert(table),
+      );
+      queueSelects([{ id: 9 }], [{ id: 9, name: "Franz Kafka" }]);
+
+      await createBook(
+        buildForm({ title: "Der Process", newAuthorNames: "Franz Kafka" }),
+      );
+
+      expect(authorInsert).not.toHaveBeenCalled();
     });
 
     it("returns a form error for invalid input without writing", async () => {
@@ -154,15 +245,14 @@ describe("book-editor actions", () => {
     it("writes only the changed fields and records the change", async () => {
       txMock.query.book.findFirst.mockResolvedValue(storedRow);
       const setValues = vi.fn();
-      const where = vi.fn().mockResolvedValue(undefined);
       txMock.update.mockReturnValue({
         set: (values: unknown) => {
           setValues(values);
-          return { where };
+          return { where: vi.fn().mockResolvedValue(undefined) };
         },
       });
-      const historyValues = vi.fn().mockResolvedValue(undefined);
-      txMock.insert.mockReturnValue({ values: historyValues });
+      const history: unknown[] = [];
+      stubInserts(5, history);
 
       await updateBook(
         7,
@@ -172,12 +262,45 @@ describe("book-editor actions", () => {
       expect(setValues).toHaveBeenCalledWith(
         expect.objectContaining({ title: "Neu", subjects: ["Roman"] }),
       );
-      expect(historyValues).toHaveBeenCalledWith({
+      expect(history).toEqual([
+        {
+          bookId: 7,
+          userId: "mod-1",
+          changes: { title: { from: "Alt", to: "Neu" } },
+        },
+      ]);
+      expect(redirectMock).toHaveBeenCalledWith("/book/7");
+    });
+
+    it("records author changes with the previous and new names", async () => {
+      txMock.query.book.findFirst.mockResolvedValue({
+        ...storedRow,
+        authors: [{ author: { name: "Franz Kafka" } }],
+      });
+      const history: unknown[] = [];
+      stubInserts(5, history);
+      txMock.update.mockReturnValue({
+        set: () => ({ where: vi.fn().mockResolvedValue(undefined) }),
+      });
+      queueSelects([{ id: 9 }], [{ id: 9, name: "Max Brod" }]);
+
+      await updateBook(
+        7,
+        buildForm({
+          title: "Alt",
+          subjects: "Roman",
+          subjectPeople: "Person",
+          newAuthorNames: "Max Brod",
+        }),
+      );
+
+      expect(history[0]).toEqual({
         bookId: 7,
         userId: "mod-1",
-        changes: { title: { from: "Alt", to: "Neu" } },
+        changes: {
+          authors: { from: ["Franz Kafka"], to: ["Max Brod"] },
+        },
       });
-      expect(redirectMock).toHaveBeenCalledWith("/book/7");
     });
 
     it("does not touch the database when nothing changed", async () => {

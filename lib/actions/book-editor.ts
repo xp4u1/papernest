@@ -1,19 +1,24 @@
 "use server";
 
 import { db } from "@/db";
-import { book, bookEdit } from "@/db/schema";
+import { author, book, bookAuthor, bookEdit } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import {
   bookFieldsFromRow,
   diffBookFields,
+  BookChanges,
+  normalizeAuthorNames,
   parseBookForm,
 } from "@/lib/book-editor";
 import { isCommunityMod } from "@/lib/community-mod";
-import { eq } from "drizzle-orm";
+import { parseAuthorIds } from "@/lib/events";
+import { eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export type BookEditorResult = { error: string } | undefined;
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Postgres unique violation (23505), possibly wrapped by drizzle. */
 function isUniqueViolation(error: unknown): boolean {
@@ -34,6 +39,57 @@ async function requireCommunityMod(): Promise<
     return { error: "Nur Community-Mods können Bücher bearbeiten." };
   }
   return { userId: session.user.id };
+}
+
+/**
+ * Sets the authors of a book from the form. Existing authors come as
+ * `authorIds`; authors typed by the moderator come as `newAuthorNames`. A new
+ * name reuses an author with exactly that name, otherwise a new author is created.
+ *
+ * @returns the author names of the book after saving, sorted
+ */
+async function saveBookAuthors(
+  tx: Tx,
+  bookId: number,
+  formData: FormData,
+): Promise<string[]> {
+  const existingIds = parseAuthorIds(formData.getAll("authorIds"));
+  const newNames = normalizeAuthorNames(formData.getAll("newAuthorNames"));
+
+  const newIds: number[] = [];
+  for (const name of newNames) {
+    const [sameName] = await tx
+      .select({ id: author.id })
+      .from(author)
+      .where(eq(author.name, name))
+      .limit(1);
+    if (sameName) {
+      newIds.push(sameName.id);
+      continue;
+    }
+    const [created] = await tx
+      .insert(author)
+      .values({ name })
+      .returning({ id: author.id });
+    newIds.push(created.id);
+  }
+
+  const ids = [...new Set([...existingIds, ...newIds])];
+  const found = ids.length
+    ? await tx
+        .select({ id: author.id, name: author.name })
+        .from(author)
+        .where(inArray(author.id, ids))
+    : [];
+
+  await tx.delete(bookAuthor).where(eq(bookAuthor.bookId, bookId));
+  if (found.length > 0) {
+    await tx
+      .insert(bookAuthor)
+      .values(found.map((row) => ({ bookId, authorId: row.id })));
+  }
+
+  return found.map((row) => row.name).sort((a, b) => a.localeCompare(b, "de"));
 }
 
 /**
@@ -60,10 +116,17 @@ export async function createBook(
         .values(parsed.fields)
         .returning({ id: book.id });
 
+      const authorNames = await saveBookAuthors(tx, created.id, formData);
+
+      const changes: BookChanges = diffBookFields(null, parsed.fields);
+      if (authorNames.length > 0) {
+        changes.authors = { from: null, to: authorNames };
+      }
+
       await tx.insert(bookEdit).values({
         bookId: created.id,
         userId: access.userId,
-        changes: diffBookFields(null, parsed.fields),
+        changes,
       });
 
       return created.id;
@@ -79,9 +142,9 @@ export async function createBook(
 }
 
 /**
- * Saves the editor form for an existing book. Only the changed fields are
- * written, and each save with changes adds an entry to the edit history.
- * OpenLibrary identifiers and authors are not touched by this action.
+ * Saves the editor form for an existing book. Only the changed fields and
+ * authors are written, and each save with changes adds an entry to the edit
+ * history. OpenLibrary identifiers and subject lists are not touched here.
  *
  * @param bookId id of the book to edit
  * @param formData editor fields, see {@link parseBookForm}
@@ -101,15 +164,24 @@ export async function updateBook(
     await db.transaction(async (tx) => {
       const existing = await tx.query.book.findFirst({
         where: eq(book.id, bookId),
+        with: { authors: { with: { author: true } } },
       });
       if (!existing) {
         throw new BookNotFoundError();
       }
 
-      const changes = diffBookFields(
+      const previousNames = existing.authors
+        .map((row) => row.author.name)
+        .sort((a, b) => a.localeCompare(b, "de"));
+      const authorNames = await saveBookAuthors(tx, bookId, formData);
+
+      const changes: BookChanges = diffBookFields(
         bookFieldsFromRow(existing),
         parsed.fields,
       );
+      if (JSON.stringify(previousNames) !== JSON.stringify(authorNames)) {
+        changes.authors = { from: previousNames, to: authorNames };
+      }
       if (Object.keys(changes).length === 0) return;
 
       await tx.update(book).set(parsed.fields).where(eq(book.id, bookId));

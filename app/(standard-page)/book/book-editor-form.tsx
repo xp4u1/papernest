@@ -3,13 +3,31 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import BookAuthorPicker from "@/components/book-author-picker";
 import {
   BOOK_FIELD_NAMES,
   BookFieldName,
   BookFormValues,
 } from "@/lib/book-editor";
+import {
+  BookDraft,
+  draftKey,
+  saveBookDraft,
+  takeBookDraft,
+} from "@/lib/book-editor-draft";
 import { createBook, updateBook } from "@/lib/actions/book-editor";
-import { FormEvent, useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  FormEvent,
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+
+type AuthorOption = { id: number; name: string };
 
 const LABELS: Record<BookFieldName, string> = {
   title: "Titel",
@@ -35,16 +53,44 @@ const LABELS: Record<BookFieldName, string> = {
  * Editor form for a book. With `bookId` it edits an existing book, without it
  * it creates one. Values are prefilled from the database or from OpenLibrary;
  * nothing is saved until the form is submitted.
+ *
+ * `addedAuthor` is the author the moderator just created on the author page.
+ * When it is set, the unsaved form is restored from the draft stored before
+ * leaving, and the new author is selected.
  */
 export default function BookEditorForm({
   bookId,
   defaults,
+  initialAuthors = [],
+  addedAuthor = null,
 }: {
   bookId?: number;
   defaults: BookFormValues;
+  initialAuthors?: AuthorOption[];
+  addedAuthor?: AuthorOption | null;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [restored, setRestored] = useState<BookDraft | null>(null);
   const [isPending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentHref = `${pathname}?${searchParams.toString()}`;
+
+  useEffect(() => {
+    if (addedAuthor) {
+      // The draft is only read when returning from the author page.
+      setRestored(takeBookDraft(draftKey(window.location.href)));
+    }
+    // Only on mount: the draft belongs to this single return trip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const values = restored?.values ?? {};
+  let authors = restored?.authors ?? initialAuthors;
+  if (addedAuthor && !authors.some((author) => author.id === addedAuthor.id)) {
+    authors = [...authors, addedAuthor];
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,24 +108,52 @@ export default function BookEditorForm({
     });
   }
 
+  function keepDraftAndGoToAuthors() {
+    if (formRef.current) {
+      saveBookDraft(draftKey(currentHref), formRef.current);
+    }
+  }
+
+  const authorsBlock = (
+    <div className="flex flex-col gap-2 text-xs text-muted-foreground">
+      Autoren
+      <BookAuthorPicker
+        key={restored ? "restored" : "initial"}
+        initialAuthors={authors}
+        initialNewNames={restored?.newAuthorNames ?? []}
+      />
+      <Link
+        href={`/author/new?returnTo=${encodeURIComponent(draftKey(currentHref))}`}
+        onClick={keepDraftAndGoToAuthors}
+        className="underline"
+      >
+        Autor fehlt? Hier anlegen
+      </Link>
+    </div>
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      key={restored ? "restored" : "initial"}
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-5"
+    >
       {BOOK_FIELD_NAMES.map((name) => {
-        const label = LABELS[name];
         const field =
           name === "description" ? (
             <Textarea
               id={name}
               name={name}
               rows={6}
-              defaultValue={defaults[name]}
+              defaultValue={values[name] ?? defaults[name]}
               className="bg-background text-foreground"
             />
           ) : (
             <Input
               id={name}
               name={name}
-              defaultValue={defaults[name]}
+              defaultValue={values[name] ?? defaults[name]}
               required={name === "title"}
               inputMode={name === "pages" ? "numeric" : undefined}
               className="bg-background text-foreground"
@@ -87,14 +161,16 @@ export default function BookEditorForm({
           );
 
         return (
-          <label
-            key={name}
-            htmlFor={name}
-            className="flex flex-col gap-2 text-xs text-muted-foreground"
-          >
-            {label}
-            {field}
-          </label>
+          <Fragment key={name}>
+            <label
+              htmlFor={name}
+              className="flex flex-col gap-2 text-xs text-muted-foreground"
+            >
+              {LABELS[name]}
+              {field}
+            </label>
+            {name === "title" && authorsBlock}
+          </Fragment>
         );
       })}
 

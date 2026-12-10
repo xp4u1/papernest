@@ -191,7 +191,6 @@ export const author = pgTable(
   "author",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryKey: text("openlibrary_key").unique().notNull(),
     name: text("name").notNull(),
     aliases: text("aliases")
       .array()
@@ -199,6 +198,10 @@ export const author = pgTable(
     bio: text("bio"),
     birthDate: text("birth_date"),
     deathDate: text("death_date"),
+
+    /** OpenLibrary author key, only set for authors imported from OpenLibrary. */
+    openlibraryKey: text("openlibrary_key").unique(),
+
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

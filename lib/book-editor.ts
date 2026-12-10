@@ -51,9 +51,24 @@ export const BOOK_FIELD_NAMES: BookFieldName[] = [
 /** Values as shown in the editor form: every field is a string. */
 export type BookFormValues = Record<BookFieldName, string>;
 
+/** Changed fields of a book. `authors` lists author names, as they are not a plain column. */
 export type BookChanges = Partial<
-  Record<BookFieldName, { from: unknown; to: unknown }>
+  Record<BookFieldName | "authors", { from: unknown; to: unknown }>
 >;
+
+/** Longest author name accepted by the editor. */
+export const MAX_AUTHOR_NAME_LENGTH = 200;
+
+/**
+ * Cleans the names of new authors from the form: trims, drops blanks and
+ * duplicates, and caps the length.
+ */
+export function normalizeAuthorNames(values: FormDataEntryValue[]): string[] {
+  const names = values
+    .map((value) => String(value).trim().slice(0, MAX_AUTHOR_NAME_LENGTH))
+    .filter((name) => name !== "");
+  return [...new Set(names)];
+}
 
 export type ParseResult =
   | { ok: true; fields: BookFields }
