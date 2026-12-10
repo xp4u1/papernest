@@ -1,7 +1,7 @@
-import { asc, desc, gte, SQL, sql, eq } from "drizzle-orm";
+import { and, asc, desc, gte, SQL, sql, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { comment, event, post, user } from "@/db/schema";
+import { comment, event, post, review, user } from "@/db/schema";
 
 export type NestedComment = {
   id: number;
@@ -219,6 +219,22 @@ export async function getReviewDetails(postId: number) {
       hasSpoiler: true,
     },
   });
+}
+
+/**
+ * Finds the review a user has already written about a book, if any.
+ *
+ * @param userId - The reviewer's user id.
+ * @param bookId - The reviewed book's id.
+ * @returns The id of the review's forum post, or `null` if the user has not reviewed the book.
+ */
+export async function getUserReviewPostId(userId: string, bookId: number) {
+  const [row] = await db
+    .select({ postId: review.postId })
+    .from(review)
+    .where(and(eq(review.userId, userId), eq(review.bookId, bookId)))
+    .limit(1);
+  return row?.postId ?? null;
 }
 
 /**

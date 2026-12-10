@@ -1,4 +1,7 @@
 import { db } from "@/db";
+import { auth } from "@/lib/auth";
+import { getUserReviewPostId } from "@/lib/forum";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import NewReviewForm from "./new-review-form";
 
@@ -26,6 +29,18 @@ export default async function NewReviewPage({
 
   if (!reviewedBook) {
     redirect("/forum/new");
+  }
+
+  // One review per user and book: send the visitor to their existing review instead.
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session) {
+    const existingPostId = await getUserReviewPostId(
+      session.user.id,
+      reviewedBook.id,
+    );
+    if (existingPostId) {
+      redirect(`/forum/review/${existingPostId}`);
+    }
   }
 
   return (

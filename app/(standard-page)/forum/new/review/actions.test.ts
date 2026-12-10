@@ -48,7 +48,10 @@ vi.mock("@/lib/xp", () => ({
 // Keep the real rating parser; vitest has no "@/" alias configured.
 vi.mock("@/lib/reviews", () => vi.importActual("../../../../../lib/reviews"));
 
-vi.mock("drizzle-orm", () => ({ eq: vi.fn(() => "eq") }));
+vi.mock("drizzle-orm", () => ({
+  and: vi.fn(() => "and"),
+  eq: vi.fn(() => "eq"),
+}));
 
 import { createReview } from "./actions";
 
@@ -69,7 +72,8 @@ const validFields = {
 
 describe("createReview", () => {
   let inserted: Map<unknown, unknown>;
-  let bookExists: boolean;
+  let bookRows: { id: number }[];
+  let ownReviewRows: { id: number }[];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -80,15 +84,19 @@ describe("createReview", () => {
     });
     createForumActivityMock.mockResolvedValue(undefined);
 
-    bookExists = true;
+    // The action selects the book first, then the user's existing review of it.
+    bookRows = [{ id: 42 }];
+    ownReviewRows = [];
     dbMock.select.mockReturnValue({
-      from: vi.fn().mockReturnValue({
+      from: vi.fn().mockImplementation((table: unknown) => ({
         where: vi.fn().mockReturnValue({
           limit: vi
             .fn()
-            .mockImplementation(async () => (bookExists ? [{ id: 42 }] : [])),
+            .mockImplementation(async () =>
+              table === tables.book ? bookRows : ownReviewRows,
+            ),
         }),
-      }),
+      })),
     });
 
     inserted = new Map();
@@ -119,6 +127,8 @@ describe("createReview", () => {
     });
     expect(inserted.get(tables.review)).toEqual({
       postId: 77,
+      userId: "user-id",
+      bookId: 42,
       rating: 4,
       hasSpoiler: false,
     });
@@ -131,9 +141,42 @@ describe("createReview", () => {
 
     expect(inserted.get(tables.review)).toEqual({
       postId: 77,
+      userId: "user-id",
+      bookId: 42,
       rating: 4,
       hasSpoiler: true,
     });
+  });
+
+  it("refuses a second review of the same book by the same user", async () => {
+    ownReviewRows = [{ id: 5 }];
+
+    const result = await createReview(buildForm(validFields));
+
+    expect(result?.error).toMatch(/bereits bewertet/);
+    expect(dbMock.transaction).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("maps a unique-constraint violation from a concurrent submit to the same error", async () => {
+    dbMock.transaction.mockRejectedValue(
+      Object.assign(new Error("duplicate"), {
+        cause: { code: "23505" },
+      }),
+    );
+
+    const result = await createReview(buildForm(validFields));
+
+    expect(result?.error).toMatch(/bereits bewertet/);
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("rethrows other database errors", async () => {
+    dbMock.transaction.mockRejectedValue(new Error("connection lost"));
+
+    await expect(createReview(buildForm(validFields))).rejects.toThrow(
+      "connection lost",
+    );
   });
 
   it("returns an error for unauthenticated users", async () => {
@@ -167,7 +210,7 @@ describe("createReview", () => {
   });
 
   it("returns an error when the book does not exist", async () => {
-    bookExists = false;
+    bookRows = [];
 
     const result = await createReview(buildForm(validFields));
 

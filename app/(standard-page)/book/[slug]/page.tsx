@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/db";
 import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { getUserReviewPostId } from "@/lib/forum";
 import { relativeTimestamp, getCoverURL } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -79,6 +80,11 @@ export default async function BookPage({
       })
     : undefined;
 
+  // A user may review each book only once, so the review button is hidden after that.
+  const userReviewPostId = session
+    ? await getUserReviewPostId(session.user.id, book.id)
+    : null;
+
   return (
     <div>
       <header className="flex gap-10">
@@ -151,11 +157,13 @@ export default async function BookPage({
                 Neuen Beitrag erstellen
               </Link>
             </Button>
-            <Button asChild variant="outline" className="px-4">
-              <Link href={`/forum/new/review?book=${book.id}`}>
-                Rezension schreiben
-              </Link>
-            </Button>
+            {!userReviewPostId && (
+              <Button asChild variant="outline" className="px-4">
+                <Link href={`/forum/new/review?book=${book.id}`}>
+                  Rezension schreiben
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 

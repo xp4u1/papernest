@@ -394,6 +394,12 @@ export const review = pgTable(
       .notNull()
       .unique()
       .references(() => post.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
     /** Star rating from 1 to 5. */
     rating: integer("rating").notNull(),
     hasSpoiler: boolean("has_spoiler").notNull().default(false),
@@ -405,6 +411,7 @@ export const review = pgTable(
   },
   (table) => [
     check("review_rating_range", sql`${table.rating} BETWEEN 1 AND 5`),
+    unique("review_user_book_unique").on(table.userId, table.bookId),
   ],
 );
 

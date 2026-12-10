@@ -5,10 +5,25 @@ import { book, post, review } from "@/db/schema";
 import { createForumActivity } from "@/lib/activity";
 import { auth } from "@/lib/auth";
 import { parseRating } from "@/lib/reviews";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { addXp, XP_REWARDS } from "@/lib/xp";
+
+/** Shown when the user already has a review of this book. */
+const ALREADY_REVIEWED_MESSAGE = "Du hast dieses Buch bereits bewertet.";
+
+/** Postgres error code for a unique constraint violation. */
+const UNIQUE_VIOLATION = "23505";
+
+/**
+ * Detects a unique-constraint violation, which the driver may wrap in an error whose `cause` holds the code.
+ */
+function isUniqueViolation(error: unknown): boolean {
+  const code = (error as { code?: string })?.code;
+  const causeCode = (error as { cause?: { code?: string } })?.cause?.code;
+  return code === UNIQUE_VIOLATION || causeCode === UNIQUE_VIOLATION;
+}
 
 /**
  * Creates a review: a forum post about a book plus its review row (rating and spoiler flag).
@@ -66,25 +81,51 @@ export async function createReview(
     return { error: "Das Buch konnte nicht gefunden werden." };
   }
 
-  const createdPostId = await db.transaction(async (tx) => {
-    const [createdPost] = await tx
-      .insert(post)
-      .values({
-        title,
-        content,
+  const [ownReview] = await db
+    .select({ id: review.id })
+    .from(review)
+    .where(
+      and(
+        eq(review.userId, session.user.id),
+        eq(review.bookId, existingBook.id),
+      ),
+    )
+    .limit(1);
+
+  if (ownReview) {
+    return { error: ALREADY_REVIEWED_MESSAGE };
+  }
+
+  let createdPostId: number;
+  try {
+    createdPostId = await db.transaction(async (tx) => {
+      const [createdPost] = await tx
+        .insert(post)
+        .values({
+          title,
+          content,
+          userId: session.user.id,
+          bookId: existingBook.id,
+        })
+        .returning({ id: post.id });
+
+      await tx.insert(review).values({
+        postId: createdPost.id,
         userId: session.user.id,
         bookId: existingBook.id,
-      })
-      .returning({ id: post.id });
+        rating,
+        hasSpoiler,
+      });
 
-    await tx.insert(review).values({
-      postId: createdPost.id,
-      rating,
-      hasSpoiler,
+      return createdPost.id;
     });
-
-    return createdPost.id;
-  });
+  } catch (error) {
+    // A concurrent submit can pass the check above; the unique constraint rejects it.
+    if (isUniqueViolation(error)) {
+      return { error: ALREADY_REVIEWED_MESSAGE };
+    }
+    throw error;
+  }
 
   await createForumActivity(session.user.id, createdPostId, "post");
 
