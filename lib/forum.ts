@@ -1,7 +1,7 @@
-import { asc, desc, gte, SQL, sql, eq } from "drizzle-orm";
+import { and, asc, avg, count, desc, gte, SQL, sql, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { comment, event, post, user } from "@/db/schema";
+import { comment, event, post, review, user } from "@/db/schema";
 
 export type NestedComment = {
   id: number;
@@ -42,6 +42,11 @@ export async function getPostWithNestedComments(postId: number) {
         },
       },
       event: {
+        columns: {
+          id: true,
+        },
+      },
+      review: {
         columns: {
           id: true,
         },
@@ -197,6 +202,59 @@ export async function getUpcomingEvents(limit: number) {
     .where(gte(event.startsAt, new Date()))
     .orderBy(asc(event.startsAt))
     .limit(limit);
+}
+
+/**
+ * Loads the review-specific metadata for a post: star rating and spoiler flag.
+ *
+ * @param postId - The id of the forum post that backs the review.
+ * @returns The review row, or `null` if the post is not a review.
+ */
+export async function getReviewDetails(postId: number) {
+  return await db.query.review.findFirst({
+    where: (fields, { eq }) => eq(fields.postId, postId),
+    columns: {
+      id: true,
+      rating: true,
+      hasSpoiler: true,
+    },
+  });
+}
+
+/**
+ * Aggregates the community ratings of a book over all of its reviews.
+ *
+ * @param bookId - The id of the reviewed book.
+ * @returns The number of reviews and their average rating (`null` when there are none).
+ */
+export async function getBookReviewStats(bookId: number) {
+  const [row] = await db
+    .select({
+      count: count(),
+      average: avg(review.rating),
+    })
+    .from(review)
+    .where(eq(review.bookId, bookId));
+
+  const reviewCount = Number(row?.count ?? 0);
+  const average = row?.average == null ? null : Number(row.average);
+  return { count: reviewCount, average: reviewCount > 0 ? average : null };
+}
+
+/**
+ * Finds the review a user has already written about a book, if any.
+ *
+ * @param userId - The reviewer's user id.
+ * @param bookId - The reviewed book's id.
+ * @returns The id of the review's forum post, or `null` if the user has not reviewed the book.
+ */
+export async function getUserReviewPostId(userId: string, bookId: number) {
+  const [row] = await db
+    .select({ postId: review.postId })
+    .from(review)
+    .where(and(eq(review.userId, userId), eq(review.bookId, bookId)))
+    .limit(1);
+  return row?.postId ?? null;
 }
 
 /**

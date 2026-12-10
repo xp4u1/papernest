@@ -46,6 +46,7 @@ export const user = pgTable("user", {
     .notNull()
     .default("public"),
   communityMod: boolean("community_mod").notNull().default(false),
+  hideSpoilers: boolean("hide_spoilers").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -308,6 +309,7 @@ export const postRelations = relations(post, ({ one, many }) => ({
   }),
   comments: many(comment),
   event: one(event),
+  review: one(review),
 }));
 
 export const commentRelations = relations(comment, ({ one, many }) => ({
@@ -377,6 +379,48 @@ export const eventRelations = relations(event, ({ one, many }) => ({
     references: [post.id],
   }),
   authors: many(eventAuthor),
+}));
+
+/**
+ * A forum post that is a review of a book. The book itself is linked through
+ * the post's `bookId`; the review keeps its own metadata (rating, spoiler flag).
+ * Title and body live on the linked post, so the review page can render the
+ * normal forum post.
+ */
+export const review = pgTable(
+  "review",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    postId: integer("post_id")
+      .notNull()
+      .unique()
+      .references(() => post.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    /** Star rating from 1 to 5. */
+    rating: integer("rating").notNull(),
+    hasSpoiler: boolean("has_spoiler").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check("review_rating_range", sql`${table.rating} BETWEEN 1 AND 5`),
+    unique("review_user_book_unique").on(table.userId, table.bookId),
+  ],
+);
+
+export const reviewRelations = relations(review, ({ one }) => ({
+  post: one(post, {
+    fields: [review.postId],
+    references: [post.id],
+  }),
 }));
 
 export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
@@ -550,6 +594,7 @@ export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
 export type Event = typeof event.$inferSelect;
+export type Review = typeof review.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
 export type ActivityEvent = typeof activityEvent.$inferSelect;
 export type Friendship = typeof friendship.$inferSelect;

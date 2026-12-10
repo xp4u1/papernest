@@ -34,3 +34,23 @@ export async function updateProfileVisibility(visibility: ProfileVisibility) {
 
   return { success: true };
 }
+
+/**
+ * Server action that stores whether the logged-in user wants spoiler reviews hidden.
+ *
+ * Only the session owner's own row is updated.
+ *
+ * @param hide - `true` to blur reviews that contain spoilers.
+ * @returns `{ success: true }`, or `{ success: false, error }` if the user is not logged in.
+ */
+export async function updateHideSpoilers(hide: boolean) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
+  await db
+    .update(user)
+    .set({ hideSpoilers: hide })
+    .where(eq(user.id, session.user.id));
+
+  return { success: true };
+}
