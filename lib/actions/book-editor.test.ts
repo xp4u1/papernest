@@ -168,6 +168,7 @@ describe("book-editor actions", () => {
       expect(history).toEqual([
         {
           bookId: 42,
+          kind: "create",
           userId: "mod-1",
           changes: expect.objectContaining({
             title: { from: null, to: "Neu" },

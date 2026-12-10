@@ -122,6 +122,7 @@ export async function createBook(
       await tx.insert(editLog).values({
         bookId: created.id,
         userId: access.userId,
+        kind: "create",
         changes,
       });
 

@@ -111,6 +111,7 @@ export async function createAuthor(
     await tx.insert(editLog).values({
       authorId: row.id,
       userId: access.userId,
+      kind: "create",
       changes: diffFields(null, parsed.fields, AUTHOR_FIELD_NAMES),
     });
     return row.id;

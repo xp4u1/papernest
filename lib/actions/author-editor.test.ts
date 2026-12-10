@@ -133,6 +133,7 @@ describe("author-editor actions", () => {
         {
           authorId: 12,
           userId: "mod-1",
+          kind: "create",
           changes: {
             name: { from: null, to: "Kafka" },
             aliases: { from: null, to: ["F. Kafka"] },

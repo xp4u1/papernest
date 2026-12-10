@@ -443,6 +443,16 @@ export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
   }),
 }));
 
+/** Whether an entry created a record or changed an existing one. */
+export const editKind = pgEnum("edit_kind", ["create", "update"]);
+
+/** Review state of an entry: not yet checked, approved, or reverted. */
+export const editStatus = pgEnum("edit_status", [
+  "pending",
+  "approved",
+  "reverted",
+]);
+
 /**
  * Changelog of direct edits by community moderators, for books and authors.
  * Each entry belongs to exactly one book or one author. `changes` maps each
@@ -462,6 +472,13 @@ export const editLog = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    kind: editKind("kind").notNull().default("update"),
+    status: editStatus("status").notNull().default("pending"),
+    /** Moderator who approved or reverted the entry. */
+    reviewedByUserId: text("reviewed_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at"),
     changes: jsonb("changes").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -487,6 +504,12 @@ export const editLogRelations = relations(editLog, ({ one }) => ({
   user: one(user, {
     fields: [editLog.userId],
     references: [user.id],
+    relationName: "edit_log_user",
+  }),
+  reviewer: one(user, {
+    fields: [editLog.reviewedByUserId],
+    references: [user.id],
+    relationName: "edit_log_reviewer",
   }),
 }));
 
