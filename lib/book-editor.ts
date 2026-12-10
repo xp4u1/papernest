@@ -1,4 +1,5 @@
 import type { Book } from "@/db/schema";
+import { diffFields } from "./changelog";
 import { isValidISBN } from "./utils";
 
 /**
@@ -224,34 +225,15 @@ export function parseBookForm(formData: FormData): ParseResult {
   };
 }
 
-function isEmptyValue(value: unknown): boolean {
-  return (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
-}
-
 /**
- * Compares the stored fields with the submitted ones.
+ * Compares stored and submitted book fields, see {@link diffFields}.
  * @param before stored fields, or `null` when the book is created
  * @param after submitted fields
- * @returns only the fields that changed, each with its old and new value.
- *   For a new book, every non-empty field counts as changed from `null`.
+ * @returns the changed fields with their old and new values
  */
 export function diffBookFields(
   before: BookFields | null,
   after: BookFields,
 ): BookChanges {
-  const changes: BookChanges = {};
-  for (const name of BOOK_FIELD_NAMES) {
-    const from = before ? before[name] : null;
-    const to = after[name];
-    if (before === null && isEmptyValue(to)) continue;
-    if (JSON.stringify(from) !== JSON.stringify(to)) {
-      changes[name] = { from, to };
-    }
-  }
-  return changes;
+  return diffFields(before, after, BOOK_FIELD_NAMES);
 }

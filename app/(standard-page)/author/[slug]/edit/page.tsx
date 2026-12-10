@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { author } from "@/db/schema";
+import { author, editLog } from "@/db/schema";
 import {
   authorFieldsFromRow,
   bookEditorReturnHref,
@@ -7,7 +7,8 @@ import {
 } from "@/lib/author-editor";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import EditLogList from "@/components/edit-log-list";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import AuthorEditorForm from "../../author-editor-form";
@@ -47,6 +48,22 @@ export default async function EditAuthorPage({
         defaults={toAuthorFormValues(authorFieldsFromRow(row))}
         openlibraryKey={row.openlibraryKey}
         backHref={bookEditorReturnHref(returnTo, row.id)}
+      />
+
+      <EditLogList
+        entries={(
+          await db.query.editLog.findMany({
+            where: eq(editLog.authorId, row.id),
+            orderBy: desc(editLog.createdAt),
+            limit: 50,
+            with: { user: { columns: { username: true } } },
+          })
+        ).map((entry) => ({
+          id: entry.id,
+          createdAt: entry.createdAt,
+          username: entry.user.username,
+          changes: entry.changes,
+        }))}
       />
     </div>
   );

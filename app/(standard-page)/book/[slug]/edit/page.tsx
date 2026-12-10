@@ -1,9 +1,10 @@
 import { db } from "@/db";
-import { author, book } from "@/db/schema";
+import { author, book, editLog } from "@/db/schema";
 import { bookFieldsFromRow, toFormValues } from "@/lib/book-editor";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import EditLogList from "@/components/edit-log-list";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import BookEditorForm from "../../book-editor-form";
@@ -61,6 +62,22 @@ export default async function EditBookPage({
           workKey: row.openlibraryWorkKey,
           editionKey: row.openlibraryEditionKey,
         }}
+      />
+
+      <EditLogList
+        entries={(
+          await db.query.editLog.findMany({
+            where: eq(editLog.bookId, row.id),
+            orderBy: desc(editLog.createdAt),
+            limit: 50,
+            with: { user: { columns: { username: true } } },
+          })
+        ).map((entry) => ({
+          id: entry.id,
+          createdAt: entry.createdAt,
+          username: entry.user.username,
+          changes: entry.changes,
+        }))}
       />
     </div>
   );

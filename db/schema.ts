@@ -444,24 +444,51 @@ export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
 }));
 
 /**
- * History of direct edits to a book by community moderators. `changes` maps each
- * edited field to `{ from, to }`; creating a book records every field as changed from `null`.
+ * Changelog of direct edits by community moderators, for books and authors.
+ * Each entry belongs to exactly one book or one author. `changes` maps each
+ * edited field to `{ from, to }`; creating a record counts every filled field
+ * as changed from `null`.
  */
-export const bookEdit = pgTable(
-  "book_edit",
+export const editLog = pgTable(
+  "edit_log",
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    bookId: integer("book_id")
-      .notNull()
-      .references(() => book.id, { onDelete: "cascade" }),
+    bookId: integer("book_id").references(() => book.id, {
+      onDelete: "cascade",
+    }),
+    authorId: integer("author_id").references(() => author.id, {
+      onDelete: "cascade",
+    }),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     changes: jsonb("changes").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [index("book_edit_book_id_idx").on(table.bookId)],
+  (table) => [
+    index("edit_log_book_id_idx").on(table.bookId),
+    index("edit_log_author_id_idx").on(table.authorId),
+    check(
+      "edit_log_target_check",
+      sql`(${table.bookId} IS NULL) <> (${table.authorId} IS NULL)`,
+    ),
+  ],
 );
+
+export const editLogRelations = relations(editLog, ({ one }) => ({
+  book: one(book, {
+    fields: [editLog.bookId],
+    references: [book.id],
+  }),
+  author: one(author, {
+    fields: [editLog.authorId],
+    references: [author.id],
+  }),
+  user: one(user, {
+    fields: [editLog.userId],
+    references: [user.id],
+  }),
+}));
 
 // Personal bookshelf
 
@@ -619,7 +646,7 @@ export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
 export type Verification = typeof verification.$inferSelect;
 export type Book = typeof book.$inferSelect;
-export type BookEdit = typeof bookEdit.$inferSelect;
+export type EditLog = typeof editLog.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;

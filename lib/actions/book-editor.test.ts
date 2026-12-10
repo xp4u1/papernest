@@ -26,7 +26,7 @@ vi.mock("@/db", () => ({ db: dbMock }));
 
 vi.mock("@/db/schema", () => ({
   book: { id: "book.id", name: "book" },
-  bookEdit: { name: "bookEdit" },
+  editLog: { name: "editLog" },
   author: { id: "author.id", name: "author.name", table: "author" },
   bookAuthor: { name: "bookAuthor" },
 }));
@@ -105,7 +105,7 @@ function queueSelects(...results: unknown[][]) {
 function stubInserts(authorId: number, history: unknown[]) {
   txMock.insert.mockImplementation((table: { name?: string }) => ({
     values: (values: unknown) => {
-      if (table.name === "bookEdit") history.push(values);
+      if (table.name === "editLog") history.push(values);
       return {
         returning: () =>
           Promise.resolve([

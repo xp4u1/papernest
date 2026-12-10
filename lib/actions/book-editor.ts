@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { author, book, bookAuthor, bookEdit } from "@/db/schema";
+import { author, book, bookAuthor, editLog } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import {
   bookFieldsFromRow,
@@ -123,7 +123,7 @@ export async function createBook(
         changes.authors = { from: null, to: authorNames };
       }
 
-      await tx.insert(bookEdit).values({
+      await tx.insert(editLog).values({
         bookId: created.id,
         userId: access.userId,
         changes,
@@ -186,7 +186,7 @@ export async function updateBook(
 
       await tx.update(book).set(parsed.fields).where(eq(book.id, bookId));
 
-      await tx.insert(bookEdit).values({
+      await tx.insert(editLog).values({
         bookId,
         userId: access.userId,
         changes,

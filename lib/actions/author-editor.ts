@@ -9,8 +9,14 @@
  */
 
 import { db } from "@/db";
-import { author } from "@/db/schema";
-import { bookEditorReturnHref, parseAuthorForm } from "@/lib/author-editor";
+import { author, editLog } from "@/db/schema";
+import {
+  AUTHOR_FIELD_NAMES,
+  authorFieldsFromRow,
+  bookEditorReturnHref,
+  parseAuthorForm,
+} from "@/lib/author-editor";
+import { diffFields } from "@/lib/changelog";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
 import { and, eq, ne } from "drizzle-orm";
@@ -73,7 +79,7 @@ async function nameIsTaken(name: string, exceptId?: number): Promise<boolean> {
  * Creates a new author from the author form.
  *
  * Only community moderators may create authors. The new author has no
- * OpenLibrary key. Names must be unique, so an existing author is never
+ * OpenLibrary key. The creation is recorded in the changelog (`edit_log`). Names must be unique, so an existing author is never
  * duplicated by accident.
  *
  * After a successful creation the moderator is redirected:
@@ -101,17 +107,25 @@ export async function createAuthor(
     return { error: "Es gibt bereits einen Autor mit diesem Namen." };
   }
 
-  const [created] = await db
-    .insert(author)
-    .values(parsed.fields)
-    .returning({ id: author.id });
+  const createdId = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(author)
+      .values(parsed.fields)
+      .returning({ id: author.id });
+    await tx.insert(editLog).values({
+      authorId: row.id,
+      userId: access.userId,
+      changes: diffFields(null, parsed.fields, AUTHOR_FIELD_NAMES),
+    });
+    return row.id;
+  });
 
   // Created from a book editor: go back there, so the new author can be picked.
   const returnTo = formData.get("returnTo")?.toString() ?? "";
-  const backHref = bookEditorReturnHref(returnTo, created.id);
+  const backHref = bookEditorReturnHref(returnTo, createdId);
   if (backHref) redirect(backHref);
 
-  redirect(`/author/${created.id}/edit`);
+  redirect(`/author/${createdId}/edit`);
 }
 
 /**
@@ -119,8 +133,8 @@ export async function createAuthor(
  *
  * Only community moderators may edit authors. The name, aliases, biography and
  * the birth and death dates are replaced with the submitted values. The
- * OpenLibrary key is not part of the form and is never changed here. Authors are
- * not recorded in an edit history.
+ * OpenLibrary key is not part of the form and is never changed here. Every save
+ * that changes something is recorded in the changelog (`edit_log`).
  *
  * @param authorId id of the author to save
  * @param formData the submitted author fields (see {@link parseAuthorForm})
@@ -142,13 +156,32 @@ export async function updateAuthor(
     return { error: "Es gibt bereits einen Autor mit diesem Namen." };
   }
 
-  const updated = await db
-    .update(author)
-    .set(parsed.fields)
-    .where(eq(author.id, authorId))
-    .returning({ id: author.id });
+  let found = true;
+  await db.transaction(async (tx) => {
+    const existing = await tx.query.author.findFirst({
+      where: eq(author.id, authorId),
+    });
+    if (!existing) {
+      found = false;
+      return;
+    }
 
-  if (updated.length === 0) {
+    const changes = diffFields(
+      authorFieldsFromRow(existing),
+      parsed.fields,
+      AUTHOR_FIELD_NAMES,
+    );
+    if (Object.keys(changes).length === 0) return;
+
+    await tx.update(author).set(parsed.fields).where(eq(author.id, authorId));
+    await tx.insert(editLog).values({
+      authorId,
+      userId: access.userId,
+      changes,
+    });
+  });
+
+  if (!found) {
     return { error: "Autor nicht gefunden." };
   }
 
