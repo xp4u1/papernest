@@ -6,21 +6,42 @@ import { Textarea } from "@/components/ui/textarea";
 import { MAX_RATING, MIN_RATING } from "@/lib/reviews";
 import { Check, Star } from "lucide-react";
 import { FormEvent, useState, useTransition } from "react";
-import { createReview } from "./actions";
 
 const RATING_VALUES = Array.from(
   { length: MAX_RATING - MIN_RATING + 1 },
   (_, index) => MIN_RATING + index,
 );
 
+/** Result of a review form action: an error for the form, or nothing when it redirects. */
+export type ReviewFormResult = { error: string } | undefined;
+
+export type ReviewFormInitialValues = {
+  title: string;
+  content: string;
+  rating: number;
+  hasSpoiler: boolean;
+};
+
 /**
- * Review editor form. Submits through a transition so that the entered values
- * stay in the form when the action returns an error.
+ * Form for writing or editing a review. Shared by the create page and the edit page.
+ *
+ * Submits through a transition so that the entered values stay in the form
+ * when the action returns an error. `bookId` is only needed when creating.
  */
-export default function NewReviewForm({ bookId }: { bookId: number }) {
+export default function ReviewForm({
+  action,
+  submitLabel,
+  bookId,
+  initial,
+}: {
+  action: (formData: FormData) => Promise<ReviewFormResult>;
+  submitLabel: string;
+  bookId?: number;
+  initial?: ReviewFormInitialValues;
+}) {
   const [error, setError] = useState<string | null>(null);
-  const [rating, setRating] = useState<number | null>(null);
-  const [hasSpoiler, setHasSpoiler] = useState(false);
+  const [rating, setRating] = useState<number | null>(initial?.rating ?? null);
+  const [hasSpoiler, setHasSpoiler] = useState(initial?.hasSpoiler ?? false);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,7 +50,7 @@ export default function NewReviewForm({ bookId }: { bookId: number }) {
     setError(null);
 
     startTransition(async () => {
-      const result = await createReview(formData);
+      const result = await action(formData);
       if (result?.error) {
         setError(result.error);
       }
@@ -38,14 +59,22 @@ export default function NewReviewForm({ bookId }: { bookId: number }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <input type="hidden" name="book" value={bookId} />
+      {bookId !== undefined && (
+        <input type="hidden" name="book" value={bookId} />
+      )}
 
-      <Input name="title" placeholder="Titel" className="bg-background" />
+      <Input
+        name="title"
+        placeholder="Titel"
+        defaultValue={initial?.title}
+        className="bg-background"
+      />
 
       <Textarea
         rows={8}
         name="content"
         placeholder="Deine Rezension"
+        defaultValue={initial?.content}
         className="bg-background"
       ></Textarea>
 
@@ -114,7 +143,7 @@ export default function NewReviewForm({ bookId }: { bookId: number }) {
 
       <div className="flex w-full justify-end">
         <Button color="primary" disabled={isPending}>
-          Rezension veröffentlichen
+          {submitLabel}
         </Button>
       </div>
     </form>

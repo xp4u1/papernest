@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { book, post, review } from "@/db/schema";
 import { createForumActivity } from "@/lib/activity";
 import { auth } from "@/lib/auth";
-import { parseRating } from "@/lib/reviews";
+import { parseReviewFields } from "@/lib/reviews";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -49,23 +49,13 @@ export async function createReview(
     };
   }
 
-  const title = formData.get("title")?.toString().trim();
-  const content = formData.get("content")?.toString().trim();
+  const fields = parseReviewFields(formData);
+  if ("error" in fields) {
+    return fields;
+  }
+  const { title, content, rating, hasSpoiler } = fields;
+
   const bookId = Number.parseInt(formData.get("book")?.toString() ?? "", 10);
-  const rating = parseRating(formData.get("rating")?.toString());
-  const hasSpoiler = formData.get("spoiler") === "on";
-
-  if (!title) {
-    return { error: "Bitte gib einen Titel ein." };
-  }
-
-  if (!content) {
-    return { error: "Bitte gib einen Rezensionstext ein." };
-  }
-
-  if (rating === null) {
-    return { error: "Bitte wähle eine Bewertung von 1 bis 5 Sternen." };
-  }
 
   if (!Number.isFinite(bookId)) {
     return { error: "Die Rezension gehört zu keinem gültigen Buch." };

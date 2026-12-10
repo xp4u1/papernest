@@ -3,7 +3,8 @@ import { auth } from "@/lib/auth";
 import { getUserReviewPostId } from "@/lib/forum";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import NewReviewForm from "./new-review-form";
+import ReviewForm from "@/components/review-form";
+import { createReview } from "./actions";
 
 /**
  * Review editor for one book, opened from the book page via `?book=<id>`.
@@ -52,7 +53,11 @@ export default async function NewReviewPage({
         </p>
       </div>
 
-      <NewReviewForm bookId={reviewedBook.id} />
+      <ReviewForm
+        action={createReview}
+        submitLabel="Rezension veröffentlichen"
+        bookId={reviewedBook.id}
+      />
     </div>
   );
 }

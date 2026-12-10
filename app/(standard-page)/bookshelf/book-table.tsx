@@ -15,7 +15,7 @@ import Link from "next/link";
 type BookWithProgress = Book & {
   entryId: number;
   currentPage: number;
-  rating: number | null;
+  review: { rating: number; postId: number } | null;
 };
 
 export default function BookTable({ books }: { books: BookWithProgress[] }) {
@@ -54,23 +54,24 @@ export default function BookTable({ books }: { books: BookWithProgress[] }) {
               </span>
             </TableCell>
             <TableCell className="group">
-              {book.rating !== null ? (
-                <span
+              {book.review ? (
+                <Link
+                  href={`/forum/review/${book.review.postId}`}
+                  aria-label={`Bewertung: ${book.review.rating} von ${MAX_RATING} Sternen, Rezension öffnen`}
                   className="inline-flex w-full items-center justify-center gap-0.5"
-                  aria-label={`Bewertung: ${book.rating} von ${MAX_RATING} Sternen`}
                 >
                   {Array.from({ length: MAX_RATING }, (_, index) => (
                     <Star
                       key={index}
                       aria-hidden
                       className={
-                        index < book.rating!
+                        index < book.review!.rating
                           ? "size-3.5 fill-primary text-primary"
                           : "size-3.5 text-muted-foreground"
                       }
                     />
                   ))}
-                </span>
+                </Link>
               ) : (
                 <span className="inline-flex items-center justify-center w-full">
                   <Link
