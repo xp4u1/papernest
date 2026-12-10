@@ -23,6 +23,18 @@ export const test = pgTable("test", {
 
 // Auth data
 
+/** Allowed values for who may see a user's library and reading progress. */
+const profileVisibility = ["public", "friends"] as const;
+
+/** A user's profile visibility: `"public"` for everyone, `"friends"` for accepted friends only. */
+export type ProfileVisibility = (typeof profileVisibility)[number];
+
+/** Postgres enum `profile_visibility` backing the `user.profileVisibility` column. */
+export const profileVisibilityEnum = pgEnum(
+  "profile_visibility",
+  profileVisibility,
+);
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -30,6 +42,9 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
   username: text("username").notNull().unique(),
+  profileVisibility: profileVisibilityEnum("profile_visibility")
+    .notNull()
+    .default("public"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
