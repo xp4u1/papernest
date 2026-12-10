@@ -141,7 +141,7 @@ export default async function BookPage({
             </div>
           )}
 
-          <div className="flex justify-end mt-2">
+          <div className="flex justify-end gap-3 mt-2">
             <Button
               asChild
               variant={bookshelf ? "default" : "outline"}
@@ -149,6 +149,11 @@ export default async function BookPage({
             >
               <Link href={`/forum/new?book=${book.id}`}>
                 Neuen Beitrag erstellen
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="px-4">
+              <Link href={`/forum/new/review?book=${book.id}`}>
+                Rezension schreiben
               </Link>
             </Button>
           </div>

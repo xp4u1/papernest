@@ -19,9 +19,13 @@ export default async function ForumPostPage({
     notFound();
   }
 
-  // Events have their own page that also renders this post.
+  // Events and reviews have their own pages that also render this post.
   if (post.post.event) {
     redirect(`/forum/event/${postId}`);
+  }
+
+  if (post.post.review) {
+    redirect(`/forum/review/${postId}`);
   }
 
   return (

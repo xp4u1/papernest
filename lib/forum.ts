@@ -46,6 +46,11 @@ export async function getPostWithNestedComments(postId: number) {
           id: true,
         },
       },
+      review: {
+        columns: {
+          id: true,
+        },
+      },
     },
   });
 
@@ -197,6 +202,23 @@ export async function getUpcomingEvents(limit: number) {
     .where(gte(event.startsAt, new Date()))
     .orderBy(asc(event.startsAt))
     .limit(limit);
+}
+
+/**
+ * Loads the review-specific metadata for a post: star rating and spoiler flag.
+ *
+ * @param postId - The id of the forum post that backs the review.
+ * @returns The review row, or `null` if the post is not a review.
+ */
+export async function getReviewDetails(postId: number) {
+  return await db.query.review.findFirst({
+    where: (fields, { eq }) => eq(fields.postId, postId),
+    columns: {
+      id: true,
+      rating: true,
+      hasSpoiler: true,
+    },
+  });
 }
 
 /**
