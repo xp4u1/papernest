@@ -30,7 +30,7 @@ test("a community mod creates an event with an author", async ({
   await expect(page.getByText(author.name)).toBeVisible();
 });
 
-test("the event shows up on the forum home page with its comment count", async ({
+test("the event shows up on the forum home page with its date", async ({
   page,
   context,
 }) => {
@@ -58,11 +58,11 @@ test("the event shows up on the forum home page with its comment count", async (
   await expect(
     page.getByRole("heading", { name: "Anstehende Events" }),
   ).toBeVisible();
-  // The event also appears in the activity lists; the upcoming row is the one with a comment count.
+  // The event also appears in the activity lists; the upcoming row is the one with its date.
   const upcomingRow = page
     .locator("[data-slot=card]")
     .filter({ has: page.getByRole("link", { name: title }) })
-    .filter({ has: page.getByLabel("1 Kommentare") });
+    .filter({ has: page.getByText("01.07.2027") });
   await expect(upcomingRow).toBeVisible();
 });
 

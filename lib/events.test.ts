@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatEventDate, parseAuthorIds, parseEventDate } from "./events";
+import {
+  formatEventDate,
+  formatEventDay,
+  parseAuthorIds,
+  parseEventDate,
+} from "./events";
 
 describe("parseEventDate", () => {
   it("reads a datetime-local value as Berlin time", () => {
@@ -22,6 +27,14 @@ describe("formatEventDate", () => {
   it("formats the date in German, in Berlin time", () => {
     expect(formatEventDate(new Date("2026-12-20T18:30:00.000Z"))).toBe(
       "20.12.2026, 19:30 Uhr",
+    );
+  });
+});
+
+describe("formatEventDay", () => {
+  it("formats only the date, in Berlin time", () => {
+    expect(formatEventDay(new Date("2026-12-20T18:30:00.000Z"))).toBe(
+      "20.12.2026",
     );
   });
 });

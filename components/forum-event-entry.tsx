@@ -1,19 +1,20 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, MessageCircle } from "lucide-react";
+import { formatEventDay } from "@/lib/events";
+import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 
 /**
  * Compact row for an upcoming event on the forum home page:
- * event icon and title on the left, comment count on the right.
+ * event icon and title on the left, start date (without time) on the right.
  */
 export default function ForumEventEntry({
   postId,
   title,
-  commentCount,
+  startsAt,
 }: {
   postId: number;
   title: string;
-  commentCount: number;
+  startsAt: Date;
 }) {
   return (
     <Card size="sm">
@@ -28,13 +29,12 @@ export default function ForumEventEntry({
           </Link>
         </div>
 
-        <div
-          className="flex shrink-0 items-center gap-1 text-muted-foreground"
-          aria-label={`${commentCount} Kommentare`}
+        <time
+          dateTime={startsAt.toISOString()}
+          className="shrink-0 text-sm text-muted-foreground"
         >
-          <MessageCircle className="size-4" aria-hidden />
-          <span>{commentCount}</span>
-        </div>
+          {formatEventDay(startsAt)}
+        </time>
       </CardContent>
     </Card>
   );

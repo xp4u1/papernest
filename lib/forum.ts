@@ -183,19 +183,14 @@ export async function getRecentlyActivePosts(
  * Past events are left out, so the list only shows what is still ahead.
  *
  * @param limit - Maximum number of events to return.
- * @returns Each event's post id and title, its start, and its comment count.
+ * @returns Each event's post id, title and start.
  */
 export async function getUpcomingEvents(limit: number) {
-  const commentCount = sql<number>`(
-    SELECT count(*)::int FROM ${comment} WHERE ${comment.postId} = ${post.id}
-  )`;
-
   return await db
     .select({
       postId: post.id,
       title: post.title,
       startsAt: event.startsAt,
-      commentCount,
     })
     .from(event)
     .innerJoin(post, eq(event.postId, post.id))

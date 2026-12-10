@@ -29,6 +29,19 @@ export function formatEventDate(date: Date): string {
 }
 
 /**
+ * Formats only the day of an event, e.g. `"20.12.2026"`.
+ *
+ * @param date - The stored event start.
+ * @returns The German date in {@link EVENT_TIME_ZONE}, without the time.
+ */
+export function formatEventDay(date: Date): string {
+  return DateTime.fromJSDate(date)
+    .setZone(EVENT_TIME_ZONE)
+    .setLocale("de-DE")
+    .toFormat("dd.MM.yyyy");
+}
+
+/**
  * Turns submitted author ids into unique positive integers, dropping anything invalid.
  *
  * @param values - Raw form values, e.g. from `formData.getAll("authorIds")`.

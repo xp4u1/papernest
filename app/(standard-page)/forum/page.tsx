@@ -120,7 +120,7 @@ export default async function ForumPage({
                   key={entry.postId}
                   postId={entry.postId}
                   title={entry.title}
-                  commentCount={entry.commentCount}
+                  startsAt={entry.startsAt}
                 />
               ))}
             </div>
