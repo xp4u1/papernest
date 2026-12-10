@@ -1,5 +1,6 @@
 import type { Author } from "@/db/schema";
 import { MAX_AUTHOR_NAME_LENGTH, parseList } from "./book-editor";
+import { ADDED_AUTHOR_PARAM } from "./book-editor-draft";
 
 /** The metadata a community moderator can edit on an author. */
 export type AuthorFields = {
@@ -115,4 +116,23 @@ export function parseAuthorForm(formData: FormData): AuthorParseResult {
  */
 export function isSafeReturnTo(value: string): boolean {
   return value.startsWith("/book/") && !value.startsWith("//");
+}
+
+/**
+ * Address of the book editor an author should be handed back to: the editor
+ * address with `addAuthor=<id>` added, so the editor restores its draft and
+ * selects the author.
+ *
+ * @param returnTo book editor address from the `returnTo` parameter, may be missing
+ * @param authorId id of the author to hand back
+ * @returns the address, or `null` if `returnTo` is missing or not a book editor address
+ */
+export function bookEditorReturnHref(
+  returnTo: string | null | undefined,
+  authorId: number,
+): string | null {
+  if (!returnTo || !isSafeReturnTo(returnTo)) return null;
+  const url = new URL(returnTo, "http://localhost");
+  url.searchParams.set(ADDED_AUTHOR_PARAM, String(authorId));
+  return url.pathname + url.search;
 }

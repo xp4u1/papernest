@@ -39,7 +39,9 @@ vi.mock("@/lib/community-mod", () => ({
 // Keep the real validation; vitest has no "@/" alias configured.
 vi.mock("@/lib/author-editor", () => vi.importActual("../author-editor"));
 vi.mock("@/lib/book-editor", () => vi.importActual("../book-editor"));
-vi.mock("@/lib/book-editor-draft", () => vi.importActual("../book-editor-draft"));
+vi.mock("@/lib/book-editor-draft", () =>
+  vi.importActual("../book-editor-draft"),
+);
 
 vi.mock("next/headers", () => ({ headers: headersMock }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));

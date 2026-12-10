@@ -63,11 +63,14 @@ export default function BookEditorForm({
   defaults,
   initialAuthors = [],
   addedAuthor = null,
+  openlibrary,
 }: {
   bookId?: number;
   defaults: BookFormValues;
   initialAuthors?: AuthorOption[];
   addedAuthor?: AuthorOption | null;
+  /** OpenLibrary keys of a stored book (work = book, edition), shown as its origin. */
+  openlibrary?: { workKey: string | null; editionKey: string | null } | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState<BookDraft | null>(null);
@@ -88,8 +91,13 @@ export default function BookEditorForm({
 
   const values = restored?.values ?? {};
   let authors = restored?.authors ?? initialAuthors;
-  if (addedAuthor && !authors.some((author) => author.id === addedAuthor.id)) {
-    authors = [...authors, addedAuthor];
+  if (addedAuthor) {
+    // Use the current name: it may have been changed in the author editor.
+    authors = authors.some((author) => author.id === addedAuthor.id)
+      ? authors.map((author) =>
+          author.id === addedAuthor.id ? addedAuthor : author,
+        )
+      : [...authors, addedAuthor];
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -173,6 +181,19 @@ export default function BookEditorForm({
           </Fragment>
         );
       })}
+
+      {openlibrary && (openlibrary.workKey || openlibrary.editionKey) && (
+        <p className="text-xs text-muted-foreground">
+          Herkunft: OpenLibrary (
+          {[
+            openlibrary.workKey && `Buch: ${openlibrary.workKey}`,
+            openlibrary.editionKey && `Ausgabe: ${openlibrary.editionKey}`,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          )
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="text-xs text-destructive">

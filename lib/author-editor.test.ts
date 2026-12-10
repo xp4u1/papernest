@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   authorFieldsFromRow,
+  bookEditorReturnHref,
   isSafeReturnTo,
   parseAuthorForm,
   toAuthorFormValues,
@@ -103,6 +104,19 @@ describe("author-editor", () => {
       expect(isSafeReturnTo("/bookshelf")).toBe(false);
       expect(isSafeReturnTo("//book/7")).toBe(false);
       expect(isSafeReturnTo("https://example.com/book/7")).toBe(false);
+    });
+  });
+
+  describe("bookEditorReturnHref", () => {
+    it("adds the author to the book editor address", () => {
+      expect(bookEditorReturnHref("/book/new?isbn=1", 12)).toBe(
+        "/book/new?isbn=1&addAuthor=12",
+      );
+    });
+
+    it("returns null without a safe book editor address", () => {
+      expect(bookEditorReturnHref(null, 12)).toBeNull();
+      expect(bookEditorReturnHref("https://evil.example", 12)).toBeNull();
     });
   });
 });

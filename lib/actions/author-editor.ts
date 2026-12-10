@@ -10,8 +10,7 @@
 
 import { db } from "@/db";
 import { author } from "@/db/schema";
-import { isSafeReturnTo, parseAuthorForm } from "@/lib/author-editor";
-import { ADDED_AUTHOR_PARAM } from "@/lib/book-editor-draft";
+import { bookEditorReturnHref, parseAuthorForm } from "@/lib/author-editor";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
 import { and, eq, ne } from "drizzle-orm";
@@ -109,11 +108,8 @@ export async function createAuthor(
 
   // Created from a book editor: go back there, so the new author can be picked.
   const returnTo = formData.get("returnTo")?.toString() ?? "";
-  if (isSafeReturnTo(returnTo)) {
-    const url = new URL(returnTo, "http://localhost");
-    url.searchParams.set(ADDED_AUTHOR_PARAM, String(created.id));
-    redirect(url.pathname + url.search);
-  }
+  const backHref = bookEditorReturnHref(returnTo, created.id);
+  if (backHref) redirect(backHref);
 
   redirect(`/author/${created.id}/edit`);
 }

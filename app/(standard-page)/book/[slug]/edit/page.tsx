@@ -57,6 +57,10 @@ export default async function EditBookPage({
           name: link.author.name,
         }))}
         addedAuthor={addedAuthor}
+        openlibrary={{
+          workKey: row.openlibraryWorkKey,
+          editionKey: row.openlibraryEditionKey,
+        }}
       />
     </div>
   );

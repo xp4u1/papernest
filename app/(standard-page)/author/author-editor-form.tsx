@@ -9,6 +9,7 @@ import {
   AuthorFormValues,
 } from "@/lib/author-editor";
 import { createAuthor, updateAuthor } from "@/lib/actions/author-editor";
+import Link from "next/link";
 import { FormEvent, useState, useTransition } from "react";
 
 const LABELS: Record<AuthorFieldName, string> = {
@@ -33,12 +34,15 @@ export default function AuthorEditorForm({
   defaults,
   openlibraryKey,
   returnTo,
+  backHref,
 }: {
   authorId?: number;
   defaults: AuthorFormValues;
   openlibraryKey?: string | null;
   /** Book editor address to return to after creating the author. */
   returnTo?: string | null;
+  /** Book editor address to go back to after editing an author. */
+  backHref?: string | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -111,6 +115,12 @@ export default function AuthorEditorForm({
           {error}
         </p>
       )}
+      {backHref && (
+        <Link href={backHref} className="text-xs underline">
+          Zurück zum Buch
+        </Link>
+      )}
+
       {saved && (
         <p role="status" className="text-xs text-muted-foreground">
           Gespeichert.

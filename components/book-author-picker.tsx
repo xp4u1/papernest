@@ -3,7 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MAX_AUTHOR_NAME_LENGTH } from "@/lib/book-editor";
+import { draftKey, saveBookDraft } from "@/lib/book-editor-draft";
 import { searchAuthors } from "@/lib/actions/authors";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { KeyboardEvent, useEffect, useState } from "react";
 
@@ -25,6 +28,10 @@ export default function BookAuthorPicker({
   initialAuthors?: AuthorOption[];
   initialNewNames?: string[];
 }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  /** Draft key of this editor page; the author editor returns to it. */
+  const currentKey = draftKey(`${pathname}?${searchParams.toString()}`);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<AuthorOption[]>([]);
   const [selected, setSelected] = useState<AuthorOption[]>(initialAuthors);
@@ -60,6 +67,12 @@ export default function BookAuthorPicker({
   const exactExisting = results.some(
     (author) => author.name.toLowerCase() === term.toLowerCase(),
   );
+
+  /** Keeps the unsaved book form before leaving for an author editor. */
+  const keepDraft = (element: HTMLElement) => {
+    const form = element.closest("form");
+    if (form) saveBookDraft(currentKey, form);
+  };
 
   const select = (author: AuthorOption) => {
     setSelected((current) => [...current, author]);
@@ -136,20 +149,28 @@ export default function BookAuthorPicker({
                 value={author.id}
                 data-name={author.name}
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setSelected((current) =>
-                    current.filter((item) => item.id !== author.id),
-                  )
-                }
-                aria-label={`${author.name} entfernen`}
-              >
-                {author.name}
-                <X />
-              </Button>
+              <span className="inline-flex items-center border">
+                <Link
+                  href={`/author/${author.id}/edit?returnTo=${encodeURIComponent(currentKey)}`}
+                  onClick={(event) => keepDraft(event.currentTarget)}
+                  className="px-2 py-1 text-xs text-foreground underline-offset-2 hover:underline"
+                >
+                  {author.name}
+                </Link>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setSelected((current) =>
+                      current.filter((item) => item.id !== author.id),
+                    )
+                  }
+                  aria-label={`${author.name} entfernen`}
+                >
+                  <X />
+                </Button>
+              </span>
             </li>
           ))}
           {newNames.map((name, index) => (

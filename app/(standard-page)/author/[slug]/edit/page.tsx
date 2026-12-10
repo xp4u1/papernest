@@ -1,6 +1,10 @@
 import { db } from "@/db";
 import { author } from "@/db/schema";
-import { authorFieldsFromRow, toAuthorFormValues } from "@/lib/author-editor";
+import {
+  authorFieldsFromRow,
+  bookEditorReturnHref,
+  toAuthorFormValues,
+} from "@/lib/author-editor";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
 import { eq } from "drizzle-orm";
@@ -11,8 +15,10 @@ import AuthorEditorForm from "../../author-editor-form";
 /** Edits all metadata of an author. Only community moderators may open this page. */
 export default async function EditAuthorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ returnTo?: string | string[] }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || !(await isCommunityMod(session.user.id))) {
@@ -20,6 +26,10 @@ export default async function EditAuthorPage({
   }
 
   const { slug } = await params;
+  const { returnTo: returnToParam } = (await searchParams) ?? {};
+  const returnTo = Array.isArray(returnToParam)
+    ? returnToParam[0]
+    : returnToParam;
   const authorId = Number.parseInt(decodeURIComponent(slug).trim(), 10);
   if (!Number.isFinite(authorId)) notFound();
 
@@ -36,6 +46,7 @@ export default async function EditAuthorPage({
         authorId={row.id}
         defaults={toAuthorFormValues(authorFieldsFromRow(row))}
         openlibraryKey={row.openlibraryKey}
+        backHref={bookEditorReturnHref(returnTo, row.id)}
       />
     </div>
   );
