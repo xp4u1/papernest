@@ -344,7 +344,7 @@ describe("activity.ts", () => {
           columns: {
             id: true,
             title: true,
-            cover: true,
+            coverMediumUrl: true,
           },
         }),
       );
@@ -441,7 +441,7 @@ describe("activity.ts", () => {
           columns: {
             id: true,
             title: true,
-            cover: true,
+            coverMediumUrl: true,
           },
         }),
       );

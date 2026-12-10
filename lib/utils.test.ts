@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getCoverURL, isValidISBN } from "./utils";
+import { isValidISBN, openlibraryCoverUrl } from "./utils";
 
 describe("utils.ts", () => {
   describe("isValidISBN", () => {
@@ -33,19 +33,19 @@ describe("utils.ts", () => {
     });
   });
 
-  describe("getCoverURL", () => {
+  describe("openlibraryCoverUrl", () => {
     it("generates correct small cover URL", () => {
-      const url = getCoverURL("123456", "S");
+      const url = openlibraryCoverUrl("123456", "S");
       expect(url).toBe("https://covers.openlibrary.org/b/id/123456-S.jpg");
     });
 
     it("generates correct medium cover URL", () => {
-      const url = getCoverURL("789012", "M");
+      const url = openlibraryCoverUrl(789012, "M");
       expect(url).toBe("https://covers.openlibrary.org/b/id/789012-M.jpg");
     });
 
     it("generates correct large cover URL", () => {
-      const url = getCoverURL("345678", "L");
+      const url = openlibraryCoverUrl("345678", "L");
       expect(url).toBe("https://covers.openlibrary.org/b/id/345678-L.jpg");
     });
   });

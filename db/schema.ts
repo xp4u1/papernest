@@ -146,10 +146,12 @@ export const book = pgTable(
   "book",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryWorkKey: text("openlibrary_work_key").notNull(),
-    openlibraryEditionKey: text("openlibrary_edition_key").unique().notNull(),
     isbn10: text("isbn_10").unique(),
     isbn13: text("isbn_13").unique(),
+
+    /** OpenLibrary identifiers, only set for books imported from OpenLibrary. */
+    openlibraryWorkKey: text("openlibrary_work_key"),
+    openlibraryEditionKey: text("openlibrary_edition_key").unique(),
 
     title: text("title").notNull(),
     description: text("description"),
@@ -158,7 +160,6 @@ export const book = pgTable(
     subjectPeople: text("subject_people").array(),
     subjectPlaces: text("subject_places").array(),
     subjectTimes: text("subject_times").array(),
-    cover: text("cover"),
     publishedDate: text("published_date"),
     pages: integer("pages"),
     physicalFormat: text("physical_format"),
@@ -166,6 +167,11 @@ export const book = pgTable(
     publishers: text("publishers")
       .array()
       .default(sql`ARRAY[]::text[]`),
+
+    /** External cover image links (https only, no own storage), one per size. */
+    coverSmallUrl: text("cover_small_url"),
+    coverMediumUrl: text("cover_medium_url"),
+    coverLargeUrl: text("cover_large_url"),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

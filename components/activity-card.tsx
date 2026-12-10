@@ -10,7 +10,6 @@ import {
   PageActivityPayload,
   StatusActivityPayload,
 } from "@/lib/activity";
-import { getCoverURL } from "@/lib/utils";
 
 function BookLink({
   payload,
@@ -120,7 +119,7 @@ export default function ActivityCard({
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={getCoverURL(payload.bookCover!, "M")}
+                src={payload.bookCover ?? undefined}
                 alt="book cover"
                 className="max-h-32 w-auto"
               />

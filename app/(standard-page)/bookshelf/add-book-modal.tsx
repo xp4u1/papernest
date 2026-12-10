@@ -15,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { BookOpen, Plus, Search, Loader } from "lucide-react";
-import { getCoverURL } from "@/lib/utils";
 import {
   addToBookshelf,
   searchBookByISBN,
@@ -59,7 +58,7 @@ export function AddBookModal() {
       setPreview({
         id: result.data.id,
         title: result.data.title,
-        cover: result.data.cover,
+        cover: result.data.coverMediumUrl,
       });
     } else {
       setError(result.error);
@@ -84,7 +83,7 @@ export function AddBookModal() {
     setLoading(false);
   }
 
-  const coverUrl = preview?.cover ? getCoverURL(preview.cover, "M") : null;
+  const coverUrl = preview?.cover ?? null;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>

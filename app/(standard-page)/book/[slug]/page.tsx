@@ -6,7 +6,7 @@ import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import CommunityRatingCard from "@/components/community-rating-card";
 import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
-import { relativeTimestamp, getCoverURL } from "@/lib/utils";
+import { relativeTimestamp } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -94,7 +94,7 @@ export default async function BookPage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="rounded-sm shadow-xl"
-          src={getCoverURL(book.cover!, "M")}
+          src={book.coverMediumUrl ?? undefined}
           alt="cover"
         />
 

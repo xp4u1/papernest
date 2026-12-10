@@ -28,12 +28,15 @@ export function isValidISBN(text: string): boolean {
   return /^(?:\d{10}|\d{13})$/.test(text);
 }
 
+export type CoverSize = "S" | "M" | "L";
+
 /**
- * Create an image url from a OpenLibrary cover id
- * @param coverID id of the book cover
+ * Builds the OpenLibrary cover link for a cover id. Only used by the
+ * OpenLibrary import, which prefills the cover links of a book.
+ * @param coverId OpenLibrary cover id
  * @param size resolution for the image
  * @returns OpenLibrary cover url
  */
-export function getCoverURL(coverID: string, size: "S" | "M" | "L"): string {
-  return `https://covers.openlibrary.org/b/id/${coverID}-${size}.jpg`;
+export function openlibraryCoverUrl(coverId: number | string, size: CoverSize) {
+  return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
 }

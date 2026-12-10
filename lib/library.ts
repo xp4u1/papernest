@@ -1,9 +1,24 @@
 import { db } from "@/db";
 import { book, author, bookAuthor } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { isValidISBN } from "./utils";
+import { isValidISBN, openlibraryCoverUrl } from "./utils";
 
 const OPENLIBRARY_BASE_URL = "https://openlibrary.org";
+
+/**
+ * Prefills the cover links from an OpenLibrary cover id. The links point to
+ * OpenLibrary; nothing is downloaded or stored by us.
+ */
+function coverUrlsFromOpenLibraryId(coverId: number | undefined) {
+  if (coverId === undefined) {
+    return { coverSmallUrl: null, coverMediumUrl: null, coverLargeUrl: null };
+  }
+  return {
+    coverSmallUrl: openlibraryCoverUrl(coverId, "S"),
+    coverMediumUrl: openlibraryCoverUrl(coverId, "M"),
+    coverLargeUrl: openlibraryCoverUrl(coverId, "L"),
+  };
+}
 
 /**
  * Fetches book data from OpenLibrary by ISBN and populates the database
@@ -51,7 +66,7 @@ export async function populateBookByISBN(isbn: string) {
         subjectPeople: workData.subject_people,
         subjectPlaces: workData.subject_places,
         subjectTimes: workData.subject_times,
-        cover: bookData.covers?.at(0),
+        ...coverUrlsFromOpenLibraryId(bookData.covers?.at(0)),
         publishedDate: bookData.publish_date,
         pages: bookData.number_of_pages,
         physicalFormat: bookData.physical_format,
