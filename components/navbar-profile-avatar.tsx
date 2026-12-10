@@ -30,7 +30,7 @@ export default async function NavbarProfileAvatar() {
     ),
     db.query.user.findFirst({
       where: (fields) => eq(fields.id, session.user.id),
-      columns: { profileVisibility: true },
+      columns: { profileVisibility: true, hideSpoilers: true },
     }),
   ]);
 
@@ -40,6 +40,7 @@ export default async function NavbarProfileAvatar() {
       initial={session.user.name.at(0)?.toUpperCase() ?? ""}
       pendingCount={pendingCount}
       profileVisibility={me?.profileVisibility ?? "public"}
+      hideSpoilers={me?.hideSpoilers ?? false}
     />
   );
 }

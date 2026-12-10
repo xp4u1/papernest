@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { RiGlobalLine, RiLockLine } from "@remixicon/react";
+import { RiEyeOffLine, RiGlobalLine, RiLockLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,7 +11,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { updateProfileVisibility } from "@/lib/actions/settings";
+import {
+  updateHideSpoilers,
+  updateProfileVisibility,
+} from "@/lib/actions/settings";
 import { PROFILE_VISIBILITY_OPTIONS } from "@/lib/profile-visibility-rules";
 import type { ProfileVisibility } from "@/db/schema";
 import { cn } from "@/lib/utils";
@@ -20,15 +23,35 @@ export function SettingsSheet({
   open,
   onOpenChange,
   initialVisibility,
+  initialHideSpoilers,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialVisibility: ProfileVisibility;
+  initialHideSpoilers: boolean;
 }) {
   const [visibility, setVisibility] =
     useState<ProfileVisibility>(initialVisibility);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [hideSpoilers, setHideSpoilers] = useState(initialHideSpoilers);
+  const [spoilerError, setSpoilerError] = useState<string | null>(null);
+  const [spoilerPending, startSpoilerTransition] = useTransition();
+
+  function toggleHideSpoilers() {
+    if (spoilerPending) return;
+    const previous = hideSpoilers;
+    const next = !previous;
+    setHideSpoilers(next);
+    setSpoilerError(null);
+    startSpoilerTransition(async () => {
+      const result = await updateHideSpoilers(next);
+      if (!result.success) {
+        setHideSpoilers(previous);
+        setSpoilerError(result.error ?? "Speichern fehlgeschlagen");
+      }
+    });
+  }
 
   function select(next: ProfileVisibility) {
     if (next === visibility || isPending) return;
@@ -92,6 +115,36 @@ export function SettingsSheet({
             })}
 
             {error && <p className="text-xs text-destructive">{error}</p>}
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <h2 className="font-bold font-heading text-sm">Spoiler</h2>
+
+            <Button
+              type="button"
+              variant="outline"
+              role="switch"
+              aria-checked={hideSpoilers}
+              disabled={spoilerPending}
+              onClick={toggleHideSpoilers}
+              className={cn(
+                "h-auto w-full justify-start gap-3 p-3 text-left whitespace-normal",
+                hideSpoilers && "border-primary bg-primary/10",
+              )}
+            >
+              <RiEyeOffLine className="mt-0.5 size-4 shrink-0" />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-bold">Spoiler ausblenden</span>
+                <span className="text-muted-foreground">
+                  Rezensionen mit Spoilern werden verborgen. Ein Klick auf die
+                  Rezension zeigt sie an.
+                </span>
+              </span>
+            </Button>
+
+            {spoilerError && (
+              <p className="text-xs text-destructive">{spoilerError}</p>
+            )}
           </section>
         </SheetBody>
       </SheetContent>

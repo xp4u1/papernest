@@ -46,6 +46,7 @@ export const user = pgTable("user", {
     .notNull()
     .default("public"),
   communityMod: boolean("community_mod").notNull().default(false),
+  hideSpoilers: boolean("hide_spoilers").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

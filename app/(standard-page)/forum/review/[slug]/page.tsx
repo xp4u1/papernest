@@ -1,7 +1,9 @@
 import ForumCommentSection from "@/components/forum-comment-section";
 import ForumPost from "@/components/forum-post";
 import ReviewDetails from "@/components/review-details";
+import SpoilerOverlay from "@/components/spoiler-overlay";
 import { Button } from "@/components/ui/button";
+import { db } from "@/db";
 import { auth } from "@/lib/auth";
 import { getPostWithNestedComments, getReviewDetails } from "@/lib/forum";
 import { headers } from "next/headers";
@@ -34,6 +36,14 @@ export default async function ReviewPage({
   const session = await auth.api.getSession({ headers: await headers() });
   const isAuthor = session?.user.id === post.post.user.id;
 
+  const viewer = session
+    ? await db.query.user.findFirst({
+        where: (fields, { eq }) => eq(fields.id, session.user.id),
+        columns: { hideSpoilers: true },
+      })
+    : null;
+  const hideThisSpoiler = (viewer?.hideSpoilers ?? false) && details.hasSpoiler;
+
   return (
     <div className="flex flex-col gap-5">
       {isAuthor && (
@@ -47,7 +57,9 @@ export default async function ReviewPage({
       )}
 
       <ReviewDetails review={details} />
-      <ForumPost post={post.post} />
+      <SpoilerOverlay active={hideThisSpoiler}>
+        <ForumPost post={post.post} />
+      </SpoilerOverlay>
       <ForumCommentSection postId={postId} comments={post.comments} />
     </div>
   );

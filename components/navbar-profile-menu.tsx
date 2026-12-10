@@ -25,11 +25,13 @@ export default function NavbarProfileMenu({
   initial,
   pendingCount,
   profileVisibility,
+  hideSpoilers,
 }: {
   image: string | null;
   initial: string;
   pendingCount: number;
   profileVisibility: ProfileVisibility;
+  hideSpoilers: boolean;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -66,6 +68,7 @@ export default function NavbarProfileMenu({
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         initialVisibility={profileVisibility}
+        initialHideSpoilers={hideSpoilers}
       />
     </>
   );
