@@ -81,3 +81,29 @@ test("regular users cannot open the event editor", async ({
   await page.goto("/forum/new/event");
   await page.waitForURL(/\/forum\/new$/);
 });
+
+test("shows an error and keeps the entered values when the event is incomplete", async ({
+  page,
+  context,
+}) => {
+  const mod = await createUser({ communityMod: true });
+  await loginAs(context, mod.id);
+  const title = `E2E Event invalid ${Date.now()}`;
+
+  await page.goto("/forum/new/event");
+  await page.getByPlaceholder("Titel").fill(title);
+  await page.getByPlaceholder("Beschreibung").fill("Text");
+  await page
+    .getByPlaceholder("z. B. Frankfurter Buchmesse, Halle 4.1")
+    .fill("Online");
+  await page.getByRole("button", { name: "Event veröffentlichen" }).click();
+
+  await expect(page.locator('p[role="alert"]')).toHaveText(
+    "Bitte gib ein gültiges Datum und eine Uhrzeit an.",
+  );
+  await expect(page.getByPlaceholder("Titel")).toHaveValue(title);
+  await expect(page.getByPlaceholder("Beschreibung")).toHaveValue("Text");
+  await expect(
+    page.getByPlaceholder("z. B. Frankfurter Buchmesse, Halle 4.1"),
+  ).toHaveValue("Online");
+});

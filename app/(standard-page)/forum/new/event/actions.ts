@@ -14,20 +14,29 @@ import { addXp, XP_REWARDS } from "@/lib/xp";
 /**
  * Creates an event: a forum post plus its event row and featured authors.
  *
- * Only community moderators may create events. Invalid input (missing fields, an
- * unreadable date, or no existing author ids) is ignored, as with forum posts.
- * Unknown author ids are dropped instead of failing the insert.
+ * Only community moderators may create events. Invalid input returns an error
+ * message for the form instead of failing silently. Unknown author ids are
+ * dropped instead of failing the insert.
  *
  * @param formData - Fields `title`, `content`, `location`, `startsAt` (a
  *   `datetime-local` value) and repeated `authorIds`.
+ * @returns An error message if the event could not be created; on success the action redirects.
  */
-export async function createEvent(formData: FormData) {
+export type CreateEventResult = { error: string } | undefined;
+
+export async function createEvent(
+  formData: FormData,
+): Promise<CreateEventResult> {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  if (!session?.session || !(await isCommunityMod(session.user.id))) {
-    return;
+  if (!session?.session) {
+    return { error: "Du musst eingeloggt sein, um ein Event zu erstellen." };
+  }
+
+  if (!(await isCommunityMod(session.user.id))) {
+    return { error: "Nur Community-Mods können Events erstellen." };
   }
 
   const title = formData.get("title")?.toString().trim();
@@ -35,8 +44,20 @@ export async function createEvent(formData: FormData) {
   const location = formData.get("location")?.toString().trim();
   const startsAt = parseEventDate(formData.get("startsAt")?.toString());
 
-  if (!title || !content || !location || !startsAt) {
-    return;
+  if (!title) {
+    return { error: "Bitte gib einen Titel ein." };
+  }
+
+  if (!content) {
+    return { error: "Bitte gib eine Beschreibung ein." };
+  }
+
+  if (!location) {
+    return { error: "Bitte gib einen Ort ein." };
+  }
+
+  if (!startsAt) {
+    return { error: "Bitte gib ein gültiges Datum und eine Uhrzeit an." };
   }
 
   const requestedAuthorIds = parseAuthorIds(formData.getAll("authorIds"));

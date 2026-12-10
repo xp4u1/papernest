@@ -159,40 +159,50 @@ describe("createEvent", () => {
     expect(redirectMock).toHaveBeenCalledWith("/forum/event/55");
   });
 
-  it("does nothing for users who are not community mods", async () => {
+  it("returns an error for users who are not community mods", async () => {
     isCommunityModMock.mockResolvedValue(false);
 
-    await createEvent(buildForm(validFields));
+    const result = await createEvent(buildForm(validFields));
 
+    expect(result).toEqual({
+      error: "Nur Community-Mods können Events erstellen.",
+    });
     expect(dbMock.transaction).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
   });
 
-  it("does nothing for unauthenticated users", async () => {
+  it("returns an error for unauthenticated users", async () => {
     getSessionMock.mockResolvedValue(null);
 
-    await createEvent(buildForm(validFields));
+    const result = await createEvent(buildForm(validFields));
 
+    expect(result?.error).toMatch(/eingeloggt/);
     expect(dbMock.transaction).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
   });
 
-  it.each(["title", "content", "location", "startsAt"])(
-    "does nothing when %s is missing",
-    async (field) => {
-      const fields: Record<string, string> = { ...validFields };
-      delete fields[field];
+  it.each([
+    ["title", "Bitte gib einen Titel ein."],
+    ["content", "Bitte gib eine Beschreibung ein."],
+    ["location", "Bitte gib einen Ort ein."],
+    ["startsAt", "Bitte gib ein gültiges Datum und eine Uhrzeit an."],
+  ])("returns an error when %s is missing", async (field, message) => {
+    const fields: Record<string, string> = { ...validFields };
+    delete fields[field];
 
-      await createEvent(buildForm(fields));
+    const result = await createEvent(buildForm(fields));
 
-      expect(dbMock.transaction).not.toHaveBeenCalled();
-      expect(redirectMock).not.toHaveBeenCalled();
-    },
-  );
+    expect(result).toEqual({ error: message });
+    expect(dbMock.transaction).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
 
-  it("does nothing when the date cannot be parsed", async () => {
-    await createEvent(buildForm({ ...validFields, startsAt: "nope" }));
+  it("returns an error when the date cannot be parsed", async () => {
+    const result = await createEvent(
+      buildForm({ ...validFields, startsAt: "nope" }),
+    );
 
+    expect(result?.error).toMatch(/Datum/);
     expect(dbMock.transaction).not.toHaveBeenCalled();
     expect(redirectMock).not.toHaveBeenCalled();
   });
