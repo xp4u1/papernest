@@ -27,7 +27,11 @@ export default function NavbarSearch() {
         <DialogTitle>Suche</DialogTitle>
         <form action="/search" method="get">
           <InputGroup className="bg-background">
-            <InputGroupInput name="q" placeholder="Suche nach Büchern oder Beiträgen" autoFocus />
+            <InputGroupInput
+              name="q"
+              placeholder="Suche nach Büchern oder Beiträgen"
+              autoFocus
+            />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
