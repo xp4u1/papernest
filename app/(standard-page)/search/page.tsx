@@ -1,10 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ForumEntryCard from "@/components/forum-entry-card";
-import { isRateLimited } from "@/lib/rate-limit";
 import { globalSearch } from "@/lib/search";
 import { getCoverURL, relativeTimestamp } from "@/lib/utils";
-import { headers } from "next/headers";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -19,18 +17,6 @@ export default async function SearchPage({
 
   if (!searchQuery) {
     return <p className="text-muted-foreground">Gib einen Suchbegriff ein.</p>;
-  }
-
-  const ip =
-    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
-
-  if (isRateLimited(ip)) {
-    return (
-      <p className="text-destructive">
-        Zu viele Anfragen. Bitte versuche es in einer Minute erneut.
-      </p>
-    );
   }
 
   const results = await globalSearch(searchQuery);
