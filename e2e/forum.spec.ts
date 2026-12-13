@@ -34,3 +34,21 @@ test("adds a comment to a forum post", async ({ page, context }) => {
 
   await expect(page.getByText(comment)).toBeVisible();
 });
+
+test("shows an error and keeps the entered values when the post has no content", async ({
+  page,
+  context,
+}) => {
+  const user = await createUser();
+  await loginAs(context, user.id);
+  const title = `E2E post invalid ${Date.now()}`;
+
+  await page.goto("/forum/new");
+  await page.getByPlaceholder("Titel").fill(title);
+  await page.getByRole("button", { name: "Posten" }).click();
+
+  await expect(page.locator('p[role="alert"]')).toHaveText(
+    "Bitte gib einen Beitragstext ein.",
+  );
+  await expect(page.getByPlaceholder("Titel")).toHaveValue(title);
+});

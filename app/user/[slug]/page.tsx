@@ -7,8 +7,13 @@ import XpStatsCard from "@/components/xp-stats-card";
 import { db } from "@/db";
 import { parseActivityPayload } from "@/lib/activity";
 import { getUserStreak } from "@/lib/streak";
-import { getCoverURL, relativeTimestamp } from "@/lib/utils";
+import { areFriends } from "@/lib/profile-visibility";
+import { canViewProfile } from "@/lib/profile-visibility-rules";
+import { auth } from "@/lib/auth";
+import { relativeTimestamp } from "@/lib/utils";
 import { getUserLevel } from "@/lib/xp";
+import { RiLockLine } from "@remixicon/react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -26,9 +31,48 @@ export default async function UserPage({
       id: true,
       username: true,
       image: true,
+      profileVisibility: true,
     },
   });
   if (!user) return notFound();
+
+  const session = await auth.api.getSession({ headers: await headers() });
+  const viewerId = session?.user.id ?? null;
+  const isOwner = viewerId === user.id;
+  const isFriend =
+    !isOwner &&
+    viewerId !== null &&
+    user.profileVisibility === "friends" &&
+    (await areFriends(viewerId, user.id));
+
+  if (
+    !canViewProfile({
+      visibility: user.profileVisibility,
+      isOwner,
+      isFriend,
+    })
+  ) {
+    return (
+      <div>
+        <ProfileBanner name={user.username} profileImage={user.image!} />
+
+        <PageContainer>
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-muted">
+              <RiLockLine className="size-8 text-muted-foreground" />
+            </div>
+            <h1 className="font-bold font-heading text-lg">
+              Dieses Profil ist privat
+            </h1>
+            <p className="max-w-md text-muted-foreground">
+              {user.username} teilt Regal und Lesefortschritt nur mit Freunden.
+              Sobald ihr befreundet seid, siehst du hier alles.
+            </p>
+          </div>
+        </PageContainer>
+      </div>
+    );
+  }
 
   const levelInfo = await getUserLevel(user.id);
   const streak = await getUserStreak(user.id);
@@ -39,7 +83,7 @@ export default async function UserPage({
     with: {
       book: {
         columns: {
-          cover: true,
+          coverMediumUrl: true,
         },
       },
     },
@@ -118,7 +162,7 @@ export default async function UserPage({
                   <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={getCoverURL(entry.book.cover!, "M")}
+                      src={entry.book.coverMediumUrl ?? undefined}
                       alt="book cover"
                       className="max-h-32 w-auto"
                     />

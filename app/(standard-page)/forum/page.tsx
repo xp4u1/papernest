@@ -1,4 +1,5 @@
 import ForumEntryCard from "@/components/forum-entry-card";
+import ForumEventEntry from "@/components/forum-event-entry";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -8,14 +9,18 @@ import {
 } from "@/components/ui/input-group";
 import { db } from "@/db";
 import { post } from "@/db/schema";
-import { getRecentlyActivePosts } from "@/lib/forum";
+import { auth } from "@/lib/auth";
+import { isCommunityMod } from "@/lib/community-mod";
+import { getRecentlyActivePosts, getUpcomingEvents } from "@/lib/forum";
 import { relativeTimestamp } from "@/lib/utils";
 import { desc, ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { headers } from "next/headers";
 
 const DEFAULT_LIMIT = 4;
 const LOAD_MORE_STEP = 4;
+const UPCOMING_EVENTS_LIMIT = 5;
 
 export default async function ForumPage({
   searchParams,
@@ -37,6 +42,13 @@ export default async function ForumPage({
         ilike(post.content, `%${searchQuery}%`),
       )
     : undefined;
+
+  const session = await auth.api.getSession({ headers: await headers() });
+  const canCreateEvent = session
+    ? await isCommunityMod(session.user.id)
+    : false;
+
+  const upcomingEvents = await getUpcomingEvents(UPCOMING_EVENTS_LIMIT);
 
   const recentlyActive = await getRecentlyActivePosts(
     titleOrContentFilter,
@@ -69,6 +81,12 @@ export default async function ForumPage({
           <Link href="/forum/new">Beitrag erstellen</Link>
         </Button>
 
+        {canCreateEvent && (
+          <Button asChild variant="outline" className="p-5">
+            <Link href="/forum/new/event">Event erstellen</Link>
+          </Button>
+        )}
+
         <form action="/forum" method="get">
           <InputGroup className="bg-background">
             <InputGroupInput
@@ -90,6 +108,25 @@ export default async function ForumPage({
       </div>
 
       <div className="flex-1 flex flex-col gap-5">
+        {upcomingEvents.length > 0 && (
+          <>
+            <h1 className="font-bold font-heading text-lg">
+              Anstehende Events
+            </h1>
+
+            <div className="flex flex-col gap-3">
+              {upcomingEvents.map((entry) => (
+                <ForumEventEntry
+                  key={entry.postId}
+                  postId={entry.postId}
+                  title={entry.title}
+                  startsAt={entry.startsAt}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
         <h1 className="font-bold font-heading text-lg">
           Zuletzt aktive Diskussionen
         </h1>

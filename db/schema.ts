@@ -23,6 +23,18 @@ export const test = pgTable("test", {
 
 // Auth data
 
+/** Allowed values for who may see a user's library and reading progress. */
+const profileVisibility = ["public", "friends"] as const;
+
+/** A user's profile visibility: `"public"` for everyone, `"friends"` for accepted friends only. */
+export type ProfileVisibility = (typeof profileVisibility)[number];
+
+/** Postgres enum `profile_visibility` backing the `user.profileVisibility` column. */
+export const profileVisibilityEnum = pgEnum(
+  "profile_visibility",
+  profileVisibility,
+);
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -30,6 +42,11 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
   username: text("username").notNull().unique(),
+  profileVisibility: profileVisibilityEnum("profile_visibility")
+    .notNull()
+    .default("public"),
+  communityMod: boolean("community_mod").notNull().default(false),
+  hideSpoilers: boolean("hide_spoilers").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -129,10 +146,12 @@ export const book = pgTable(
   "book",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryWorkKey: text("openlibrary_work_key").notNull(),
-    openlibraryEditionKey: text("openlibrary_edition_key").unique().notNull(),
     isbn10: text("isbn_10").unique(),
     isbn13: text("isbn_13").unique(),
+
+    /** OpenLibrary identifiers, only set for books imported from OpenLibrary. */
+    openlibraryWorkKey: text("openlibrary_work_key"),
+    openlibraryEditionKey: text("openlibrary_edition_key").unique(),
 
     title: text("title").notNull(),
     description: text("description"),
@@ -141,7 +160,6 @@ export const book = pgTable(
     subjectPeople: text("subject_people").array(),
     subjectPlaces: text("subject_places").array(),
     subjectTimes: text("subject_times").array(),
-    cover: text("cover"),
     publishedDate: text("published_date"),
     pages: integer("pages"),
     physicalFormat: text("physical_format"),
@@ -149,6 +167,11 @@ export const book = pgTable(
     publishers: text("publishers")
       .array()
       .default(sql`ARRAY[]::text[]`),
+
+    /** External cover image links (https only, no own storage), one per size. */
+    coverSmallUrl: text("cover_small_url"),
+    coverMediumUrl: text("cover_medium_url"),
+    coverLargeUrl: text("cover_large_url"),
 
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -168,7 +191,6 @@ export const author = pgTable(
   "author",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    openlibraryKey: text("openlibrary_key").unique().notNull(),
     name: text("name").notNull(),
     aliases: text("aliases")
       .array()
@@ -176,6 +198,10 @@ export const author = pgTable(
     bio: text("bio"),
     birthDate: text("birth_date"),
     deathDate: text("death_date"),
+
+    /** OpenLibrary author key, only set for authors imported from OpenLibrary. */
+    openlibraryKey: text("openlibrary_key").unique(),
+
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -210,6 +236,7 @@ export const bookRelations = relations(book, ({ many }) => ({
 
 export const authorRelations = relations(author, ({ many }) => ({
   books: many(bookAuthor),
+  events: many(eventAuthor),
 }));
 
 export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
@@ -290,6 +317,8 @@ export const postRelations = relations(post, ({ one, many }) => ({
     references: [book.id],
   }),
   comments: many(comment),
+  event: one(event),
+  review: one(review),
 }));
 
 export const commentRelations = relations(comment, ({ one, many }) => ({
@@ -308,6 +337,179 @@ export const commentRelations = relations(comment, ({ one, many }) => ({
   }),
   replies: many(comment, {
     relationName: "comment_thread",
+  }),
+}));
+
+/**
+ * A forum post that is also an event (book fair, reading, signing, ...).
+ * The event keeps its own metadata; title and body live on the linked post,
+ * so the event page can render the normal forum post.
+ */
+export const event = pgTable(
+  "event",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    postId: integer("post_id")
+      .notNull()
+      .unique()
+      .references(() => post.id, { onDelete: "cascade" }),
+    /** Free-text location, e.g. "Frankfurter Buchmesse, Halle 4.1". */
+    location: text("location").notNull(),
+    startsAt: timestamp("starts_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("event_starts_at_idx").on(table.startsAt)],
+);
+
+/** Join table: an event can feature several book authors. */
+export const eventAuthor = pgTable(
+  "event_author",
+  {
+    eventId: integer("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => author.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.authorId] }),
+    index("event_author_author_id_idx").on(table.authorId),
+  ],
+);
+
+export const eventRelations = relations(event, ({ one, many }) => ({
+  post: one(post, {
+    fields: [event.postId],
+    references: [post.id],
+  }),
+  authors: many(eventAuthor),
+}));
+
+/**
+ * A forum post that is a review of a book. The book itself is linked through
+ * the post's `bookId`; the review keeps its own metadata (rating, spoiler flag).
+ * Title and body live on the linked post, so the review page can render the
+ * normal forum post.
+ */
+export const review = pgTable(
+  "review",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    postId: integer("post_id")
+      .notNull()
+      .unique()
+      .references(() => post.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => book.id, { onDelete: "cascade" }),
+    /** Star rating from 1 to 5. */
+    rating: integer("rating").notNull(),
+    hasSpoiler: boolean("has_spoiler").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check("review_rating_range", sql`${table.rating} BETWEEN 1 AND 5`),
+    unique("review_user_book_unique").on(table.userId, table.bookId),
+  ],
+);
+
+export const reviewRelations = relations(review, ({ one }) => ({
+  post: one(post, {
+    fields: [review.postId],
+    references: [post.id],
+  }),
+}));
+
+export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
+  event: one(event, {
+    fields: [eventAuthor.eventId],
+    references: [event.id],
+  }),
+  author: one(author, {
+    fields: [eventAuthor.authorId],
+    references: [author.id],
+  }),
+}));
+
+/** Whether an entry created a record or changed an existing one. */
+export const editKind = pgEnum("edit_kind", ["create", "update"]);
+
+/** Review state of an entry: not yet checked, approved, or reverted. */
+export const editStatus = pgEnum("edit_status", [
+  "pending",
+  "approved",
+  "reverted",
+]);
+
+/**
+ * Changelog of direct edits by community moderators, for books and authors.
+ * Each entry belongs to exactly one book or one author. `changes` maps each
+ * edited field to `{ from, to }`; creating a record counts every filled field
+ * as changed from `null`.
+ */
+export const editLog = pgTable(
+  "edit_log",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    bookId: integer("book_id").references(() => book.id, {
+      onDelete: "cascade",
+    }),
+    authorId: integer("author_id").references(() => author.id, {
+      onDelete: "cascade",
+    }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: editKind("kind").notNull().default("update"),
+    status: editStatus("status").notNull().default("pending"),
+    /** Moderator who approved or reverted the entry. */
+    reviewedByUserId: text("reviewed_by_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at"),
+    changes: jsonb("changes").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("edit_log_book_id_idx").on(table.bookId),
+    index("edit_log_author_id_idx").on(table.authorId),
+    check(
+      "edit_log_target_check",
+      sql`(${table.bookId} IS NULL) <> (${table.authorId} IS NULL)`,
+    ),
+  ],
+);
+
+export const editLogRelations = relations(editLog, ({ one }) => ({
+  book: one(book, {
+    fields: [editLog.bookId],
+    references: [book.id],
+  }),
+  author: one(author, {
+    fields: [editLog.authorId],
+    references: [author.id],
+  }),
+  user: one(user, {
+    fields: [editLog.userId],
+    references: [user.id],
+    relationName: "edit_log_user",
+  }),
+  reviewer: one(user, {
+    fields: [editLog.reviewedByUserId],
+    references: [user.id],
+    relationName: "edit_log_reviewer",
   }),
 }));
 
@@ -467,9 +669,12 @@ export type Session = typeof session.$inferSelect;
 export type Account = typeof account.$inferSelect;
 export type Verification = typeof verification.$inferSelect;
 export type Book = typeof book.$inferSelect;
+export type EditLog = typeof editLog.$inferSelect;
 export type Author = typeof author.$inferSelect;
 export type Post = typeof post.$inferSelect;
 export type Comment = typeof comment.$inferSelect;
+export type Event = typeof event.$inferSelect;
+export type Review = typeof review.$inferSelect;
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
 export type ActivityEvent = typeof activityEvent.$inferSelect;
 export type Friendship = typeof friendship.$inferSelect;

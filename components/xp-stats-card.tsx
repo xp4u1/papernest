@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Streak } from "@/lib/streak";
+import { getLevelTitle } from "@/lib/level-titles";
 import type { LevelInfo } from "@/lib/xp";
 import { Award, BookCheck, Flame } from "lucide-react";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default function XpStatsCard({
   showProfileButton?: boolean;
 }) {
   const progress = (levelInfo.xpIntoLevel / levelInfo.xpForNext) * 100;
+  const levelTitle = getLevelTitle(levelInfo.level);
 
   return (
     <Card>
@@ -45,7 +47,12 @@ export default function XpStatsCard({
 
           <div className="flex flex-1 flex-col gap-2">
             <div className="flex items-center justify-between">
-              <p className="font-heading text-lg">{username}</p>
+              <div className="flex flex-col">
+                <p className="font-heading text-lg">{username}</p>
+                <p className="text-muted-foreground text-sm">
+                  {levelTitle.emoji} {levelTitle.title}
+                </p>
+              </div>
               {showProfileButton && (
                 <Button variant="outline" size="sm" asChild>
                   <Link href={"/user/" + username}>Zum Profil</Link>

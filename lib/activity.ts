@@ -200,7 +200,7 @@ export async function createStatusActivity(
       columns: {
         id: true,
         title: true,
-        cover: true,
+        coverMediumUrl: true,
       },
     }),
     db.query.user.findFirst({
@@ -228,7 +228,7 @@ export async function createStatusActivity(
     userName: userData.username,
     userImage: userData.image,
     bookTitle: bookData.title,
-    bookCover: bookData.cover,
+    bookCover: bookData.coverMediumUrl,
   };
 
   await db.insert(activityEvent).values({
@@ -260,7 +260,7 @@ export async function createPageActivity(
       columns: {
         id: true,
         title: true,
-        cover: true,
+        coverMediumUrl: true,
       },
     }),
     db.query.user.findFirst({
@@ -289,7 +289,7 @@ export async function createPageActivity(
     userName: userData.username,
     userImage: userData.image,
     bookTitle: bookData.title,
-    bookCover: bookData.cover,
+    bookCover: bookData.coverMediumUrl,
   };
 
   await db.insert(activityEvent).values({

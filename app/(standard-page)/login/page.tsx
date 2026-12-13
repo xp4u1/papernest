@@ -14,14 +14,15 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex w-full max-w-lg flex-col">
-        <h1 className="text-2xl font-semibold">Sign in</h1>
+        <h1 className="text-2xl font-semibold">Anmelden</h1>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Sign in to an existing account or register to access features like
-          creating your own bookshelf or commenting on posts.
+          Melde dich bei einem bestehenden Konto an oder registriere dich, um
+          Funktionen wie das Erstellen eines eigenen Bücherregals oder das
+          Kommentieren von Beiträgen zu nutzen.
         </p>
 
         <Button onClick={handleDiscordSignIn} className="mt-6 text-md p-5">
-          Sign in with Discord
+          Mit Discord anmelden
         </Button>
       </div>
     </div>
