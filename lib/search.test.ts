@@ -7,9 +7,6 @@ const { dbMock } = vi.hoisted(() => {
         book: {
           findMany: vi.fn().mockResolvedValue([]),
         },
-        author: {
-          findMany: vi.fn().mockResolvedValue([]),
-        },
         user: {
           findMany: vi.fn().mockResolvedValue([]),
         },
@@ -41,7 +38,6 @@ describe("globalSearch", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     dbMock.query.book.findMany.mockResolvedValue([]);
-    dbMock.query.author.findMany.mockResolvedValue([]);
     dbMock.query.user.findMany.mockResolvedValue([]);
     dbMock.query.post.findMany.mockResolvedValue([]);
   });
@@ -50,9 +46,11 @@ describe("globalSearch", () => {
     const results = await globalSearch("");
     expect(results).toEqual({
       books: [],
-      authors: [],
+      booksHasMore: false,
       users: [],
+      usersHasMore: false,
       posts: [],
+      postsHasMore: false,
     });
     expect(dbMock.query.book.findMany).not.toHaveBeenCalled();
   });
@@ -61,16 +59,17 @@ describe("globalSearch", () => {
     const results = await globalSearch("   ");
     expect(results).toEqual({
       books: [],
-      authors: [],
+      booksHasMore: false,
       users: [],
+      usersHasMore: false,
       posts: [],
+      postsHasMore: false,
     });
   });
 
-  it("queries all four entities in parallel", async () => {
+  it("queries all three entities in parallel", async () => {
     await globalSearch("harry");
     expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
-    expect(dbMock.query.author.findMany).toHaveBeenCalledOnce();
     expect(dbMock.query.user.findMany).toHaveBeenCalledOnce();
     expect(dbMock.query.post.findMany).toHaveBeenCalledOnce();
   });
@@ -79,9 +78,11 @@ describe("globalSearch", () => {
     const results = await globalSearch("100%");
     expect(results).toEqual({
       books: [],
-      authors: [],
+      booksHasMore: false,
       users: [],
+      usersHasMore: false,
       posts: [],
+      postsHasMore: false,
     });
     expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
   });
@@ -100,7 +101,6 @@ describe("globalSearch", () => {
     const results = await globalSearch("test");
     expect(results.books).toEqual([mockBook]);
     expect(results.users).toEqual([mockUser]);
-    expect(results.authors).toEqual([]);
     expect(results.posts).toEqual([]);
   });
 });

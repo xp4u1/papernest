@@ -3,26 +3,31 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { globalSearch } from "@/lib/search";
 import { relativeTimestamp } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ q?: string | string[] }>;
+  searchParams?: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
-  const { q: qParam } = (await searchParams) ?? {};
+  const { q: qParam, page: pageParam } = (await searchParams) ?? {};
   const rawQuery = Array.isArray(qParam) ? qParam[0] : qParam;
   const searchQuery = rawQuery?.trim() ?? "";
+  const rawPage = Array.isArray(pageParam) ? pageParam[0] : pageParam;
+  const page = Math.min(
+    Math.max(Number.parseInt(rawPage ?? "", 10) || 1, 1),
+    10,
+  );
 
   if (!searchQuery) {
     return <p className="text-muted-foreground">Gib einen Suchbegriff ein.</p>;
   }
 
-  const results = await globalSearch(searchQuery);
+  const results = await globalSearch(searchQuery, page);
   const hasResults =
     results.books.length > 0 ||
-    results.authors.length > 0 ||
     results.users.length > 0 ||
     results.posts.length > 0;
 
@@ -74,24 +79,16 @@ export default async function SearchPage({
         </section>
       )}
 
-      {results.authors.length > 0 && (
-        <section>
-          <h2 className="font-bold font-heading text-lg mb-3">Autoren</h2>
-          <div className="flex flex-col gap-3">
-            {results.authors.map((entry) => (
-              <Card key={entry.id}>
-                <CardContent>
-                  <h3 className="font-heading text-lg">{entry.name}</h3>
-                  {entry.bio && (
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {entry.bio}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
+      {results.booksHasMore && (
+        <div className="flex justify-center">
+          <Button asChild variant="outline">
+            <Link
+              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
+            >
+              Mehr Ergebnisse laden
+            </Link>
+          </Button>
+        </div>
       )}
 
       {results.users.length > 0 && (
@@ -125,6 +122,18 @@ export default async function SearchPage({
         </section>
       )}
 
+      {results.usersHasMore && (
+        <div className="flex justify-center">
+          <Button asChild variant="outline">
+            <Link
+              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
+            >
+              Mehr Ergebnisse laden
+            </Link>
+          </Button>
+        </div>
+      )}
+
       {results.posts.length > 0 && (
         <section>
           <h2 className="font-bold font-heading text-lg mb-3">
@@ -144,6 +153,18 @@ export default async function SearchPage({
             ))}
           </div>
         </section>
+      )}
+
+      {results.postsHasMore && (
+        <div className="flex justify-center">
+          <Button asChild variant="outline">
+            <Link
+              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
+            >
+              Mehr Ergebnisse laden
+            </Link>
+          </Button>
+        </div>
       )}
     </div>
   );
