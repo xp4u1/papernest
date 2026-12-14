@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import NavbarProfileAvatar from "@/components/navbar-profile-avatar";
 import NavbarModLink from "@/components/navbar-mod-link";
+import NavbarSearch from "@/components/navbar-search";
 
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
@@ -33,12 +34,13 @@ export default function RootLayout({
           <h1 className="text-xl font-bold font-heading">
             <Link href="/home">Papernest</Link>
           </h1>
-          <div className="flex gap-6">
+          <div className="flex gap-6 items-center">
             <Link href="/home">Home</Link>
             <Link href="/user">Profil</Link>
             <Link href="/bookshelf">Bücher</Link>
             <Link href="/forum">Forum</Link>
             <NavbarModLink />
+            <NavbarSearch />
           </div>
           <NavbarProfileAvatar />
         </nav>
