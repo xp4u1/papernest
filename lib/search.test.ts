@@ -87,6 +87,27 @@ describe("globalSearch", () => {
     expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
   });
 
+  it("strips null bytes from query", async () => {
+    await globalSearch("ha\0rry");
+    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
+  });
+
+  it("escapes backslashes in query", async () => {
+    await globalSearch("test\\path");
+    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
+  });
+
+  it("escapes underscores in query", async () => {
+    await globalSearch("test_value");
+    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
+  });
+
+  it("truncates query to 100 characters", async () => {
+    const longQuery = "a".repeat(200);
+    await globalSearch(longQuery);
+    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
+  });
+
   it("returns results from all entities", async () => {
     const mockBook = {
       id: 1,

@@ -35,7 +35,9 @@ export default async function SearchPage({
     return (
       <div>
         <h1 className="font-bold font-heading text-lg mb-3">
-          Suchergebnisse für &ldquo;{searchQuery}&rdquo;
+          Suchergebnisse für {'"'}
+          {searchQuery}
+          {'"'}
         </h1>
         <p className="text-muted-foreground">Keine Ergebnisse gefunden.</p>
       </div>
@@ -45,7 +47,9 @@ export default async function SearchPage({
   return (
     <div className="flex flex-col gap-8">
       <h1 className="font-bold font-heading text-lg">
-        Suchergebnisse für &ldquo;{searchQuery}&rdquo;
+        Suchergebnisse für {'"'}
+        {searchQuery}
+        {'"'}
       </h1>
 
       {results.books.length > 0 && (
