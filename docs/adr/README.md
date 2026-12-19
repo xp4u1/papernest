@@ -39,6 +39,7 @@ Status is either `Accepted` or, when a decision is replaced, `Superseded by ADR-
 - [ADR-0021: OpenLibrary as a source of suggestions, not a mirror](0021-openlibrary-as-suggestion-source.md)
 - [ADR-0022: Search with ILIKE and escaped input](0022-search-with-ilike.md)
 - [ADR-0023: Time zone and date handling](0023-time-zones-and-date-handling.md)
+- [ADR-0030: Book series as text with a position on the book](0030-book-series-as-text-with-position.md)
 
 ### Security and access
 
