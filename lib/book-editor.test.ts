@@ -19,6 +19,7 @@ const stored: BookFields = {
   title: "Der Process",
   description: "Ein Roman.",
   series: null,
+  seriesPosition: null,
   subjects: ["Roman", "Klassiker"],
   subjectPeople: ["Franz Kafka"],
   subjectPlaces: [],
@@ -82,6 +83,39 @@ describe("book-editor", () => {
           coverSmallUrl: null,
         }),
       });
+    });
+
+    it("parses series positions with a dot or a German decimal comma", () => {
+      const parse = (seriesPosition: string) =>
+        parseBookForm(
+          formOf({ title: "T", series: "Reihe X", seriesPosition }),
+        );
+      expect(parse("3")).toMatchObject({
+        ok: true,
+        fields: { seriesPosition: 3 },
+      });
+      expect(parse("1,5")).toMatchObject({
+        ok: true,
+        fields: { seriesPosition: 1.5 },
+      });
+      expect(parse("1.5")).toMatchObject({
+        ok: true,
+        fields: { seriesPosition: 1.5 },
+      });
+    });
+
+    it("rejects a series position without a series or with a non-number", () => {
+      expect(
+        parseBookForm(formOf({ title: "T", seriesPosition: "2" })),
+      ).toEqual({
+        ok: false,
+        error: "Bitte gib eine Reihe an, bevor du eine Position setzt.",
+      });
+      expect(
+        parseBookForm(
+          formOf({ title: "T", series: "R", seriesPosition: "zwei" }),
+        ),
+      ).toMatchObject({ ok: false });
     });
 
     it("rejects non-integer page counts", () => {

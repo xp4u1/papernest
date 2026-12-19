@@ -13,6 +13,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookshelfCard from "./bookshelf-card";
+import SeriesCard from "./series-card";
 
 const PAGE_SIZE = 3;
 
@@ -126,6 +127,17 @@ export default async function BookPage({
               <p>{book.description ?? "Keine Beschreibung vorhanden"}</p>
             </CardContent>
           </Card>
+
+          {book.series && (
+            <>
+              <h1 className="font-bold font-heading text-lg mt-5">Buchreihe</h1>
+              <SeriesCard
+                series={book.series}
+                bookId={book.id}
+                userId={session?.user.id ?? null}
+              />
+            </>
+          )}
 
           <h1 className="font-bold font-heading text-lg mt-5">Community</h1>
           <div className="flex flex-col gap-3">

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import BookAuthorPicker from "@/components/book-author-picker";
+import BookSeriesPicker from "@/components/book-series-picker";
 import {
   BOOK_FIELD_NAMES,
   BookFieldName,
@@ -33,6 +34,7 @@ const LABELS: Record<BookFieldName, string> = {
   title: "Titel",
   description: "Beschreibung",
   series: "Reihe",
+  seriesPosition: "Position in der Reihe (z. B. 3 oder 1,5)",
   subjects: "Themen / Tags (durch Komma getrennt)",
   subjectPeople: "Personen (durch Komma getrennt)",
   subjectPlaces: "Orte (durch Komma getrennt)",
@@ -157,13 +159,24 @@ export default function BookEditorForm({
               defaultValue={values[name] ?? defaults[name]}
               className="bg-background text-foreground"
             />
+          ) : name === "series" ? (
+            <BookSeriesPicker
+              id={name}
+              defaultValue={values[name] ?? defaults[name]}
+            />
           ) : (
             <Input
               id={name}
               name={name}
               defaultValue={values[name] ?? defaults[name]}
               required={name === "title"}
-              inputMode={name === "pages" ? "numeric" : undefined}
+              inputMode={
+                name === "pages"
+                  ? "numeric"
+                  : name === "seriesPosition"
+                    ? "decimal"
+                    : undefined
+              }
               className="bg-background text-foreground"
             />
           );

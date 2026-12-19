@@ -25,6 +25,7 @@ function bookFieldsFromOpenLibrary(
     title: edition.title,
     description,
     series: typeof series === "string" ? series : null,
+    seriesPosition: null,
     subjects: work.subjects ?? [],
     subjectPeople: work.subject_people ?? [],
     subjectPlaces: work.subject_places ?? [],

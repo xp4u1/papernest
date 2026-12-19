@@ -67,6 +67,7 @@ const storedRow = {
   title: "Alt",
   description: null,
   series: null,
+  seriesPosition: null,
   subjects: ["Roman"],
   subjectPeople: ["Person"],
   subjectPlaces: null,
