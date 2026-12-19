@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
+/** Scratch table from the initial setup; not used by the app. */
 export const test = pgTable("test", {
   id: text().primaryKey(),
   content: text().notNull(),
@@ -35,6 +36,7 @@ export const profileVisibilityEnum = pgEnum(
   profileVisibility,
 );
 
+/** A registered user, created by better-auth on first login. `username` comes from Discord. */
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -54,6 +56,7 @@ export const user = pgTable("user", {
     .notNull(),
 });
 
+/** A login session of a user, managed by better-auth. */
 export const session = pgTable(
   "session",
   {
@@ -73,6 +76,7 @@ export const session = pgTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 
+/** A login provider linked to a user (e.g. Discord), with its tokens, managed by better-auth. */
 export const account = pgTable(
   "account",
   {
@@ -97,6 +101,7 @@ export const account = pgTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
+/** A one-time token for verification flows, managed by better-auth. */
 export const verification = pgTable(
   "verification",
   {
@@ -113,6 +118,7 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+/** Relations of a user: sessions, accounts, shelf entries, activity and friendship rows. */
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
@@ -126,6 +132,7 @@ export const userRelations = relations(user, ({ many }) => ({
   }),
 }));
 
+/** Relations of a login session: its user. */
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, {
     fields: [session.userId],
@@ -133,6 +140,7 @@ export const sessionRelations = relations(session, ({ one }) => ({
   }),
 }));
 
+/** Relations of a linked login account: its user. */
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
@@ -142,6 +150,7 @@ export const accountRelations = relations(account, ({ one }) => ({
 
 // Library data
 
+/** A book in the shared library. Metadata is editable by community moderators and tracked in `edit_log`. */
 export const book = pgTable(
   "book",
   {
@@ -187,6 +196,7 @@ export const book = pgTable(
   ],
 );
 
+/** A book author. Authors may be shared by several books and events. */
 export const author = pgTable(
   "author",
   {
@@ -211,6 +221,7 @@ export const author = pgTable(
   (table) => [index("author_name_idx").on(table.name)],
 );
 
+/** Join table: the authors of a book. */
 export const bookAuthor = pgTable(
   "book_author",
   {
@@ -228,17 +239,20 @@ export const bookAuthor = pgTable(
   ],
 );
 
+/** Relations of a book: its authors, forum posts and shelf entries. */
 export const bookRelations = relations(book, ({ many }) => ({
   authors: many(bookAuthor),
   posts: many(post),
   bookshelfEntries: many(bookshelfEntry),
 }));
 
+/** Relations of an author: their books and events. */
 export const authorRelations = relations(author, ({ many }) => ({
   books: many(bookAuthor),
   events: many(eventAuthor),
 }));
 
+/** Relations of a book–author join row: the book and the author. */
 export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
   book: one(book, {
     fields: [bookAuthor.bookId],
@@ -252,6 +266,10 @@ export const bookAuthorRelations = relations(bookAuthor, ({ one }) => ({
 
 // Forum data
 
+/**
+ * A forum post. Events and reviews are posts with an extra row in `event` or
+ * `review`; a post may also link to a book.
+ */
 export const post = pgTable(
   "post",
   {
@@ -276,6 +294,7 @@ export const post = pgTable(
   ],
 );
 
+/** A comment on a forum post. Replies point to their parent via `parentCommentId`, forming a tree. */
 export const comment = pgTable(
   "comment",
   {
@@ -307,6 +326,7 @@ export const comment = pgTable(
   ],
 );
 
+/** Relations of a post: its author, book, comments, and the event or review it may be. */
 export const postRelations = relations(post, ({ one, many }) => ({
   user: one(user, {
     fields: [post.userId],
@@ -321,6 +341,7 @@ export const postRelations = relations(post, ({ one, many }) => ({
   review: one(review),
 }));
 
+/** Relations of a comment: its post, author, parent comment and replies. */
 export const commentRelations = relations(comment, ({ one, many }) => ({
   post: one(post, {
     fields: [comment.postId],
@@ -382,6 +403,7 @@ export const eventAuthor = pgTable(
   ],
 );
 
+/** Relations of an event: its forum post and its authors. */
 export const eventRelations = relations(event, ({ one, many }) => ({
   post: one(post, {
     fields: [event.postId],
@@ -425,6 +447,7 @@ export const review = pgTable(
   ],
 );
 
+/** Relations of a review: its forum post. */
 export const reviewRelations = relations(review, ({ one }) => ({
   post: one(post, {
     fields: [review.postId],
@@ -432,6 +455,7 @@ export const reviewRelations = relations(review, ({ one }) => ({
   }),
 }));
 
+/** Relations of an event–author join row: the event and the author. */
 export const eventAuthorRelations = relations(eventAuthor, ({ one }) => ({
   event: one(event, {
     fields: [eventAuthor.eventId],
@@ -492,6 +516,7 @@ export const editLog = pgTable(
   ],
 );
 
+/** Relations of an edit log entry: its book or author, the editor, and the reviewing moderator. */
 export const editLogRelations = relations(editLog, ({ one }) => ({
   book: one(book, {
     fields: [editLog.bookId],
@@ -515,8 +540,11 @@ export const editLogRelations = relations(editLog, ({ one }) => ({
 
 // Personal bookshelf
 
+/** Allowed reading statuses; backs the `reading_status` enum. */
 const readingStatus = ["reading", "completed", "want_to_read"] as const;
+/** Where a book stands on a user's shelf. */
 export type ReadingStatus = (typeof readingStatus)[number];
+/** German labels for each {@link ReadingStatus}, in the order the UI shows them. */
 export const readingStatusLabels: { id: ReadingStatus; label: string }[] = [
   {
     id: "reading",
@@ -532,8 +560,10 @@ export const readingStatusLabels: { id: ReadingStatus; label: string }[] = [
   },
 ];
 
+/** Postgres enum `reading_status` backing `bookshelf_entry.status`. */
 export const readingStatusEnum = pgEnum("reading_status", readingStatus);
 
+/** One book on a user's shelf, with its reading status and current page. Unique per user and book. */
 export const bookshelfEntry = pgTable(
   "bookshelf_entry",
   {
@@ -559,6 +589,7 @@ export const bookshelfEntry = pgTable(
   ],
 );
 
+/** Relations of a shelf entry: its user and book. */
 export const bookshelfEntryRelations = relations(bookshelfEntry, ({ one }) => ({
   user: one(user, {
     fields: [bookshelfEntry.userId],
@@ -570,6 +601,10 @@ export const bookshelfEntryRelations = relations(bookshelfEntry, ({ one }) => ({
   }),
 }));
 
+/**
+ * One entry of the activity feed. `payload` is a denormalized snapshot (see
+ * `lib/activity.ts`) so feeds render without joins.
+ */
 export const activityEvent = pgTable(
   "activity_event",
   {
@@ -592,6 +627,7 @@ export const activityEvent = pgTable(
   ],
 );
 
+/** Relations of an activity entry: the user who caused it. */
 export const activityEventRelations = relations(activityEvent, ({ one }) => ({
   actorUser: one(user, {
     fields: [activityEvent.actorUserId],
@@ -601,14 +637,21 @@ export const activityEventRelations = relations(activityEvent, ({ one }) => ({
 
 // Friends
 
+/** Allowed friendship statuses; backs the `friendship_status` enum. */
 const friendshipStatus = ["pending", "accepted"] as const;
+/** State of a friendship row: a request not yet answered, or an accepted friendship. */
 export type FriendshipStatus = (typeof friendshipStatus)[number];
 
+/** Postgres enum `friendship_status` backing `friendship.status`. */
 export const friendshipStatusEnum = pgEnum(
   "friendship_status",
   friendshipStatus,
 );
 
+/**
+ * A friend request from `requesterId` to `addresseeId`. It becomes a
+ * friendship once `status` is `accepted`. Each direction exists at most once.
+ */
 export const friendship = pgTable(
   "friendship",
   {
@@ -640,6 +683,7 @@ export const friendship = pgTable(
   ],
 );
 
+/** Relations of a friendship: the requesting and the addressed user. */
 export const friendshipRelations = relations(friendship, ({ one }) => ({
   requester: one(user, {
     fields: [friendship.requesterId],
@@ -653,6 +697,7 @@ export const friendshipRelations = relations(friendship, ({ one }) => ({
   }),
 }));
 
+/** Total experience points per user. Levels are derived from this value (see `lib/xp.ts`). */
 export const userXp = pgTable("user_xp", {
   userId: text("user_id")
     .primaryKey()
@@ -664,18 +709,35 @@ export const userXp = pgTable("user_xp", {
     .notNull(),
 });
 
+// Row types of the tables above, as selected from the database.
+
+/** A row of the `user` table. */
 export type User = typeof user.$inferSelect;
+/** A row of the `session` table. */
 export type Session = typeof session.$inferSelect;
+/** A row of the `account` table. */
 export type Account = typeof account.$inferSelect;
+/** A row of the `verification` table. */
 export type Verification = typeof verification.$inferSelect;
+/** A row of the `book` table. */
 export type Book = typeof book.$inferSelect;
+/** A row of the `edit_log` table. */
 export type EditLog = typeof editLog.$inferSelect;
+/** A row of the `author` table. */
 export type Author = typeof author.$inferSelect;
+/** A row of the `post` table. */
 export type Post = typeof post.$inferSelect;
+/** A row of the `comment` table. */
 export type Comment = typeof comment.$inferSelect;
+/** A row of the `event` table. */
 export type Event = typeof event.$inferSelect;
+/** A row of the `review` table. */
 export type Review = typeof review.$inferSelect;
+/** A row of the `bookshelf_entry` table. */
 export type BookshelfEntry = typeof bookshelfEntry.$inferSelect;
+/** A row of the `activity_event` table. */
 export type ActivityEvent = typeof activityEvent.$inferSelect;
+/** A row of the `friendship` table. */
 export type Friendship = typeof friendship.$inferSelect;
+/** A row of the `user_xp` table. */
 export type UserXP = typeof userXp.$inferSelect;

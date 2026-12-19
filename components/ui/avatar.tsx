@@ -5,6 +5,7 @@ import { Avatar as AvatarPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+/** Round (or square) avatar container; shows an image or a fallback. `size` scales it. */
 function Avatar({
   className,
   size = "default",
@@ -25,6 +26,7 @@ function Avatar({
   );
 }
 
+/** The picture inside an {@link Avatar}; hidden by Radix until it has loaded. */
 function AvatarImage({
   className,
   ...props
@@ -38,6 +40,7 @@ function AvatarImage({
   );
 }
 
+/** Text or icon shown inside an {@link Avatar} while no image is available. */
 function AvatarFallback({
   className,
   ...props
@@ -54,6 +57,7 @@ function AvatarFallback({
   );
 }
 
+/** Small status dot in the corner of an {@link Avatar}. */
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -70,6 +74,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/** Row of overlapping avatars. */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -83,6 +88,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Trailing "+n" tile for an {@link AvatarGroup} with more members than shown. */
 function AvatarGroupCount({
   className,
   ...props

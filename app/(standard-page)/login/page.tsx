@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
+/** Login page (`/login`): a single button that starts the Discord sign-in. */
 export default function LoginPage() {
   const handleDiscordSignIn = async () => {
     await authClient.signIn.social({

@@ -12,12 +12,17 @@ import { MAX_RATING } from "@/lib/reviews";
 import { Pencil, Star } from "lucide-react";
 import Link from "next/link";
 
+/** A book row of the table: the book plus the viewer's shelf entry and review, if any. */
 type BookWithProgress = Book & {
   entryId: number;
   currentPage: number;
   review: { rating: number; postId: number } | null;
 };
 
+/**
+ * Table of books on the shelf with progress, rating and format. Rating cells
+ * link to the review, or offer to write one if none exists.
+ */
 export default function BookTable({ books }: { books: BookWithProgress[] }) {
   return (
     <Table className="bg-card text-card-foreground border table-fixed">

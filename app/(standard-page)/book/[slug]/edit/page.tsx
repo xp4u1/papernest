@@ -8,7 +8,12 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import BookEditorForm from "../../book-editor-form";
 
-/** Book editor for logged-in users. Shows the stored values of the book. */
+/**
+ * Loads the author named by the `addAuthor` query parameter, which the author
+ * page sets after creating one, so the book form can select it.
+ *
+ * @returns the author's id and name, or `null` if the parameter is missing or unknown
+ */
 async function addedAuthorFrom(value: string | string[] | undefined) {
   const raw = Array.isArray(value) ? value[0] : value;
   const id = Number.parseInt(raw ?? "", 10);
@@ -21,6 +26,7 @@ async function addedAuthorFrom(value: string | string[] | undefined) {
   );
 }
 
+/** Book editor page (`/book/[slug]/edit`). Shows the stored values and the book's edit history. Only logged-in users may open it. */
 export default async function EditBookPage({
   params,
   searchParams,

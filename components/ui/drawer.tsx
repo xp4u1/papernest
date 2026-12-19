@@ -5,30 +5,35 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/lib/utils";
 
+/** Root of a bottom-sheet drawer (Vaul). Holds the open state. */
 function Drawer({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
 
+/** Element that opens its {@link Drawer}. */
 function DrawerTrigger({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
 }
 
+/** Renders drawer content outside the normal DOM flow. */
 function DrawerPortal({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
   return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />;
 }
 
+/** Element that closes its {@link Drawer}. */
 function DrawerClose({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
+/** Dimmed backdrop behind a {@link DrawerContent}. */
 function DrawerOverlay({
   className,
   ...props
@@ -45,6 +50,7 @@ function DrawerOverlay({
   );
 }
 
+/** The drawer panel, sliding in from the bottom. */
 function DrawerContent({
   className,
   children,
@@ -68,6 +74,7 @@ function DrawerContent({
   );
 }
 
+/** Header area of a drawer, usually holding the title. */
 function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -81,6 +88,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Footer area of a drawer, usually holding the action buttons. */
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -91,6 +99,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Accessible title of a {@link Drawer}. */
 function DrawerTitle({
   className,
   ...props
@@ -107,6 +116,7 @@ function DrawerTitle({
   );
 }
 
+/** Accessible description of a {@link Drawer}. */
 function DrawerDescription({
   className,
   ...props

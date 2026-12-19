@@ -20,6 +20,10 @@ import LogoutMenuItem from "@/components/logout-menu-item";
 import { SettingsSheet } from "@/components/settings-sheet";
 import type { ProfileVisibility } from "@/db/schema";
 
+/**
+ * Avatar dropdown of the navbar: friends (with the pending-request count),
+ * settings and logout. Settings open in a sheet that starts from the given values.
+ */
 export default function NavbarProfileMenu({
   image,
   initial,

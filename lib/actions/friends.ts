@@ -7,6 +7,13 @@ import { and, eq, or } from "drizzle-orm";
 import { headers } from "next/headers";
 import { addXp, XP_REWARDS } from "@/lib/xp";
 
+/**
+ * Sends a friend request to the user with this username. If the other user has
+ * already sent a request to the caller, it is accepted instead.
+ *
+ * @param username the username of the user to befriend (surrounding spaces are ignored)
+ * @returns `{ success: true }`, or `{ success: false, error }` with a German message
+ */
 export async function addFriend(username: string) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: "Nicht eingeloggt" };
@@ -58,6 +65,13 @@ export async function addFriend(username: string) {
   return { success: true };
 }
 
+/**
+ * Accepts a pending friend request addressed to the logged-in user and grants
+ * the friendship XP to both users.
+ *
+ * @param friendshipId id of the friendship row
+ * @returns `{ success: true }`, or an error if not logged in or no such pending request exists
+ */
 export async function acceptFriendRequest(friendshipId: number) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: "Nicht eingeloggt" };
@@ -84,6 +98,12 @@ export async function acceptFriendRequest(friendshipId: number) {
   return { success: true };
 }
 
+/**
+ * Deletes a friendship or a pending request. Either side may do this.
+ *
+ * @param friendshipId id of the friendship row
+ * @returns `{ success: true }`, or an error if not logged in or the row is not one of the user's
+ */
 export async function removeFriend(friendshipId: number) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: "Nicht eingeloggt" };

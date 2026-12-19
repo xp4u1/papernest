@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
+/** Dropdown item that signs the user out, then sends them to the login page. */
 export default function LogoutMenuItem() {
   const router = useRouter();
 

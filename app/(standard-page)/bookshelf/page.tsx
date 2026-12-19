@@ -7,6 +7,11 @@ import { AddBookModal } from "./add-book-modal";
 import { readingStatusLabels } from "@/db/schema";
 import { redirect } from "next/navigation";
 
+/**
+ * The logged-in user's bookshelf (`/bookshelf`), with one table per reading
+ * status. Each book carries its current page and, if reviewed, its rating.
+ * Signed-out visitors are sent to `/login`.
+ */
 export default async function BookshelfPage() {
   const session = await auth.api.getSession({
     headers: await headers(),

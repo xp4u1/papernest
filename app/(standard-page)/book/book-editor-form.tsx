@@ -27,8 +27,10 @@ import {
   useTransition,
 } from "react";
 
+/** An author offered by the author picker: id and name. */
 type AuthorOption = { id: number; name: string };
 
+/** German form labels of the book fields. */
 const LABELS: Record<BookFieldName, string> = {
   title: "Titel",
   description: "Beschreibung",

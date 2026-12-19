@@ -9,8 +9,9 @@ export type EditLogEntry = {
 };
 
 /**
- * Lists the changes made to a book or an author, newest first. Each entry
- * shows who changed which fields, with the old and the new value.
+ * Renders the changelog of a book or author, newest first. Each entry shows
+ * who changed which fields, with the old and the new value. Pass entries in
+ * that order; the list does not sort them.
  */
 export default function EditLogList({ entries }: { entries: EditLogEntry[] }) {
   return (

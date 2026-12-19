@@ -11,6 +11,9 @@ import { redirect } from "next/navigation";
 import { inArray } from "drizzle-orm";
 import { addXp, XP_REWARDS } from "@/lib/xp";
 
+/** Returned to the form when creating an event fails; on success the action redirects. */
+export type CreateEventResult = { error: string } | undefined;
+
 /**
  * Creates an event: a forum post plus its event row and featured authors.
  *
@@ -22,8 +25,6 @@ import { addXp, XP_REWARDS } from "@/lib/xp";
  *   `datetime-local` value) and repeated `authorIds`.
  * @returns An error message if the event could not be created; on success the action redirects.
  */
-export type CreateEventResult = { error: string } | undefined;
-
 export async function createEvent(
   formData: FormData,
 ): Promise<CreateEventResult> {

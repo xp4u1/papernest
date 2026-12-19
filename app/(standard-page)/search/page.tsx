@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
 
+/**
+ * Global search (`/search?q=…&page=…`) across books, users and forum posts.
+ * Shows a hint instead of results when the query is empty.
+ */
 export default async function SearchPage({
   searchParams,
 }: {

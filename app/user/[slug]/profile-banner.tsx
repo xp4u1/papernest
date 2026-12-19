@@ -1,6 +1,13 @@
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+/**
+ * Header of a profile page: a banner image with the avatar and name over it.
+ *
+ * @param name - The username shown next to the avatar.
+ * @param profileImage - URL of the avatar; the fallback initial is shown without it.
+ * @param backgroundImage - Path of the banner picture.
+ */
 export default function ProfileBanner({
   name,
   profileImage,

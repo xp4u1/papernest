@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { relativeTimestamp } from "@/lib/utils";
 import Link from "next/link";
 
+/** The post fields shown by {@link ForumPost}. */
 export type ForumPostData = {
   title: string;
   content: string;

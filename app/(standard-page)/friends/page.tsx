@@ -10,6 +10,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AddFriendForm } from "./add-friend-form";
 import { FriendActions } from "./friend-actions";
 
+/**
+ * Friends page (`/friends`): add a friend by username, the incoming and sent
+ * requests, and the accepted friends. Signed-out visitors are sent to `/login`.
+ */
 export default async function FriendsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
 
@@ -104,6 +108,7 @@ export default async function FriendsPage() {
   );
 }
 
+/** One person in a friends list: avatar and username linking to the profile, with the row's actions on the right. */
 function FriendRow({
   user,
   children,

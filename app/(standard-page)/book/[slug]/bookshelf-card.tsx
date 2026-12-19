@@ -26,6 +26,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+/** Formats a date in long German form, e.g. "03. Januar 2026". */
 function renderDate(date: Date) {
   return date.toLocaleDateString("de-DE", {
     year: "numeric",
@@ -34,6 +35,14 @@ function renderDate(date: Date) {
   });
 }
 
+/**
+ * Shelf panel on the book page. Without a shelf entry it offers to add the
+ * book; with one it shows the status switch, removal with confirmation, and
+ * the dates. Every action refreshes the page on success.
+ *
+ * @param bookId - The book the panel is for.
+ * @param bookshelfEntry - The viewer's entry for this book, or `undefined` if none.
+ */
 export default function BookshelfCard({
   bookId,
   bookshelfEntry,

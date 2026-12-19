@@ -1,5 +1,6 @@
-/** Lowest and highest allowed star rating of a review. */
+/** Lowest allowed star rating of a review. */
 export const MIN_RATING = 1;
+/** Highest allowed star rating of a review. */
 export const MAX_RATING = 5;
 
 /**

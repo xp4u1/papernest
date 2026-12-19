@@ -2,6 +2,12 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { DateTime } from "luxon";
 
+/**
+ * Joins class names, resolving conflicting Tailwind classes so the last one wins.
+ *
+ * @param inputs class names, arrays or conditional objects, as accepted by `clsx`
+ * @returns the merged class string
+ */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -28,6 +34,7 @@ export function isValidISBN(text: string): boolean {
   return /^(?:\d{10}|\d{13})$/.test(text);
 }
 
+/** Cover resolution: small, medium or large, as OpenLibrary names them. */
 export type CoverSize = "S" | "M" | "L";
 
 /**

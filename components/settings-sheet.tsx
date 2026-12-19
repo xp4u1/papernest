@@ -19,6 +19,15 @@ import { PROFILE_VISIBILITY_OPTIONS } from "@/lib/profile-visibility-rules";
 import type { ProfileVisibility } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
+/**
+ * Side sheet with the user's settings: profile visibility and hiding spoilers.
+ * Each change is saved immediately; on failure the control reverts and shows an error.
+ *
+ * @param open - Whether the sheet is shown.
+ * @param onOpenChange - Called when the sheet asks to open or close.
+ * @param initialVisibility - The stored profile visibility when the sheet opened.
+ * @param initialHideSpoilers - The stored spoiler setting when the sheet opened.
+ */
 export function SettingsSheet({
   open,
   onOpenChange,

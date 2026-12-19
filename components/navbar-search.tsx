@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/input-group";
 import { Search } from "lucide-react";
 
+/** Navbar search button that opens a dialog; submitting it goes to `/search?q=…`. */
 export default function NavbarSearch() {
   return (
     <Dialog>

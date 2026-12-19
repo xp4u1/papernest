@@ -12,8 +12,10 @@ import { eq } from "drizzle-orm";
 import BookEditorForm from "../book-editor-form";
 
 /**
- * Creates a book by hand. An ISBN in the query (`?isbn=`) prefills the form
- * with OpenLibrary data; nothing is saved until the moderator submits it.
+ * Loads the author named by the `addAuthor` query parameter, which the author
+ * page sets after creating one, so the book form can select it.
+ *
+ * @returns the author's id and name, or `null` if the parameter is missing or unknown
  */
 async function addedAuthorFrom(value: string | string[] | undefined) {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -27,6 +29,11 @@ async function addedAuthorFrom(value: string | string[] | undefined) {
   );
 }
 
+/**
+ * Creates a book by hand. An ISBN in the query (`?isbn=`) prefills the form
+ * with OpenLibrary data; nothing is saved until the moderator submits it.
+ * Only logged-in users may open this page.
+ */
 export default async function NewBookPage({
   searchParams,
 }: {

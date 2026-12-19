@@ -2,6 +2,12 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 
+/**
+ * Forum list row: the post title, and who answered or created it and when.
+ *
+ * @param actionType - `"answered"` if the latest activity was a comment, otherwise `"created"`.
+ * @param ago - The already formatted relative time.
+ */
 export default function ForumEntryCard({
   id,
   title,

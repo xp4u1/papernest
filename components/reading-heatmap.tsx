@@ -2,13 +2,21 @@
 import HeatMap from "@uiw/react-heat-map";
 import { useCallback, useState } from "react";
 
+/** Edge length of one day cell, in px. */
 const RECT_SIZE = 10;
+/** Gap between day cells, in px. */
 const RECT_SPACE = 2;
+/** Width reserved for the weekday labels on the left, in px. */
 const WEEK_LABEL_WIDTH = 28;
+/** Milliseconds in one day. */
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+/** Extra width reserved for the last month label, in px. */
 const MONTH_LABEL_OVERFLOW = 16;
+/** Height reserved for the month labels above the grid, in px. */
 const MONTH_LABEL_HEIGHT = 20;
+/** Edge length of one legend swatch, in px. */
 const LEGEND_CELL_SIZE = 11;
+/** Cell colours by page count; the key is the upper bound of the level. */
 const PANEL_COLORS = {
   0: "#ebedf0",
   50: "#9be9a8",
@@ -17,10 +25,19 @@ const PANEL_COLORS = {
   99999: "#216e39",
 };
 
+/** One day of the heatmap: an ISO date and its number of pages read. */
 type HeatmapEntry = { date: string; count: number };
 
+/** The day under the mouse and its cursor position, or `null` when nothing is hovered. */
 type Tooltip = { date: string; count: number; x: number; y: number } | null;
 
+/**
+ * Calendar heatmap of the last year's reading activity, one cell per day.
+ * The day rolls over at 04:00 local time, so late-night reading counts for
+ * the previous day.
+ *
+ * @param data - Activity counts per date; days without an entry are empty.
+ */
 export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
   const [tooltip, setTooltip] = useState<Tooltip>(null);
 
@@ -128,6 +145,10 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
   );
 }
 
+/**
+ * Formats an ISO-like date (`YYYY-MM-DD`) for the tooltip, e.g. "3. Jan. 2026".
+ * Built from its parts so that it is read as a local date, not UTC.
+ */
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split(/[-\/]/).map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("de-DE", {

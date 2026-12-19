@@ -7,28 +7,33 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { RiCloseLine } from "@remixicon/react";
 
+/** Root of a side panel (Radix). Holds the open state. */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/** Element that opens its {@link Sheet}. */
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
+/** Element that closes its {@link Sheet}. */
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/** Renders sheet content outside the normal DOM flow. */
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
+/** Dimmed backdrop behind a {@link SheetContent}. */
 function SheetOverlay({
   className,
   ...props
@@ -45,6 +50,7 @@ function SheetOverlay({
   );
 }
 
+/** The sheet panel. `side` picks the edge it slides in from. */
 function SheetContent({
   className,
   children,
@@ -88,6 +94,7 @@ function SheetContent({
   );
 }
 
+/** Header area of a sheet, usually holding the title and description. */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -98,6 +105,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Scrollable main area of a sheet. */
 function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -111,6 +119,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Footer area of a sheet, usually holding the action buttons. */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -121,6 +130,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Accessible title of a {@link Sheet}. */
 function SheetTitle({
   className,
   ...props
@@ -134,6 +144,7 @@ function SheetTitle({
   );
 }
 
+/** Accessible description of a {@link Sheet}. */
 function SheetDescription({
   className,
   ...props

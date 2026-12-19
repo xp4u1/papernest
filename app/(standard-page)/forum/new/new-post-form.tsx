@@ -9,6 +9,8 @@ import { createPost } from "./actions";
 /**
  * Form for a new forum post. Submits through a transition so that the entered
  * values stay in the form when the action returns an error.
+ *
+ * @param bookId - Id of the book to link the post to, from the `book` query parameter.
  */
 export default function NewPostForm({ bookId }: { bookId?: string }) {
   const [error, setError] = useState<string | null>(null);

@@ -1,5 +1,8 @@
 import NewPostForm from "./new-post-form";
 
+/**
+ * Form for a new forum post. An optional `book` query parameter links the post to a book.
+ */
 export default async function NewPostPage({
   searchParams,
 }: {

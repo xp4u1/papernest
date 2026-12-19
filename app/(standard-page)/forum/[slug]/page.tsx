@@ -3,6 +3,10 @@ import ForumPost from "@/components/forum-post";
 import { getPostWithNestedComments } from "@/lib/forum";
 import { notFound, redirect } from "next/navigation";
 
+/**
+ * Forum post page. The slug is the post id. Event and review posts redirect to
+ * their own pages; anything that is not a valid post id gives a 404.
+ */
 export default async function ForumPostPage({
   params,
 }: {

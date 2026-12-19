@@ -17,12 +17,17 @@ import {
 } from "@/components/ui/drawer";
 import { updateCurrentPage } from "@/lib/actions/bookshelf";
 
+/** Props of {@link ReadingProgressDrawer}. */
 interface ReadingProgressDrawerProps {
   entryId: number;
   currentPage: number;
   totalPages: number | null;
 }
 
+/**
+ * Bottom drawer to set the current page of a shelf entry. The page is clamped
+ * to 0 and the book's page count when known; saving records the progress.
+ */
 export function ReadingProgressDrawer({
   entryId,
   currentPage,

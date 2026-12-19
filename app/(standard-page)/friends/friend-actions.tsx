@@ -12,6 +12,14 @@ import {
 } from "@/components/ui/dialog";
 import { acceptFriendRequest, removeFriend } from "@/lib/actions/friends";
 
+/**
+ * Buttons for one friendship row: optionally "Annehmen", and a remove button
+ * (labelled by `removeLabel`, e.g. "Ablehnen" or "Entfernen") that asks for
+ * confirmation first.
+ *
+ * @param canAccept - Shows the accept button; only for incoming requests.
+ * @param removeLabel - Text of the remove button.
+ */
 export function FriendActions({
   friendshipId,
   canAccept,

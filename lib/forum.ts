@@ -3,6 +3,7 @@ import { and, asc, avg, count, desc, gte, SQL, sql, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { comment, event, post, review, user } from "@/db/schema";
 
+/** A comment with its replies nested under it, as shown on a forum post. */
 export type NestedComment = {
   id: number;
   postId: number;
@@ -17,13 +18,25 @@ export type NestedComment = {
   replies: NestedComment[];
 };
 
+/** A comment row without its replies, as used while building the tree. */
 type FlatCommentRow = Omit<NestedComment, "replies">;
 
+/** A comment row as the raw SQL returns it: timestamps are strings, not `Date`s. */
 type RawFlatCommentRow = Omit<FlatCommentRow, "createdAt" | "updatedAt"> & {
   createdAt: string;
   updatedAt: string;
 };
 
+/**
+ * Loads a forum post with its author, book, and event/review links, plus all
+ * of its comments as a tree.
+ *
+ * The comments come from one recursive SQL query, sorted so that every parent
+ * precedes its replies. The tree is then built in memory.
+ *
+ * @param postId - The id of the forum post.
+ * @returns The post and its top-level comments (replies nested inside), or `null` if the post does not exist.
+ */
 export async function getPostWithNestedComments(postId: number) {
   const forumPost = await db.query.post.findFirst({
     where: (fields, { eq }) => eq(fields.id, postId),
@@ -151,6 +164,14 @@ export async function getPostWithNestedComments(postId: number) {
   };
 }
 
+/**
+ * Lists posts ordered by their most recent comment, newest first. Each post
+ * appears once, with the time and author of its latest comment.
+ *
+ * @param filter - Optional SQL condition on the joined post.
+ * @param limit - Maximum number of posts to return.
+ * @returns Each post's id, title, latest comment time and latest commenter.
+ */
 export async function getRecentlyActivePosts(
   filter: SQL | undefined,
   limit: number,

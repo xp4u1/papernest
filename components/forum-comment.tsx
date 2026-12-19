@@ -12,6 +12,12 @@ import Link from "next/link";
 import Form from "next/form";
 import { useState } from "react";
 
+/**
+ * One comment with its reply button, reply form and nested replies. Replies
+ * are rendered recursively, so the thread can nest to any depth.
+ *
+ * @param comment - The comment, with its `replies` already nested.
+ */
 export default function Comment({ comment }: { comment: NestedComment }) {
   const [showForm, setShowForm] = useState(false);
 

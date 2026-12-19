@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { formatEventDate } from "@/lib/events";
 
+/** The event fields shown by {@link EventDetails}, as loaded by `getEventDetails`. */
 export type EventDetailsData = {
   location: string;
   startsAt: Date;

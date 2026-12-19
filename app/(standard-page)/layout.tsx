@@ -1,3 +1,4 @@
+/** Padded wrapper for the pages of the `(standard-page)` group, below the navbar. */
 export default function PageContainer({
   children,
 }: Readonly<{

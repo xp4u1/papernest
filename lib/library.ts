@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { BookFields } from "./book-editor";
 import { isValidISBN, openlibraryCoverUrl } from "./utils";
 
+/** Root of the OpenLibrary JSON API, without a trailing slash. */
 const OPENLIBRARY_BASE_URL = "https://openlibrary.org";
 
 /**
@@ -90,9 +91,13 @@ export async function fetchBookDraftByISBN(
 }
 
 /**
- * Fetches book data from OpenLibrary by ISBN and populates the database
- * @param isbn ISBN-10 or ISBN-13
- * @returns The created book record with its ID
+ * Stores a book and its authors from OpenLibrary, unless a book with this ISBN
+ * is already in the database, in which case that book is returned unchanged.
+ * Authors are reused by their OpenLibrary key; authors that cannot be loaded are skipped.
+ *
+ * @param isbn ISBN-10 or ISBN-13, with or without dashes
+ * @returns The book row, either newly inserted or already existing
+ * @throws if OpenLibrary does not know the ISBN; the error is logged and rethrown
  */
 export async function populateBookByISBN(isbn: string) {
   try {
