@@ -15,7 +15,7 @@ import {
   getRecentlyActivePosts,
   getUpcomingEvents,
 } from "@/lib/forum";
-import { firstParam, parsePage, takePage } from "@/lib/pagination";
+import { firstParam, hasNextPage, parsePage, takePage } from "@/lib/pagination";
 import { sanitizeQuery } from "@/lib/search";
 import { relativeTimestamp } from "@/lib/utils";
 import { ilike, or } from "drizzle-orm";
@@ -154,7 +154,7 @@ export default async function ForumPage({
           ))}
         </div>
 
-        {hasMore && (
+        {hasNextPage(page, hasMore) && (
           <div className="flex justify-center mt-2">
             <Button asChild variant="outline" className="px-4">
               <Link

@@ -53,6 +53,21 @@ export function parsePage(value: string | undefined): number {
 }
 
 /**
+ * Tells whether a "load more" link should be shown.
+ *
+ * Pages stop at {@link MAX_PAGE}, so the last page has no link even when
+ * more rows exist. Otherwise the link would point to a page that clamps back
+ * to the same one.
+ *
+ * @param page - The page currently shown, between 1 and {@link MAX_PAGE}.
+ * @param hasMore - Whether the query found rows beyond this page.
+ * @returns `true` if a link to `page + 1` is useful.
+ */
+export function hasNextPage(page: number, hasMore: boolean): boolean {
+  return hasMore && page < MAX_PAGE;
+}
+
+/**
  * One page of results, as returned by {@link takePage}.
  *
  * @typeParam T - The type of `items`. For a list, pass the array type itself.

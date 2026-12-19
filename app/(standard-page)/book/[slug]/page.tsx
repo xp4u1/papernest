@@ -6,7 +6,7 @@ import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import CommunityRatingCard from "@/components/community-rating-card";
 import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
-import { firstParam, parsePage, takePage } from "@/lib/pagination";
+import { firstParam, hasNextPage, parsePage, takePage } from "@/lib/pagination";
 import { relativeTimestamp } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -148,7 +148,7 @@ export default async function BookPage({
             )}
           </div>
 
-          {hasMore && (
+          {hasNextPage(page, hasMore) && (
             <div className="flex justify-center mt-2">
               <Button asChild variant="outline" className="px-4">
                 <Link href={`?page=${page + 1}`}>Mehr Beiträge laden</Link>

@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ForumEntryCard from "@/components/forum-entry-card";
 import { globalSearch, sanitizeQuery } from "@/lib/search";
-import { firstParam, parsePage } from "@/lib/pagination";
+import { firstParam, hasNextPage, parsePage } from "@/lib/pagination";
 import { relativeTimestamp } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -128,7 +128,7 @@ export default async function SearchPage({
         </section>
       )}
 
-      {hasMore && (
+      {hasNextPage(page, hasMore) && (
         <div className="flex justify-center">
           <Button asChild variant="outline">
             <Link
