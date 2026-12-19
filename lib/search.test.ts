@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ilike } from "drizzle-orm";
 
 const { dbMock } = vi.hoisted(() => {
   return {
@@ -32,7 +33,7 @@ vi.mock("drizzle-orm", () => ({
   or: vi.fn(),
 }));
 
-import { globalSearch } from "./search";
+import { globalSearch, sanitizeQuery } from "./search";
 
 describe("globalSearch", () => {
   beforeEach(() => {
@@ -68,35 +69,11 @@ describe("globalSearch", () => {
     expect(dbMock.query.post.findMany).toHaveBeenCalledOnce();
   });
 
-  it("sanitizes ilike wildcards in query", async () => {
-    const results = await globalSearch("100%");
-    expect(results).toEqual({
-      books: { items: [], hasMore: false },
-      users: { items: [], hasMore: false },
-      posts: { items: [], hasMore: false },
-    });
-    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
-  });
-
-  it("strips null bytes from query", async () => {
-    await globalSearch("ha\0rry");
-    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
-  });
-
-  it("escapes backslashes in query", async () => {
-    await globalSearch("test\\path");
-    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
-  });
-
-  it("escapes underscores in query", async () => {
-    await globalSearch("test_value");
-    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
-  });
-
-  it("truncates query to 100 characters", async () => {
-    const longQuery = "a".repeat(200);
-    await globalSearch(longQuery);
-    expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
+  it("passes the escaped query pattern to ilike", async () => {
+    await globalSearch("100%");
+    expect(vi.mocked(ilike).mock.calls.map(([, pattern]) => pattern)).toContain(
+      "%100\\%%",
+    );
   });
 
   it("returns results from all entities", async () => {
@@ -114,5 +91,27 @@ describe("globalSearch", () => {
     expect(results.books.items).toEqual([mockBook]);
     expect(results.users.items).toEqual([mockUser]);
     expect(results.posts.items).toEqual([]);
+  });
+});
+
+describe("sanitizeQuery", () => {
+  it("removes null bytes", () => {
+    expect(sanitizeQuery("ha\0rry")).toBe("harry");
+  });
+
+  it("trims surrounding whitespace", () => {
+    expect(sanitizeQuery("  harry  ")).toBe("harry");
+  });
+
+  it("returns an empty string when nothing is left", () => {
+    expect(sanitizeQuery("  \0 ")).toBe("");
+  });
+
+  it("escapes LIKE wildcards and the backslash escape character", () => {
+    expect(sanitizeQuery("100%_\\")).toBe("100\\%\\_\\\\");
+  });
+
+  it("caps the query at 100 characters", () => {
+    expect(sanitizeQuery("a".repeat(200))).toBe("a".repeat(100));
   });
 });
