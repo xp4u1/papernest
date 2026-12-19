@@ -7,35 +7,34 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { db } from "@/db";
 import { post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
-import { getRecentlyActivePosts, getUpcomingEvents } from "@/lib/forum";
+import {
+  getNewlyCreatedPosts,
+  getRecentlyActivePosts,
+  getUpcomingEvents,
+} from "@/lib/forum";
+import { firstParam, parsePage, takePage } from "@/lib/pagination";
+import { sanitizeQuery } from "@/lib/search";
 import { relativeTimestamp } from "@/lib/utils";
-import { desc, ilike, or } from "drizzle-orm";
+import { ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { headers } from "next/headers";
 
-const DEFAULT_LIMIT = 4;
-const LOAD_MORE_STEP = 4;
+const PAGE_SIZE = 4;
 const UPCOMING_EVENTS_LIMIT = 5;
 
 export default async function ForumPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ limit?: string | string[]; q?: string | string[] }>;
+  searchParams?: Promise<{ page?: string | string[]; q?: string | string[] }>;
 }) {
-  const { limit: limitParam, q: qParam } = (await searchParams) ?? {};
-  const requestedLimit = Array.isArray(limitParam) ? limitParam[0] : limitParam;
-  const requestedQuery = Array.isArray(qParam) ? qParam[0] : qParam;
-  const searchQuery = requestedQuery?.trim() ?? "";
-  const parsedLimit = Number.parseInt(requestedLimit ?? "", 10);
-  const limit =
-    Number.isFinite(parsedLimit) && parsedLimit > 0
-      ? parsedLimit
-      : DEFAULT_LIMIT;
+  const { page: pageParam, q: qParam } = (await searchParams) ?? {};
+  const searchQuery = sanitizeQuery(firstParam(qParam) ?? "");
+  const page = parsePage(firstParam(pageParam));
+  const limit = page * PAGE_SIZE;
   const titleOrContentFilter = searchQuery
     ? or(
         ilike(post.title, `%${searchQuery}%`),
@@ -50,29 +49,21 @@ export default async function ForumPage({
 
   const upcomingEvents = await getUpcomingEvents(UPCOMING_EVENTS_LIMIT);
 
-  const recentlyActive = await getRecentlyActivePosts(
+  const recentlyActiveRows = await getRecentlyActivePosts(
     titleOrContentFilter,
-    limit,
+    limit + 1,
   );
 
-  const newlyCreated = await db.query.post.findMany({
-    orderBy: desc(post.createdAt),
-    limit,
-    where: titleOrContentFilter,
-    columns: {
-      id: true,
-      title: true,
-      createdAt: true,
-    },
-    with: {
-      user: {
-        columns: {
-          username: true,
-          image: true,
-        },
-      },
-    },
-  });
+  const newlyCreatedRows = await getNewlyCreatedPosts(
+    titleOrContentFilter,
+    limit + 1,
+  );
+
+  const recentlyActiveResult = takePage(recentlyActiveRows, limit);
+  const newlyCreatedResult = takePage(newlyCreatedRows, limit);
+  const recentlyActive = recentlyActiveResult.items;
+  const newlyCreated = newlyCreatedResult.items;
+  const hasMore = recentlyActiveResult.hasMore || newlyCreatedResult.hasMore;
 
   return (
     <div className="flex gap-15">
@@ -163,11 +154,11 @@ export default async function ForumPage({
           ))}
         </div>
 
-        {(recentlyActive.length === limit || newlyCreated.length === limit) && (
+        {hasMore && (
           <div className="flex justify-center mt-2">
             <Button asChild variant="outline" className="px-4">
               <Link
-                href={`/forum?limit=${limit + LOAD_MORE_STEP}${
+                href={`/forum?page=${page + 1}${
                   searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""
                 }`}
               >

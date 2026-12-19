@@ -1,7 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ForumEntryCard from "@/components/forum-entry-card";
-import { globalSearch } from "@/lib/search";
+import { globalSearch, sanitizeQuery } from "@/lib/search";
+import { firstParam, parsePage } from "@/lib/pagination";
 import { relativeTimestamp } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -12,51 +13,43 @@ export default async function SearchPage({
 }: {
   searchParams?: Promise<{ q?: string | string[]; page?: string | string[] }>;
 }) {
-  const { q: qParam, page: pageParam } = (await searchParams) ?? {};
-  const rawQuery = Array.isArray(qParam) ? qParam[0] : qParam;
-  const searchQuery = rawQuery?.trim() ?? "";
-  const rawPage = Array.isArray(pageParam) ? pageParam[0] : pageParam;
-  const page = Math.min(
-    Math.max(Number.parseInt(rawPage ?? "", 10) || 1, 1),
-    10,
-  );
+  const { q, page: pageParam } = (await searchParams) ?? {};
+  const query = sanitizeQuery(firstParam(q) ?? "");
+  const page = parsePage(firstParam(pageParam));
 
-  if (!searchQuery) {
+  if (!query) {
     return <p className="text-muted-foreground">Gib einen Suchbegriff ein.</p>;
   }
 
-  const results = await globalSearch(searchQuery, page);
-  const hasResults =
-    results.books.length > 0 ||
-    results.users.length > 0 ||
-    results.posts.length > 0;
+  const { books, users, posts } = await globalSearch(query, page);
+  const heading = (
+    <h1 className="font-bold font-heading text-lg">
+      Suchergebnisse für {'"'}
+      {query}
+      {'"'}
+    </h1>
+  );
 
-  if (!hasResults) {
+  if (!books.items.length && !users.items.length && !posts.items.length) {
     return (
       <div>
-        <h1 className="font-bold font-heading text-lg mb-3">
-          Suchergebnisse für {'"'}
-          {searchQuery}
-          {'"'}
-        </h1>
+        {heading}
         <p className="text-muted-foreground">Keine Ergebnisse gefunden.</p>
       </div>
     );
   }
 
+  const hasMore = books.hasMore || users.hasMore || posts.hasMore;
+
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="font-bold font-heading text-lg">
-        Suchergebnisse für {'"'}
-        {searchQuery}
-        {'"'}
-      </h1>
+      {heading}
 
-      {results.books.length > 0 && (
+      {books.items.length > 0 && (
         <section>
           <h2 className="font-bold font-heading text-lg mb-3">Bücher</h2>
           <div className="flex flex-col gap-3">
-            {results.books.map((entry) => (
+            {books.items.map((entry) => (
               <Card key={entry.id}>
                 <CardContent className="flex gap-4 items-center">
                   {entry.coverSmallUrl && (
@@ -83,23 +76,11 @@ export default async function SearchPage({
         </section>
       )}
 
-      {results.booksHasMore && (
-        <div className="flex justify-center">
-          <Button asChild variant="outline">
-            <Link
-              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
-            >
-              Mehr Ergebnisse laden
-            </Link>
-          </Button>
-        </div>
-      )}
-
-      {results.users.length > 0 && (
+      {users.items.length > 0 && (
         <section>
           <h2 className="font-bold font-heading text-lg mb-3">Nutzer</h2>
           <div className="flex flex-col gap-3">
-            {results.users.map((entry) => (
+            {users.items.map((entry) => (
               <Card key={entry.id}>
                 <CardContent className="flex items-center gap-3">
                   <Avatar size="sm">
@@ -126,25 +107,13 @@ export default async function SearchPage({
         </section>
       )}
 
-      {results.usersHasMore && (
-        <div className="flex justify-center">
-          <Button asChild variant="outline">
-            <Link
-              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
-            >
-              Mehr Ergebnisse laden
-            </Link>
-          </Button>
-        </div>
-      )}
-
-      {results.posts.length > 0 && (
+      {posts.items.length > 0 && (
         <section>
           <h2 className="font-bold font-heading text-lg mb-3">
             Forumsbeiträge
           </h2>
           <div className="flex flex-col gap-3">
-            {results.posts.map((entry) => (
+            {posts.items.map((entry) => (
               <ForumEntryCard
                 key={entry.id}
                 id={entry.id}
@@ -159,11 +128,11 @@ export default async function SearchPage({
         </section>
       )}
 
-      {results.postsHasMore && (
+      {hasMore && (
         <div className="flex justify-center">
           <Button asChild variant="outline">
             <Link
-              href={`/search?q=${encodeURIComponent(searchQuery)}&page=${page + 1}`}
+              href={`/search?q=${encodeURIComponent(query)}&page=${page + 1}`}
             >
               Mehr Ergebnisse laden
             </Link>

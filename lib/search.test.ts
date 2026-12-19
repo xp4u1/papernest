@@ -45,12 +45,9 @@ describe("globalSearch", () => {
   it("returns empty arrays for empty query", async () => {
     const results = await globalSearch("");
     expect(results).toEqual({
-      books: [],
-      booksHasMore: false,
-      users: [],
-      usersHasMore: false,
-      posts: [],
-      postsHasMore: false,
+      books: { items: [], hasMore: false },
+      users: { items: [], hasMore: false },
+      posts: { items: [], hasMore: false },
     });
     expect(dbMock.query.book.findMany).not.toHaveBeenCalled();
   });
@@ -58,12 +55,9 @@ describe("globalSearch", () => {
   it("returns empty arrays for whitespace-only query", async () => {
     const results = await globalSearch("   ");
     expect(results).toEqual({
-      books: [],
-      booksHasMore: false,
-      users: [],
-      usersHasMore: false,
-      posts: [],
-      postsHasMore: false,
+      books: { items: [], hasMore: false },
+      users: { items: [], hasMore: false },
+      posts: { items: [], hasMore: false },
     });
   });
 
@@ -77,12 +71,9 @@ describe("globalSearch", () => {
   it("sanitizes ilike wildcards in query", async () => {
     const results = await globalSearch("100%");
     expect(results).toEqual({
-      books: [],
-      booksHasMore: false,
-      users: [],
-      usersHasMore: false,
-      posts: [],
-      postsHasMore: false,
+      books: { items: [], hasMore: false },
+      users: { items: [], hasMore: false },
+      posts: { items: [], hasMore: false },
     });
     expect(dbMock.query.book.findMany).toHaveBeenCalledOnce();
   });
@@ -120,8 +111,8 @@ describe("globalSearch", () => {
     dbMock.query.user.findMany.mockResolvedValue([mockUser]);
 
     const results = await globalSearch("test");
-    expect(results.books).toEqual([mockBook]);
-    expect(results.users).toEqual([mockUser]);
-    expect(results.posts).toEqual([]);
+    expect(results.books.items).toEqual([mockBook]);
+    expect(results.users.items).toEqual([mockUser]);
+    expect(results.posts.items).toEqual([]);
   });
 });

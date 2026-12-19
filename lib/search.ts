@@ -2,11 +2,21 @@ import { asc, desc, ilike, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { book, post, user } from "@/db/schema";
+import { clampPage, takePage, type Page } from "./pagination";
 
-const PAGE_SIZE = 5;
-const MAX_PAGE = 10;
+const PAGE_SIZE = 8;
 
-function sanitizeQuery(raw: string): string {
+/**
+ * Makes a user-typed search string safe to put into an `ilike` pattern.
+ *
+ * Removes null bytes, trims whitespace and caps the length at 100 characters.
+ * Escapes `\`, `%` and `_` so they match literally instead of acting as
+ * LIKE wildcards.
+ *
+ * @param raw - The query exactly as the user sent it.
+ * @returns The cleaned query, or `""` if nothing is left.
+ */
+export function sanitizeQuery(raw: string): string {
   return raw
     .replaceAll("\0", "")
     .trim()
@@ -15,12 +25,9 @@ function sanitizeQuery(raw: string): string {
 }
 
 export type SearchResults = {
-  books: Awaited<ReturnType<typeof searchBooks>>;
-  booksHasMore: boolean;
-  users: Awaited<ReturnType<typeof searchUsers>>;
-  usersHasMore: boolean;
-  posts: Awaited<ReturnType<typeof searchPosts>>;
-  postsHasMore: boolean;
+  books: Page<Awaited<ReturnType<typeof searchBooks>>>;
+  users: Page<Awaited<ReturnType<typeof searchUsers>>>;
+  posts: Page<Awaited<ReturnType<typeof searchPosts>>>;
 };
 
 async function searchBooks(query: string, limit: number) {
@@ -94,38 +101,38 @@ async function searchPosts(query: string, limit: number) {
   });
 }
 
+/**
+ * Searches books, users and forum posts for one query, one page at a time.
+ *
+ * Each section is fetched with `limit + 1` rows so that {@link takePage} can
+ * report whether a next page exists. Page sizes are `PAGE_SIZE` per section.
+ *
+ * @param rawQuery - The query as the user typed it. It is sanitized first.
+ * @param page - The page to load, starting at 1. Clamped to 1..{@link MAX_PAGE}.
+ * @returns One {@link Page} per section. An empty or blank query returns empty pages without querying.
+ */
 export async function globalSearch(
   rawQuery: string,
   page: number = 1,
 ): Promise<SearchResults> {
   const query = sanitizeQuery(rawQuery);
+  const limit = clampPage(page) * PAGE_SIZE;
   if (!query)
     return {
-      books: [],
-      booksHasMore: false,
-      users: [],
-      usersHasMore: false,
-      posts: [],
-      postsHasMore: false,
+      books: takePage([], limit),
+      users: takePage([], limit),
+      posts: takePage([], limit),
     };
 
-  const clampedPage = Math.min(Math.max(page, 1), MAX_PAGE);
-  const fetchLimit = clampedPage * PAGE_SIZE + 1;
-
   const [books, users, posts] = await Promise.all([
-    searchBooks(query, fetchLimit),
-    searchUsers(query, fetchLimit),
-    searchPosts(query, fetchLimit),
+    searchBooks(query, limit + 1),
+    searchUsers(query, limit + 1),
+    searchPosts(query, limit + 1),
   ]);
 
-  const trimLimit = clampedPage * PAGE_SIZE;
-
   return {
-    books: books.slice(0, trimLimit),
-    booksHasMore: books.length > trimLimit,
-    users: users.slice(0, trimLimit),
-    usersHasMore: users.length > trimLimit,
-    posts: posts.slice(0, trimLimit),
-    postsHasMore: posts.length > trimLimit,
+    books: takePage(books, limit),
+    users: takePage(users, limit),
+    posts: takePage(posts, limit),
   };
 }

@@ -183,6 +183,37 @@ export async function getRecentlyActivePosts(
 }
 
 /**
+ * Lists the newest posts, newest first.
+ *
+ * @param filter - Optional SQL condition, such as a title/content match.
+ * @param limit - Maximum number of posts to return.
+ * @returns Each post's id, title, creation time and author.
+ */
+export async function getNewlyCreatedPosts(
+  filter: SQL | undefined,
+  limit: number,
+) {
+  return await db.query.post.findMany({
+    orderBy: desc(post.createdAt),
+    limit,
+    where: filter,
+    columns: {
+      id: true,
+      title: true,
+      createdAt: true,
+    },
+    with: {
+      user: {
+        columns: {
+          username: true,
+          image: true,
+        },
+      },
+    },
+  });
+}
+
+/**
  * Lists events that have not started yet, soonest first.
  *
  * Past events are left out, so the list only shows what is still ahead.
