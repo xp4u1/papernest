@@ -179,6 +179,24 @@ describe("book-editor actions", () => {
       expect(redirectMock).toHaveBeenCalledWith("/book/42");
     });
 
+    it("stores the series and its position in the history", async () => {
+      const history: unknown[] = [];
+      stubInserts(5, history);
+
+      await createBook(
+        buildForm({ title: "Band 2", series: "Reihe X", seriesPosition: "2" }),
+      );
+
+      expect(history[0]).toEqual(
+        expect.objectContaining({
+          changes: expect.objectContaining({
+            series: { from: null, to: "Reihe X" },
+            seriesPosition: { from: null, to: 2 },
+          }),
+        }),
+      );
+    });
+
     it("creates typed authors and links them to the book", async () => {
       const history: unknown[] = [];
       const bookAuthorValues = vi.fn();
@@ -271,6 +289,53 @@ describe("book-editor actions", () => {
         },
       ]);
       expect(redirectMock).toHaveBeenCalledWith("/book/7");
+    });
+
+    it("records a changed series position and stores it as a number", async () => {
+      txMock.query.book.findFirst.mockResolvedValue({
+        ...storedRow,
+        series: "Reihe X",
+        seriesPosition: 1,
+      });
+      const setValues = vi.fn();
+      txMock.update.mockReturnValue({
+        set: (values: unknown) => {
+          setValues(values);
+          return { where: vi.fn().mockResolvedValue(undefined) };
+        },
+      });
+      const history: unknown[] = [];
+      stubInserts(5, history);
+
+      await updateBook(
+        7,
+        buildForm({ title: "Alt", series: "Reihe X", seriesPosition: "1,5" }),
+      );
+
+      expect(setValues).toHaveBeenCalledWith(
+        expect.objectContaining({ series: "Reihe X", seriesPosition: 1.5 }),
+      );
+      expect(history[0]).toEqual(
+        expect.objectContaining({
+          changes: expect.objectContaining({
+            seriesPosition: { from: 1, to: 1.5 },
+          }),
+        }),
+      );
+    });
+
+    it("rejects a series position without a series without writing", async () => {
+      txMock.query.book.findFirst.mockResolvedValue(storedRow);
+
+      const result = await updateBook(
+        7,
+        buildForm({ title: "Alt", seriesPosition: "2" }),
+      );
+
+      expect(result).toEqual({
+        error: "Bitte gib eine Reihe an, bevor du eine Position setzt.",
+      });
+      expect(dbMock.transaction).not.toHaveBeenCalled();
     });
 
     it("records author changes with the previous and new names", async () => {

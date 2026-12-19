@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BookFields,
+  bookFieldsFromRow,
   diffBookFields,
   parseBookForm,
   parseList,
@@ -35,6 +36,18 @@ const stored: BookFields = {
   coverMediumUrl: "https://covers.example.com/m.jpg",
   coverLargeUrl: null,
 };
+
+/** Adds the database-only columns to a field set, as a stored row has them. */
+function dbRowOf(fields: BookFields) {
+  return {
+    ...fields,
+    id: 1,
+    openlibraryWorkKey: null,
+    openlibraryEditionKey: null,
+    createdAt: new Date(0),
+    updatedAt: new Date(0),
+  } as unknown as Parameters<typeof bookFieldsFromRow>[0];
+}
 
 describe("book-editor", () => {
   describe("parseList", () => {
@@ -157,6 +170,16 @@ describe("book-editor", () => {
       expect(values.coverMediumUrl).toBe("https://covers.example.com/m.jpg");
     });
 
+    it("shows the series position as text and leaves it empty when missing", () => {
+      expect(
+        toFormValues({ ...stored, series: "Reihe X", seriesPosition: 1.5 })
+          .seriesPosition,
+      ).toBe("1.5");
+      expect(
+        toFormValues({ ...stored, seriesPosition: null }).seriesPosition,
+      ).toBe("");
+    });
+
     it("returns an empty form for a new book", () => {
       const values = toFormValues(null);
       expect(values.title).toBe("");
@@ -164,7 +187,26 @@ describe("book-editor", () => {
     });
   });
 
+  describe("bookFieldsFromRow", () => {
+    it("maps the stored series and its position", () => {
+      const fields = bookFieldsFromRow({
+        ...dbRowOf(stored),
+        series: "Reihe X",
+        seriesPosition: 3,
+      });
+      expect(fields).toMatchObject({ series: "Reihe X", seriesPosition: 3 });
+    });
+  });
+
   describe("diffBookFields", () => {
+    it("reports a changed series position with its old and new value", () => {
+      const changes = diffBookFields(
+        { ...stored, series: "Reihe X", seriesPosition: 1 },
+        { ...stored, series: "Reihe X", seriesPosition: 1.5 },
+      );
+      expect(changes).toEqual({ seriesPosition: { from: 1, to: 1.5 } });
+    });
+
     it("returns only the changed fields with old and new values", () => {
       const after = { ...stored, series: "Reihe X", pages: 301 };
       expect(diffBookFields(stored, after)).toEqual({
