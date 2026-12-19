@@ -6,6 +6,7 @@ import { BookshelfEntry, bookshelfEntry, post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import CommunityRatingCard from "@/components/community-rating-card";
 import { getBookReviewStats, getUserReviewPostId } from "@/lib/forum";
+import { firstParam, hasNextPage, parsePage, takePage } from "@/lib/pagination";
 import { relativeTimestamp } from "@/lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -13,24 +14,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookshelfCard from "./bookshelf-card";
 
-const DEFAULT_LIMIT = 3;
-const LOAD_MORE_STEP = 3;
+const PAGE_SIZE = 3;
 
 export default async function BookPage({
   params,
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ limit?: string | string[] }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const { limit: limitParam } = (await searchParams) ?? {};
-  const requestedLimit = Array.isArray(limitParam) ? limitParam[0] : limitParam;
-  const parsedLimit = Number.parseInt(requestedLimit ?? "", 10);
-  const limit =
-    Number.isFinite(parsedLimit) && parsedLimit > 0
-      ? parsedLimit
-      : DEFAULT_LIMIT;
+  const { page: pageParam } = (await searchParams) ?? {};
+  const page = parsePage(firstParam(pageParam));
+  const limit = page * PAGE_SIZE;
 
   const parsedBookId = Number.parseInt(decodeURIComponent(slug).trim(), 10);
 
@@ -50,10 +46,10 @@ export default async function BookPage({
   });
   if (!book) return notFound();
 
-  const relatedPosts = await db.query.post.findMany({
+  const relatedPostRows = await db.query.post.findMany({
     where: eq(post.bookId, book.id),
     orderBy: desc(post.createdAt),
-    limit,
+    limit: limit + 1,
     columns: {
       id: true,
       title: true,
@@ -68,6 +64,8 @@ export default async function BookPage({
       },
     },
   });
+
+  const { items: relatedPosts, hasMore } = takePage(relatedPostRows, limit);
 
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -150,12 +148,10 @@ export default async function BookPage({
             )}
           </div>
 
-          {relatedPosts.length === limit && (
+          {hasNextPage(page, hasMore) && (
             <div className="flex justify-center mt-2">
               <Button asChild variant="outline" className="px-4">
-                <Link href={`?limit=${limit + LOAD_MORE_STEP}`}>
-                  Mehr Beiträge laden
-                </Link>
+                <Link href={`?page=${page + 1}`}>Mehr Beiträge laden</Link>
               </Button>
             </div>
           )}
