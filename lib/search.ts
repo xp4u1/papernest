@@ -77,12 +77,19 @@ async function searchUsers(query: string, limit: number) {
   });
 }
 
+/**
+ * Builds the condition that matches posts whose title or content contains `query`.
+ *
+ * @param query - A query already passed through {@link sanitizeQuery}.
+ * @returns A SQL condition for a `where` clause.
+ */
+export function postTextFilter(query: string) {
+  return or(ilike(post.title, `%${query}%`), ilike(post.content, `%${query}%`));
+}
+
 async function searchPosts(query: string, limit: number) {
   return db.query.post.findMany({
-    where: or(
-      ilike(post.title, `%${query}%`),
-      ilike(post.content, `%${query}%`),
-    ),
+    where: postTextFilter(query),
     orderBy: desc(post.createdAt),
     limit,
     columns: {

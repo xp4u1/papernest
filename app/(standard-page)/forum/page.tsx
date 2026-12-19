@@ -7,7 +7,6 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { post } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { isCommunityMod } from "@/lib/community-mod";
 import {
@@ -16,9 +15,8 @@ import {
   getUpcomingEvents,
 } from "@/lib/forum";
 import { firstParam, hasNextPage, parsePage, takePage } from "@/lib/pagination";
-import { sanitizeQuery } from "@/lib/search";
+import { postTextFilter, sanitizeQuery } from "@/lib/search";
 import { relativeTimestamp } from "@/lib/utils";
-import { ilike, or } from "drizzle-orm";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -36,10 +34,7 @@ export default async function ForumPage({
   const page = parsePage(firstParam(pageParam));
   const limit = page * PAGE_SIZE;
   const titleOrContentFilter = searchQuery
-    ? or(
-        ilike(post.title, `%${searchQuery}%`),
-        ilike(post.content, `%${searchQuery}%`),
-      )
+    ? postTextFilter(searchQuery)
     : undefined;
 
   const session = await auth.api.getSession({ headers: await headers() });
