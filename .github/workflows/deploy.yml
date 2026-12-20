@@ -10,7 +10,14 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  quality:
+    uses: ./.github/workflows/code-quality.yml
+
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+
   build-and-deploy:
+    needs: [quality, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
