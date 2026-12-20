@@ -53,9 +53,7 @@ export type ForumActivityPayload = {
  * @type {ActivityPayload}
  */
 export type ActivityPayload =
-  | StatusActivityPayload
-  | PageActivityPayload
-  | ForumActivityPayload;
+  StatusActivityPayload | PageActivityPayload | ForumActivityPayload;
 
 /**
  * Type guard to check if payload is a status activity

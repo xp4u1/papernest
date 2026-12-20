@@ -76,8 +76,7 @@ export function normalizeAuthorNames(values: FormDataEntryValue[]): string[] {
 
 /** Outcome of {@link parseBookForm}: cleaned fields, or a German error message. */
 export type ParseResult =
-  | { ok: true; fields: BookFields }
-  | { ok: false; error: string };
+  { ok: true; fields: BookFields } | { ok: false; error: string };
 
 /** Tests if a value is an absolute https link. */
 export function isValidCoverUrl(value: string): boolean {
