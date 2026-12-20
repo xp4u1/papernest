@@ -4,7 +4,7 @@ Thank you for your interest in contributing to the Papernest! Feel free to open 
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (version >=20)
+- [Node.js](https://nodejs.org/) (version >=24)
 - [pnpm](https://pnpm.io/)
 - [Docker](https://www.docker.com/)
 
@@ -33,7 +33,7 @@ Thank you for your interest in contributing to the Papernest! Feel free to open 
 
    ```bash
    docker compose up -d
-   pnpm exec drizzle-kit push
+   pnpm exec drizzle-kit migrate
    ```
 
 4. Configure OAuth:
