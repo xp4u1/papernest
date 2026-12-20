@@ -2,9 +2,11 @@ name: Code Quality
 
 on:
   push:
+    branches-ignore: [main]
+  workflow_call:
 
 jobs:
-  quality-check:
+  code-quality:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
