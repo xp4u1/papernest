@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+/** Number of authors listed on one page of the overview. */
 const MAX_RESULTS = 50;
 
 /** Author overview with search. Only logged-in users may open this page. */

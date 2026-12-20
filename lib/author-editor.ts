@@ -11,6 +11,7 @@ export type AuthorFields = {
   deathDate: string | null;
 };
 
+/** Name of one editable author field, e.g. for diffs and form labels. */
 export type AuthorFieldName = keyof AuthorFields;
 
 /** Field names in form order. */
@@ -28,10 +29,12 @@ export const MAX_DATE_LENGTH = 40;
 /** Values as shown in the author form: every field is a string. */
 export type AuthorFormValues = Record<AuthorFieldName, string>;
 
+/** Outcome of {@link parseAuthorForm}: cleaned fields, or a German error message. */
 export type AuthorParseResult =
   | { ok: true; fields: AuthorFields }
   | { ok: false; error: string };
 
+/** Trims a form value; blank values become `null`. */
 function optionalText(value: string | null): string | null {
   const trimmed = value?.trim() ?? "";
   return trimmed === "" ? null : trimmed;

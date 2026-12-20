@@ -25,17 +25,19 @@ function isUniqueViolation(error: unknown): boolean {
   return code === UNIQUE_VIOLATION || causeCode === UNIQUE_VIOLATION;
 }
 
+/** Returned to the form when creating a review fails; on success the action redirects. */
+export type CreateReviewResult = { error: string } | undefined;
+
 /**
  * Creates a review: a forum post about a book plus its review row (rating and spoiler flag).
  *
  * Invalid input returns an error message for the form instead of failing silently.
+ * A user may review each book only once.
  *
  * @param formData - Fields `title`, `content`, `book` (the book id), `rating`
  *   (1 to 5) and optionally `spoiler` (a checkbox).
  * @returns An error message if the review could not be created; on success the action redirects.
  */
-export type CreateReviewResult = { error: string } | undefined;
-
 export async function createReview(
   formData: FormData,
 ): Promise<CreateReviewResult> {

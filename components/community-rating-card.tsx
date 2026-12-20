@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MAX_RATING } from "@/lib/reviews";
 import { Star } from "lucide-react";
 
+/** Aggregated community ratings of a book, from `getBookReviewStats`. */
 export type CommunityRatingData = {
   count: number;
   average: number | null;

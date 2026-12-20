@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addFriend } from "@/lib/actions/friends";
 
+/** Form to send a friend request by username. Shows the error message on failure. */
 export function AddFriendForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");

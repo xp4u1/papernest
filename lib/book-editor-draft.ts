@@ -4,12 +4,14 @@
  * when the author page sends the moderator back with `addAuthor`.
  */
 
+/** Unsaved editor state: field values, the chosen authors, and names typed as new authors. */
 export type BookDraft = {
   values: Record<string, string>;
   authors: { id: number; name: string }[];
   newAuthorNames: string[];
 };
 
+/** sessionStorage key holding all drafts, as one JSON object keyed by editor URL. */
 const STORAGE_KEY = "papernest.book-editor-draft";
 
 /** Query parameter the author page adds after a successful creation. */
@@ -25,6 +27,7 @@ export function draftKey(href: string): string {
   return url.pathname + url.search;
 }
 
+/** Reads all stored drafts; a missing or corrupt entry counts as no drafts. */
 function readAll(): Record<string, BookDraft> {
   try {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}");
@@ -33,6 +36,7 @@ function readAll(): Record<string, BookDraft> {
   }
 }
 
+/** Replaces all stored drafts with `drafts`. */
 function writeAll(drafts: Record<string, BookDraft>) {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(drafts));
 }

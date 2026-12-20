@@ -7,30 +7,35 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { RiCloseLine } from "@remixicon/react";
 
+/** Root of a modal dialog (Radix). Holds the open state. */
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
+/** Element that opens its {@link Dialog}. */
 function DialogTrigger({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/** Renders dialog content outside the normal DOM flow. */
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
 
+/** Element that closes its {@link Dialog}. */
 function DialogClose({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+/** Dimmed backdrop behind a {@link DialogContent}. */
 function DialogOverlay({
   className,
   ...props
@@ -47,6 +52,7 @@ function DialogOverlay({
   );
 }
 
+/** The dialog panel itself, centred over its overlay. `showCloseButton` shows the close button in the corner. */
 function DialogContent({
   className,
   children,
@@ -84,6 +90,7 @@ function DialogContent({
   );
 }
 
+/** Header area of a dialog, usually holding the title. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -94,6 +101,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Footer area of a dialog, usually holding the action buttons. */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -121,6 +129,7 @@ function DialogFooter({
   );
 }
 
+/** Accessible title of a {@link Dialog}; required for screen readers. */
 function DialogTitle({
   className,
   ...props
@@ -134,6 +143,7 @@ function DialogTitle({
   );
 }
 
+/** Accessible description of a {@link Dialog}. */
 function DialogDescription({
   className,
   ...props

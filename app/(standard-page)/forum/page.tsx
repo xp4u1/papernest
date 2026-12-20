@@ -21,9 +21,17 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { headers } from "next/headers";
 
+/** Posts per section and page on the forum overview. */
 const PAGE_SIZE = 4;
+/** Number of upcoming events shown above the discussions. */
 const UPCOMING_EVENTS_LIMIT = 5;
 
+/**
+ * Forum overview (`/forum`): upcoming events, discussions by latest activity,
+ * and newly opened discussions. The `q` parameter filters posts by title or
+ * content; `page` pages through both lists. Community moderators also see the
+ * "Event erstellen" button.
+ */
 export default async function ForumPage({
   searchParams,
 }: {

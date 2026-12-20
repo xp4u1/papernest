@@ -6,8 +6,10 @@ import { searchAuthors } from "@/lib/actions/authors";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+/** An author offered by the picker: its id and display name. */
 type AuthorOption = { id: number; name: string };
 
+/** Wait this long after the last keystroke before searching authors. */
 const SEARCH_DEBOUNCE_MS = 250;
 
 /**
@@ -15,6 +17,7 @@ const SEARCH_DEBOUNCE_MS = 250;
  *
  * Renders a hidden `authorIds` input per selected author, so the ids are submitted
  * with the surrounding form. The search box has no `name`, so it is not submitted.
+ * Unlike the book author picker, it cannot create new authors.
  */
 export default function EventAuthorPicker() {
   const [query, setQuery] = useState("");

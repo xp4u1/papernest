@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MAX_RATING } from "@/lib/reviews";
 import { Star, TriangleAlert } from "lucide-react";
 
+/** The review fields shown by {@link ReviewDetails}, as loaded by `getReviewDetails`. */
 export type ReviewDetailsData = {
   rating: number;
   hasSpoiler: boolean;

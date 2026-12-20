@@ -11,6 +11,7 @@ import {
   StatusActivityPayload,
 } from "@/lib/activity";
 
+/** Link to a book, showing its title. */
 function BookLink({
   payload,
 }: {
@@ -23,6 +24,7 @@ function BookLink({
   );
 }
 
+/** Sentence and user for a reading-progress or reading-status activity, e.g. "Hat Seiten 10 - 20 von …". */
 function BookRelatedContent({
   payload,
 }: {
@@ -67,6 +69,7 @@ function BookRelatedContent({
   );
 }
 
+/** Sentence and user for a forum post or comment activity. */
 function OtherContent({ payload }: { payload: ForumActivityPayload }) {
   return (
     <>
@@ -104,6 +107,13 @@ function OtherContent({ payload }: { payload: ForumActivityPayload }) {
   );
 }
 
+/**
+ * One entry of the activity feed: a cover (for book activities), the actor's
+ * sentence, and the time since it happened.
+ *
+ * @param payload - The activity, parsed with `parseActivityPayload`.
+ * @param ago - The already formatted relative time, e.g. "vor 2 Stunden".
+ */
 export default function ActivityCard({
   payload,
   ago,

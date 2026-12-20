@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 
+/** Example page that is only shown to signed-in users; others are sent to `/login`. */
 export default async function ProtectedPage() {
   const session = await auth.api.getSession({
     headers: await headers(),

@@ -11,6 +11,13 @@ import { addXp, XP_REWARDS } from "@/lib/xp";
 /** Returned to the form when creating a post fails; on success the action redirects. */
 export type CreatePostResult = { error: string } | undefined;
 
+/**
+ * Creates a forum post for the logged-in user, optionally linked to a book, and
+ * grants forum-post XP.
+ *
+ * @param formData - Fields `title` and `content` (both required), and optionally `book` (a book id).
+ * @returns An error message for the form; on success the action redirects to the new post.
+ */
 export async function createPost(
   formData: FormData,
 ): Promise<CreatePostResult> {

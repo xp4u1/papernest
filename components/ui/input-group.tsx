@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+/** Container that joins an input with addons (icons, buttons) into one field. */
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -22,6 +23,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Class variants of {@link InputGroupAddon}. */
 const inputGroupAddonVariants = cva(
   "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-xs font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-none [&>svg:not([class*='size-'])]:size-4",
   {
@@ -43,6 +45,7 @@ const inputGroupAddonVariants = cva(
   },
 );
 
+/** Icon or text attached to the start or end of an {@link InputGroup}. */
 function InputGroupAddon({
   className,
   align = "inline-start",
@@ -65,6 +68,7 @@ function InputGroupAddon({
   );
 }
 
+/** Class variants of {@link InputGroupButton}. */
 const inputGroupButtonVariants = cva(
   "flex items-center gap-2 text-xs shadow-none",
   {
@@ -82,6 +86,7 @@ const inputGroupButtonVariants = cva(
   },
 );
 
+/** Button placed inside an {@link InputGroupAddon}. */
 function InputGroupButton({
   className,
   type = "button",
@@ -101,6 +106,7 @@ function InputGroupButton({
   );
 }
 
+/** Plain text placed inside an {@link InputGroupAddon}. */
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -113,6 +119,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/** The text field inside an {@link InputGroup}. */
 function InputGroupInput({
   className,
   ...props
@@ -129,6 +136,7 @@ function InputGroupInput({
   );
 }
 
+/** The multi-line text field inside an {@link InputGroup}. */
 function InputGroupTextarea({
   className,
   ...props

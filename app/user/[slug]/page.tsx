@@ -17,6 +17,12 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+/**
+ * Public profile (`/user/[slug]`), where the slug is the username. Shows the
+ * reading heatmap, shelf, stats and recent activity. If the viewer may not see
+ * the profile (see `canViewProfile`), only a "private" notice is shown. An
+ * unknown username gives a 404.
+ */
 export default async function UserPage({
   params,
 }: {

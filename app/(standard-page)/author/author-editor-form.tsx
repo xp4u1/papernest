@@ -12,6 +12,7 @@ import { createAuthor, updateAuthor } from "@/lib/actions/author-editor";
 import Link from "next/link";
 import { FormEvent, useState, useTransition } from "react";
 
+/** German form labels of the author fields. */
 const LABELS: Record<AuthorFieldName, string> = {
   name: "Name",
   aliases: "Weitere Namen / Pseudonyme (durch Komma getrennt)",
@@ -20,6 +21,7 @@ const LABELS: Record<AuthorFieldName, string> = {
   deathDate: "Sterbedatum",
 };
 
+/** Example input shown in the date fields. */
 const PLACEHOLDERS: Partial<Record<AuthorFieldName, string>> = {
   birthDate: "z. B. 1883-07-03 oder 1883",
   deathDate: "z. B. 1924-06-03 oder 1924",

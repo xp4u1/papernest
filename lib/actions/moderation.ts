@@ -27,6 +27,7 @@ import { headers } from "next/headers";
 /** Result of a moderation action; `{ error }` is a German message for the user. */
 export type ModerationResult = { error: string } | { success: true };
 
+/** Transaction handle type, so helpers can run inside the caller's transaction. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** A rule was broken; the message is shown to the moderator. */

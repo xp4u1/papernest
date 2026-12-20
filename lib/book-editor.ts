@@ -26,6 +26,7 @@ export type BookFields = {
   coverLargeUrl: string | null;
 };
 
+/** Name of one editable book field, e.g. for diffs and form labels. */
 export type BookFieldName = keyof BookFields;
 
 /** Field names in form order. */
@@ -71,6 +72,7 @@ export function normalizeAuthorNames(values: FormDataEntryValue[]): string[] {
   return [...new Set(names)];
 }
 
+/** Outcome of {@link parseBookForm}: cleaned fields, or a German error message. */
 export type ParseResult =
   | { ok: true; fields: BookFields }
   | { ok: false; error: string };

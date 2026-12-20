@@ -7,6 +7,7 @@ import { MAX_RATING, MIN_RATING } from "@/lib/reviews";
 import { Check, Star } from "lucide-react";
 import { FormEvent, useState, useTransition } from "react";
 
+/** Selectable star values, from {@link MIN_RATING} to {@link MAX_RATING}. */
 const RATING_VALUES = Array.from(
   { length: MAX_RATING - MIN_RATING + 1 },
   (_, index) => MIN_RATING + index,
@@ -15,6 +16,7 @@ const RATING_VALUES = Array.from(
 /** Result of a review form action: an error for the form, or nothing when it redirects. */
 export type ReviewFormResult = { error: string } | undefined;
 
+/** Values that pre-fill the review form when editing an existing review. */
 export type ReviewFormInitialValues = {
   title: string;
   content: string;

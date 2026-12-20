@@ -10,8 +10,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { KeyboardEvent, useEffect, useState } from "react";
 
+/** An author offered by the picker: id and name. */
 type AuthorOption = { id: number; name: string };
 
+/** Wait this long after the last keystroke before searching authors. */
 const SEARCH_DEBOUNCE_MS = 250;
 
 /**

@@ -7,18 +7,25 @@ import NavbarProfileAvatar from "@/components/navbar-profile-avatar";
 import NavbarModLink from "@/components/navbar-mod-link";
 import NavbarSearch from "@/components/navbar-search";
 
+/** Serif font for headings; exposed as the `--font-heading` CSS variable. */
 const robotoSlabHeading = Roboto_Slab({
   subsets: ["latin"],
   variable: "--font-heading",
 });
 
+/** Sans-serif font for body text; exposed as the `--font-sans` CSS variable. */
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
+/** Page metadata for the browser tab and search engines. */
 export const metadata: Metadata = {
   title: "Papernest",
   description: "Lorem ipsum dolor sit amet",
 };
 
+/**
+ * Root layout around every page: fonts, the top navigation bar, and the page
+ * content. Client-side navigation keeps this shell mounted between pages.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{

@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { ilike } from "drizzle-orm";
 
+/** Maximum number of suggestions the author picker shows. */
 const MAX_RESULTS = 8;
 
 /**

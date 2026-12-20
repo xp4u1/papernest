@@ -15,8 +15,13 @@ import { eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+/**
+ * Result of a book action shown to the form. `undefined` means no error;
+ * successful saves redirect instead of returning.
+ */
 export type BookEditorResult = { error: string } | undefined;
 
+/** Transaction handle type, so helpers can run inside the caller's transaction. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Postgres unique violation (23505), possibly wrapped by drizzle. */
@@ -202,4 +207,5 @@ export async function updateBook(
   redirect(`/book/${bookId}`);
 }
 
+/** Thrown inside the update transaction when the book no longer exists; rolls the transaction back. */
 class BookNotFoundError extends Error {}

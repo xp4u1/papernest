@@ -8,6 +8,7 @@ import { Award, BookCheck, Flame } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+/** Stat slot with a dash, for stats that are not implemented yet (e.g. badges). */
 function StatPlaceholder({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
@@ -18,6 +19,12 @@ function StatPlaceholder({ icon, label }: { icon: ReactNode; label: string }) {
   );
 }
 
+/**
+ * Profile summary card: avatar, level with XP progress bar and title, reading
+ * streak, and number of books read.
+ *
+ * @param showProfileButton - Adds a "Zum Profil" link to the user's profile page.
+ */
 export default function XpStatsCard({
   username,
   image,

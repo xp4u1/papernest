@@ -14,6 +14,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+/** A titled block on the home page. */
 function HomeSection({
   title,
   children,
@@ -29,6 +30,11 @@ function HomeSection({
   );
 }
 
+/**
+ * Logged-in start page (`/home`): the activity feed of the user and their
+ * friends, the user's stats and books in progress, and recent forum posts.
+ * Signed-out visitors are sent to `/login`.
+ */
 export default async function Home() {
   const session = await auth.api.getSession({
     headers: await headers(),

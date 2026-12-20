@@ -6,12 +6,14 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { RiCheckLine, RiArrowRightSLine } from "@remixicon/react";
 
+/** Root of a dropdown menu (Radix). Holds the open state. */
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
+/** Renders menu content outside the normal DOM flow. */
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -20,6 +22,7 @@ function DropdownMenuPortal({
   );
 }
 
+/** Element that opens its {@link DropdownMenu}. */
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
@@ -31,6 +34,7 @@ function DropdownMenuTrigger({
   );
 }
 
+/** The floating panel of a dropdown menu. */
 function DropdownMenuContent({
   className,
   align = "start",
@@ -53,6 +57,7 @@ function DropdownMenuContent({
   );
 }
 
+/** Groups related menu items. */
 function DropdownMenuGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -61,6 +66,7 @@ function DropdownMenuGroup({
   );
 }
 
+/** A selectable entry of a dropdown menu. `variant="destructive"` styles it as a dangerous action. */
 function DropdownMenuItem({
   className,
   inset,
@@ -84,6 +90,7 @@ function DropdownMenuItem({
   );
 }
 
+/** A menu entry with an on/off check mark. */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -117,6 +124,7 @@ function DropdownMenuCheckboxItem({
   );
 }
 
+/** Groups {@link DropdownMenuRadioItem}s where exactly one is selected. */
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
@@ -128,6 +136,7 @@ function DropdownMenuRadioGroup({
   );
 }
 
+/** A menu entry with a dot, selectable within its {@link DropdownMenuRadioGroup}. */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -159,6 +168,7 @@ function DropdownMenuRadioItem({
   );
 }
 
+/** Non-interactive heading inside a dropdown menu. */
 function DropdownMenuLabel({
   className,
   inset,
@@ -179,6 +189,7 @@ function DropdownMenuLabel({
   );
 }
 
+/** Horizontal line between groups of menu items. */
 function DropdownMenuSeparator({
   className,
   ...props
@@ -192,6 +203,7 @@ function DropdownMenuSeparator({
   );
 }
 
+/** Keyboard shortcut hint, shown on the right of a menu item. */
 function DropdownMenuShortcut({
   className,
   ...props
@@ -208,12 +220,14 @@ function DropdownMenuShortcut({
   );
 }
 
+/** Root of a nested submenu. */
 function DropdownMenuSub({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }
 
+/** Entry that opens a nested submenu. */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -238,6 +252,7 @@ function DropdownMenuSubTrigger({
   );
 }
 
+/** The panel of a nested submenu. */
 function DropdownMenuSubContent({
   className,
   ...props

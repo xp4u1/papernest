@@ -22,12 +22,18 @@ import {
 } from "../../../lib/actions/bookshelf";
 import { ReadingStatus, readingStatusLabels } from "@/db/schema";
 
+/** A book found by ISBN, shown before it is added to the shelf. */
 type BookPreview = {
   id: number;
   title: string;
   cover: string | null;
 };
 
+/**
+ * "Buch hinzufügen" dialog on the shelf page: looks up a book by ISBN, lets the
+ * user pick a reading status, and adds it. Offers to create the book when the
+ * ISBN is unknown.
+ */
 export function AddBookModal() {
   const router = useRouter();
   const [open, setOpen] = useState(false);

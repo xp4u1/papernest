@@ -7,6 +7,10 @@ import { and, eq } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import NavbarProfileMenu from "@/components/navbar-profile-menu";
 
+/**
+ * Server component for the navbar's right side: a login button when signed
+ * out, otherwise the profile menu with the pending friend-request count.
+ */
 export default async function NavbarProfileAvatar() {
   const session = await auth.api.getSession({
     headers: await headers(),

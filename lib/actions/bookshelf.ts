@@ -10,6 +10,12 @@ import { isValidISBN } from "@/lib/utils";
 import { createPageActivity, createStatusActivity } from "../activity";
 import { addXp, xpForPages, XP_REWARDS } from "@/lib/xp";
 
+/**
+ * Adds a book to the logged-in user's bookshelf and records a status activity.
+ * Grants XP for adding the book, and more if it is added as completed.
+ *
+ * @returns `{ success: true }`, or an error if not logged in or the book is already on the shelf
+ */
 export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: "Nicht eingeloggt" };
@@ -44,6 +50,12 @@ export async function addToBookshelf(bookId: number, status: ReadingStatus) {
   return { success: true };
 }
 
+/**
+ * Removes one of the logged-in user's own bookshelf entries.
+ *
+ * @param entryId id of the bookshelf entry (not the book)
+ * @returns `{ success: true }`, or an error if not logged in or the entry is not the user's
+ */
 export async function removeFromBookshelf(
   entryId: number,
 ): Promise<{ success: true } | { success: false; error: string }> {
@@ -65,6 +77,13 @@ export async function removeFromBookshelf(
   return { success: true };
 }
 
+/**
+ * Changes the reading status of one of the user's bookshelf entries and records
+ * a status activity. Grants the completion XP only on the first switch to "completed".
+ *
+ * @param entryId id of the bookshelf entry (not the book)
+ * @returns `{ success: true }`, or an error if not logged in or the entry is not the user's
+ */
 export async function updateReadingStatus(
   entryId: number,
   status: ReadingStatus,
@@ -96,6 +115,14 @@ export async function updateReadingStatus(
   return { success: true };
 }
 
+/**
+ * Looks up a book by ISBN in the external library data. Hyphens and spaces are
+ * stripped before validation.
+ *
+ * @param isbn the ISBN as typed by the user (ISBN-10 or ISBN-13)
+ * @returns the populated book data, or a German error message if the ISBN is
+ *   invalid or no book was found
+ */
 export async function searchBookByISBN(
   isbn: string,
 ): Promise<
@@ -116,6 +143,14 @@ export async function searchBookByISBN(
   }
 }
 
+/**
+ * Stores the current page of one of the user's bookshelf entries. Records a
+ * page activity and grants XP for the pages read since the last update.
+ *
+ * @param entryId id of the bookshelf entry (not the book)
+ * @param currentPage the new page the user has reached
+ * @returns `{ success: true }`, or an error if not logged in or the entry is not the user's
+ */
 export async function updateCurrentPage(
   entryId: number,
   currentPage: number,

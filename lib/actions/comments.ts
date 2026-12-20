@@ -8,6 +8,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { addXp, XP_REWARDS } from "@/lib/xp";
 
+/**
+ * Creates a comment (or a reply, if `parentCommentId` is set) on a forum post,
+ * records a forum activity and grants comment XP. Silently does nothing if the
+ * user is not logged in or the text is empty.
+ *
+ * @param formData fields `text`, `postId`, and optionally `parentCommentId`
+ *   (the form sends `postId` as a string, so it is parsed here)
+ */
 export async function createComment(formData: FormData) {
   const session = await auth.api.getSession({
     headers: await headers(),

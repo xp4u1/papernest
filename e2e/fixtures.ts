@@ -6,16 +6,19 @@
  * running app accepts it. Requires `DATABASE_URL` and `BETTER_AUTH_SECRET`
  * to match the server under test.
  */
+
 import type { Browser, BrowserContext, Page, Request } from "@playwright/test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "../db/schema";
 
+/** Database handle used by the fixtures to seed and clean up test data. */
 const db = drizzle(new Pool({ connectionString: process.env.DATABASE_URL }), {
   schema,
 });
 
+/** Base URL of the app under test. */
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 /**

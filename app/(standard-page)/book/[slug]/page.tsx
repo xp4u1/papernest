@@ -14,8 +14,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BookshelfCard from "./bookshelf-card";
 
+/** Number of forum posts about the book per page ("Mehr Beiträge laden"). */
 const PAGE_SIZE = 3;
 
+/**
+ * Book page (`/book/[slug]`): cover, authors, description, related forum posts,
+ * the viewer's shelf entry, community rating, and bibliographic details.
+ * The slug is the book id; an unknown id gives a 404.
+ */
 export default async function BookPage({
   params,
   searchParams,

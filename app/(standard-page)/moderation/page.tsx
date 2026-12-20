@@ -10,8 +10,10 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+/** Number of most recent edits shown in the feed. */
 const FEED_LIMIT = 100;
 
+/** German labels for the review state of an edit. */
 const STATUS_LABELS = {
   pending: "offen",
   approved: "freigegeben",
