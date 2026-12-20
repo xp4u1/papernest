@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="de"
       className={cn("font-sans", inter.variable, robotoSlabHeading.variable)}
     >
       <body className="antialiased min-h-screen flex flex-col">
