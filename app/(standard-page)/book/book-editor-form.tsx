@@ -87,6 +87,9 @@ export default function BookEditorForm({
   useEffect(() => {
     if (addedAuthor) {
       // The draft is only read when returning from the author page.
+      // shortcut: sessionStorage is only readable in the browser,
+      // so this must run in an effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRestored(takeBookDraft(draftKey(window.location.href)));
     }
     // Only on mount: the draft belongs to this single return trip.

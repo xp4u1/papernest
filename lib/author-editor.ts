@@ -31,8 +31,7 @@ export type AuthorFormValues = Record<AuthorFieldName, string>;
 
 /** Outcome of {@link parseAuthorForm}: cleaned fields, or a German error message. */
 export type AuthorParseResult =
-  | { ok: true; fields: AuthorFields }
-  | { ok: false; error: string };
+  { ok: true; fields: AuthorFields } | { ok: false; error: string };
 
 /** Trims a form value; blank values become `null`. */
 function optionalText(value: string | null): string | null {

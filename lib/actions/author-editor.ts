@@ -30,9 +30,7 @@ import { redirect } from "next/navigation";
  * - `undefined`: the form's initial state before any result; the actions do not return it.
  */
 export type AuthorEditorResult =
-  | { error: string }
-  | { success: true }
-  | undefined;
+  { error: string } | { success: true } | undefined;
 
 /**
  * Checks that the current request comes from a logged-in user.
