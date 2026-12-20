@@ -94,11 +94,18 @@ export default async function Home() {
     data: parseActivityPayload(entry.payload),
   }));
 
+  const recentPosts = await getRecentlyActivePosts(undefined, 3);
+
   return (
     <div className="flex gap-15">
       <div className="flex flex-col w-full gap-4">
         <HomeSection title="Aktivität">
           <div className="flex flex-col gap-3 mb-20">
+            {activityEntries.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Noch keine Aktivität.
+              </p>
+            )}
             {activityEntries.map((entry) => (
               <ActivityCard
                 key={entry.id}
@@ -151,7 +158,12 @@ export default async function Home() {
 
         <HomeSection title="Aktuelles im Forum">
           <div className="flex flex-col gap-3">
-            {(await getRecentlyActivePosts(undefined, 3)).map((post) => (
+            {recentPosts.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Noch keine Diskussionen.
+              </p>
+            )}
+            {recentPosts.map((post) => (
               <ForumEntryCard
                 key={post.id}
                 id={post.id}

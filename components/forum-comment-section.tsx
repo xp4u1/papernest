@@ -34,6 +34,9 @@ export default function ForumCommentSection({
 
       <h1 className="font-bold font-heading text-lg mt-10">Antworten</h1>
 
+      {comments.length === 0 && (
+        <p className="text-sm text-muted-foreground">Noch keine Kommentare.</p>
+      )}
       {comments.map((comment) => (
         <Comment key={comment.id} comment={comment} />
       ))}
