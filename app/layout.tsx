@@ -19,7 +19,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 /** Page metadata for the browser tab and search engines. */
 export const metadata: Metadata = {
   title: "Papernest",
-  description: "Lorem ipsum dolor sit amet",
+  description:
+    "Bücher verwalten, bewerten und mit anderen Lesern im Forum diskutieren.",
 };
 
 /**
