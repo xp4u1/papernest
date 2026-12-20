@@ -49,6 +49,7 @@ export const FIELD_LABELS: Record<string, string> = {
   title: "Titel",
   description: "Beschreibung",
   series: "Reihe",
+  seriesPosition: "Position in der Reihe",
   subjects: "Themen / Tags",
   subjectPeople: "Personen",
   subjectPlaces: "Orte",

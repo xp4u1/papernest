@@ -10,6 +10,7 @@ export type BookFields = {
   title: string;
   description: string | null;
   series: string | null;
+  seriesPosition: number | null;
   subjects: string[];
   subjectPeople: string[];
   subjectPlaces: string[];
@@ -34,6 +35,7 @@ export const BOOK_FIELD_NAMES: BookFieldName[] = [
   "title",
   "description",
   "series",
+  "seriesPosition",
   "subjects",
   "subjectPeople",
   "subjectPlaces",
@@ -92,6 +94,7 @@ export function bookFieldsFromRow(row: Book): BookFields {
     title: row.title,
     description: row.description,
     series: row.series,
+    seriesPosition: row.seriesPosition,
     subjects: row.subjects ?? [],
     subjectPeople: row.subjectPeople ?? [],
     subjectPlaces: row.subjectPlaces ?? [],
@@ -134,6 +137,8 @@ export function toFormValues(fields: BookFields | null): BookFormValues {
     title: text(fields?.title),
     description: text(fields?.description),
     series: text(fields?.series),
+    seriesPosition:
+      fields?.seriesPosition == null ? "" : String(fields.seriesPosition),
     subjects: (fields?.subjects ?? []).join(", "),
     subjectPeople: (fields?.subjectPeople ?? []).join(", "),
     subjectPlaces: (fields?.subjectPlaces ?? []).join(", "),
@@ -184,6 +189,27 @@ export function parseBookForm(formData: FormData): ParseResult {
     pages = Number(pagesText);
   }
 
+  const series = optionalText(raw("series"));
+  const seriesPositionText = optionalText(raw("seriesPosition"));
+  let seriesPosition: number | null = null;
+  if (seriesPositionText !== null) {
+    // Accepts "3" and "1,5" (German decimal comma) as well as "1.5".
+    if (!/^\d+([.,]\d+)?$/.test(seriesPositionText)) {
+      return {
+        ok: false,
+        error:
+          "Die Position in der Reihe muss eine Zahl sein, z. B. 3 oder 1,5.",
+      };
+    }
+    seriesPosition = Number(seriesPositionText.replace(",", "."));
+    if (series === null) {
+      return {
+        ok: false,
+        error: "Bitte gib eine Reihe an, bevor du eine Position setzt.",
+      };
+    }
+  }
+
   const coverFields = [
     ["coverSmallUrl", "Cover (klein)"],
     ["coverMediumUrl", "Cover (mittel)"],
@@ -210,7 +236,8 @@ export function parseBookForm(formData: FormData): ParseResult {
     fields: {
       title,
       description: optionalText(raw("description")),
-      series: optionalText(raw("series")),
+      series,
+      seriesPosition,
       subjects: parseList(raw("subjects")),
       subjectPeople: parseList(raw("subjectPeople")),
       subjectPlaces: parseList(raw("subjectPlaces")),

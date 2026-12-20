@@ -6,6 +6,7 @@ import {
   text,
   timestamp,
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   index,
@@ -164,7 +165,10 @@ export const book = pgTable(
 
     title: text("title").notNull(),
     description: text("description"),
-    series: text("series"), // todo: maybe parse this to make it queryable
+    /** Series name as free text. Books with the same name belong to the same series. */
+    series: text("series"),
+    /** Position of the book in its series, e.g. 3 or 1.5 for novellas between volumes. */
+    seriesPosition: doublePrecision("series_position"),
     subjects: text("subjects").array(),
     subjectPeople: text("subject_people").array(),
     subjectPlaces: text("subject_places").array(),
@@ -193,6 +197,7 @@ export const book = pgTable(
     index("book_isbn10_idx").on(table.isbn10),
     index("book_isbn13_idx").on(table.isbn13),
     index("book_title_idx").on(table.title),
+    index("book_series_idx").on(table.series),
   ],
 );
 
