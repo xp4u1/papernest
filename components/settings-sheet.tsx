@@ -84,7 +84,7 @@ export function SettingsSheet({
             Einstellungen
           </SheetTitle>
           <SheetDescription>
-            Lege fest, wer dein Profil einsehen darf.
+            Passe deine Profil- und App-Einstellungen an.
           </SheetDescription>
         </SheetHeader>
 

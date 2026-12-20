@@ -95,6 +95,15 @@ export default async function BookPage({
     ? await getUserReviewPostId(session.user.id, book.id)
     : null;
 
+  const topics = (
+    [
+      ["Charaktere", book.subjectPeople ?? []],
+      ["Orte", book.subjectPlaces ?? []],
+      ["Zeit", book.subjectTimes ?? []],
+      ["Schlagwörter", book.subjects ?? []],
+    ] as [string, string[]][]
+  ).filter(([, values]) => values.length > 0);
+
   return (
     <div>
       <header className="flex gap-10">
@@ -253,40 +262,14 @@ export default async function BookPage({
           <h1 className="font-bold font-heading text-lg mt-10">Themen</h1>
           <Card>
             <CardContent className="flex flex-col gap-3">
-              {book.subjectPeople && (
-                <div>
-                  <p className="text-muted-foreground">Charaktere</p>
-                  <p>{book.subjectPeople.join(", ")}</p>
+              {topics.map(([label, values]) => (
+                <div key={label}>
+                  <p className="text-muted-foreground">{label}</p>
+                  <p>{values.join(", ")}</p>
                 </div>
-              )}
+              ))}
 
-              {book.subjectPlaces && (
-                <div>
-                  <p className="text-muted-foreground">Orte</p>
-                  <p>{book.subjectPlaces.join(", ")}</p>
-                </div>
-              )}
-
-              {book.subjectTimes && (
-                <div>
-                  <p className="text-muted-foreground">Zeit</p>
-                  <p>{book.subjectTimes.join(", ")}</p>
-                </div>
-              )}
-
-              {book.subjects && (
-                <div>
-                  <p className="text-muted-foreground">Schlagwörter</p>
-                  <p>{book.subjects.join(", ")}</p>
-                </div>
-              )}
-
-              {!(
-                book.subjectPeople ||
-                book.subjectPlaces ||
-                book.subjectTimes ||
-                book.subjects
-              ) && (
+              {topics.length === 0 && (
                 <p>
                   Wir haben leider keine weiteren Informationen über das Buch.
                 </p>
