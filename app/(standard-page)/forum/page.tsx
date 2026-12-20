@@ -126,6 +126,11 @@ export default async function ForumPage({
         </h1>
 
         <div className="flex flex-col gap-3">
+          {recentlyActive.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Noch keine Diskussionen.
+            </p>
+          )}
           {recentlyActive.map((entry) => (
             <ForumEntryCard
               key={entry.id}
@@ -144,6 +149,11 @@ export default async function ForumPage({
         </h1>
 
         <div className="flex flex-col gap-3">
+          {newlyCreated.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Noch keine Diskussionen.
+            </p>
+          )}
           {newlyCreated.map((entry) => (
             <ForumEntryCard
               key={entry.id}

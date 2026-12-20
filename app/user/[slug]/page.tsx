@@ -164,6 +164,11 @@ export default async function UserPage({
 
             <Card>
               <CardContent className="flex flex-wrap gap-3">
+                {bookshelfEntries.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Noch keine Bücher im Regal.
+                  </p>
+                )}
                 {bookshelfEntries.map((entry) => (
                   <Link key={entry.bookId} href={`/book/${entry.bookId}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -215,6 +220,11 @@ export default async function UserPage({
 
             <h1 className="font-bold font-heading text-lg mt-10">Aktivität</h1>
 
+            {activityEntries.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Noch keine Aktivität.
+              </p>
+            )}
             {activityEntries.map((entry) => (
               <ActivityCard
                 key={entry.id}
