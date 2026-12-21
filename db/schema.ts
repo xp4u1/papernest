@@ -17,12 +17,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-/** Scratch table from the initial setup; not used by the app. */
-export const test = pgTable("test", {
-  id: text().primaryKey(),
-  content: text().notNull(),
-});
-
 // Auth data
 
 /** Allowed values for who may see a user's library and reading progress. */
