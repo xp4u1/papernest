@@ -129,6 +129,9 @@ export async function searchBookByISBN(
   | { success: true; data: Awaited<ReturnType<typeof populateBookByISBN>> }
   | { success: false; error: string }
 > {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false, error: "Nicht eingeloggt" };
+
   const cleanISBN = isbn.replace(/[-\s]/g, "");
 
   if (!isValidISBN(cleanISBN)) {
