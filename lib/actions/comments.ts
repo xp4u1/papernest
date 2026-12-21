@@ -31,6 +31,9 @@ export async function createComment(formData: FormData) {
   }
 
   const postId = Number.parseInt(formData.get("postId")?.toString() || "");
+  if (!Number.isSafeInteger(postId)) {
+    return;
+  }
 
   const values: typeof comment.$inferInsert = {
     content: content.toString(),
