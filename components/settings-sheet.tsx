@@ -12,6 +12,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
+  deleteAccount,
   updateHideSpoilers,
   updateProfileVisibility,
 } from "@/lib/actions/settings";
@@ -46,6 +47,21 @@ export function SettingsSheet({
   const [hideSpoilers, setHideSpoilers] = useState(initialHideSpoilers);
   const [spoilerError, setSpoilerError] = useState<string | null>(null);
   const [spoilerPending, startSpoilerTransition] = useTransition();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletePending, startDeleteTransition] = useTransition();
+
+  function confirmAccountDeletion() {
+    setDeleteError(null);
+    startDeleteTransition(async () => {
+      // on success the action redirects, so a result only comes back on failure
+      const result = await deleteAccount();
+      if (result) {
+        setDeleteError(result.error);
+        setConfirmDelete(false);
+      }
+    });
+  }
 
   function toggleHideSpoilers() {
     if (spoilerPending) return;
@@ -153,6 +169,55 @@ export function SettingsSheet({
 
             {spoilerError && (
               <p className="text-xs text-destructive">{spoilerError}</p>
+            )}
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <h2 className="font-bold font-heading text-sm">Konto</h2>
+
+            {confirmDelete ? (
+              <div
+                role="alertdialog"
+                aria-label="Konto löschen bestätigen"
+                className="flex flex-col gap-3 border-2 border-destructive p-3"
+              >
+                <p className="text-xs">
+                  Dein Konto und alle deine Daten (Bücherregal, Beiträge,
+                  Kommentare, Freundschaften, XP) werden unwiderruflich
+                  gelöscht.
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={deletePending}
+                    onClick={confirmAccountDeletion}
+                  >
+                    Endgültig löschen
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={deletePending}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Abbrechen
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmDelete(true)}
+                className="justify-start text-destructive"
+              >
+                Konto löschen
+              </Button>
+            )}
+
+            {deleteError && (
+              <p className="text-xs text-destructive">{deleteError}</p>
             )}
           </section>
         </SheetBody>

@@ -47,6 +47,7 @@ Status is either `Accepted` or, when a decision is replaced, `Superseded by ADR-
 - [ADR-0012: Authorization checked inside every action and page](0012-authorization-in-actions.md)
 - [ADR-0025: Spoiler hiding in the client](0025-spoilers-hidden-on-the-client.md)
 - [ADR-0029: Configuration and secrets through environment variables](0029-config-and-secrets-via-environment.md)
+- [ADR-0031: Account deletion by deleting the user row](0031-account-deletion-by-cascade.md)
 
 ### User interface
 
