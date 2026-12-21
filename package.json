@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env scripts/seed.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",
