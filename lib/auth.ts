@@ -50,7 +50,14 @@ export const auth = betterAuth({
     additionalFields: {
       username: {
         type: "string",
-        input: false,
+        input: true,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      update: {
+        before: async () => false,
       },
     },
   },
