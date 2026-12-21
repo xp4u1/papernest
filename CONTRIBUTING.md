@@ -68,6 +68,8 @@ pnpm test      # Run tests
 
 Database interactions are handled by [Drizzle ORM](https://orm.drizzle.team/docs/overview). If you modify the schema (`db/schema.ts`), ensure your development database has the latest migrations applied and generate new migrations for your changes.
 
+To fill the development database with sample books, authors, users and posts, run `pnpm db:seed`. It replaces the previous seed data on every run. Set `SEED_USERNAME` to your own Discord username to make your account a friend of a seed user with a book on its shelf.
+
 ```bash
 pnpm exec drizzle-kit generate   # Generate migrations
 pnpm exec drizzle-kit migrate    # Migrate database
@@ -81,7 +83,7 @@ pnpm exec drizzle-kit studio     # Interactive editor
 
 ## Architecture Overview
 
-todo: explain this
+Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/).
 
 ## Submitting Changes
 
