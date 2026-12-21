@@ -97,8 +97,8 @@ export default async function Home() {
   const recentPosts = await getRecentlyActivePosts(undefined, 3);
 
   return (
-    <div className="flex gap-15">
-      <div className="flex flex-col w-full gap-4">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-15">
+      <div className="flex flex-col w-full gap-4 order-last lg:order-0">
         <HomeSection title="Aktivität">
           <div className="flex flex-col gap-3 mb-20">
             {activityEntries.length === 0 && (
@@ -116,7 +116,7 @@ export default async function Home() {
           </div>
         </HomeSection>
       </div>
-      <div className="flex flex-col gap-10 max-w-lg min-w-96">
+      <div className="flex flex-col gap-10 lg:min-w-150">
         <HomeSection title="Deine Stats">
           <XpStatsCard
             username={session.user.username}

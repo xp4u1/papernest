@@ -38,11 +38,11 @@ export default function RootLayout({
       className={cn("font-sans", inter.variable, robotoSlabHeading.variable)}
     >
       <body className="antialiased min-h-screen flex flex-col">
-        <nav className="flex justify-between items-center p-4 border-b-2 border-foreground/10 text-sm">
-          <h1 className="text-xl font-bold font-heading">
+        <nav className="flex flex-wrap justify-between items-center gap-x-4 gap-y-3 p-4 border-b-2 border-foreground/10 text-sm">
+          <h1 className="hidden sm:block text-xl font-bold font-heading">
             <Link href="/home">Papernest</Link>
           </h1>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
             <Link href="/home">Home</Link>
             <Link href="/user">Profil</Link>
             <Link href="/bookshelf">Bücher</Link>
