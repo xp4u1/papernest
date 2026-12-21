@@ -22,8 +22,8 @@ Choose the CI system, where images are stored, the deployment mechanism, and whi
 Option 1, as implemented in `.github/workflows/`:
 
 - `code-quality.yml` (every push): `pnpm lint`, `prettier --check`, `pnpm test` (Vitest).
-- `e2e.yml` (pushes to `main` and every pull request): `drizzle-kit migrate` against a Postgres service, build, install Playwright Chromium, run `playwright test`, upload the report.
-- `deploy.yml`: on push to `main`, build the Docker image and push it to `ghcr.io/<repo>`, then call the Dokploy webhook (`DOKPLOY_WEBHOOK` secret), which makes Dokploy pull and restart the service.
+- `e2e.yml` (every pull request, and as a required job of `deploy.yml`): `drizzle-kit migrate` against a Postgres service, build, install Playwright Chromium, run `playwright test`, upload the report.
+- `deploy.yml`: on push to `main`, first run `code-quality.yml` and `e2e.yml` as required jobs (`needs: [quality, e2e]`); only if both pass, build the Docker image and push it to `ghcr.io/<repo>`, then call the Dokploy webhook (`DOKPLOY_WEBHOOK` secret), which makes Dokploy pull and restart the service.
 
 ## Why
 
@@ -36,7 +36,7 @@ Option 1, as implemented in `.github/workflows/`:
 ## Consequences
 
 - Deployment happens on every push to `main`. There is no staging environment and no manual approval step.
-- The deploy job does not wait for the checks. Deploy runs on every push to `main` independently of the Code Quality and E2E workflows, so a red `main` can still be deployed unless branch protection or workflow dependencies are added.
+- The deploy job waits for the Code Quality and E2E jobs (`needs`), so a red `main` is not deployed.
 - Migrations run at container start (ADR-0008), so a deploy is also a database change.
 - The Dokploy webhook is a secret; anyone holding it can trigger a redeploy.
 - Action versions are pinned to major versions (for example `actions/checkout@v7`), so breaking changes in the actions are picked up automatically within the major version.
