@@ -124,7 +124,7 @@ export default function ActivityCard({
   return (
     <Card>
       <CardContent>
-        <div className="flex gap-6 items-stretch">
+        <div className="flex gap-6 items-stretch min-w-0">
           {(isPageActivity(payload) || isStatusActivity(payload)) && (
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -135,8 +135,8 @@ export default function ActivityCard({
               />
             </div>
           )}
-          <div className="flex flex-row w-full">
-            <div className="flex-1 flex flex-col gap-2 justify-center">
+          <div className="flex flex-row w-full min-w-0 wrap-break-word">
+            <div className="flex-1 min-w-0 flex flex-col gap-2 justify-center">
               {(isPageActivity(payload) || isStatusActivity(payload)) && (
                 <BookRelatedContent payload={payload} />
               )}

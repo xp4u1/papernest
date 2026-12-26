@@ -25,25 +25,21 @@ type BookWithProgress = Book & {
  */
 export default function BookTable({ books }: { books: BookWithProgress[] }) {
   return (
-    <Table className="bg-card text-card-foreground border table-fixed">
-      <colgroup>
-        <col className="w-[55%]" />
-        <col className="w-[15%]" />
-        <col className="w-[15%]" />
-        <col className="w-[15%]" />
-      </colgroup>
+    <Table className="bg-card text-card-foreground border">
       <TableHeader>
         <TableRow>
           <TableHead>Titel</TableHead>
           <TableHead className="text-center">Fortschritt</TableHead>
           <TableHead className="text-center">Bewertung</TableHead>
-          <TableHead className="text-center">Typ</TableHead>
+          <TableHead className="hidden sm:table-cell text-center">
+            Typ
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {books.map((book) => (
           <TableRow key={book.id}>
-            <TableCell>
+            <TableCell className="whitespace-normal wrap-break-word">
               <Link href={`/book/${book.id}`}>{book.title}</Link>
             </TableCell>
             <TableCell className="group">
@@ -82,14 +78,16 @@ export default function BookTable({ books }: { books: BookWithProgress[] }) {
                   <Link
                     href={`/forum/new/review?book=${book.id}`}
                     aria-label="Rezension schreiben"
-                    className="invisible group-hover:visible cursor-pointer"
+                    className="cursor-pointer p-1 text-muted-foreground hover:text-foreground"
                   >
                     <Pencil className="h-3 w-3" />
                   </Link>
                 </span>
               )}
             </TableCell>
-            <TableCell className="text-center">{book.physicalFormat}</TableCell>
+            <TableCell className="hidden sm:table-cell text-center">
+              {book.physicalFormat}
+            </TableCell>
           </TableRow>
         ))}
 
