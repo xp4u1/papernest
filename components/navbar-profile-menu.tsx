@@ -42,9 +42,12 @@ export default function NavbarProfileMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger
+          aria-label="Profil-Menü"
+          className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Avatar>
-            <AvatarImage src={image ?? undefined}></AvatarImage>
+            <AvatarImage src={image ?? undefined} alt=""></AvatarImage>
             <AvatarFallback>{initial}</AvatarFallback>
             {pendingCount > 0 && <AvatarBadge />}
           </Avatar>
