@@ -46,6 +46,7 @@ export default function Comment({ comment }: { comment: NestedComment }) {
 
           <Button
             variant="ghost"
+            aria-label="Antworten"
             onClick={() => {
               setShowForm(!showForm);
               document.getElementById(`reply-${comment.id}`)?.scrollIntoView();
