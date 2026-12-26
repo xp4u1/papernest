@@ -80,7 +80,12 @@ export default function ReadingHeatmap({ data }: { data: HeatmapEntry[] }) {
 
   return (
     <>
-      <div className="flex flex-row-reverse overflow-x-auto">
+      <div
+        className="flex flex-row-reverse overflow-x-auto"
+        role="region"
+        aria-label="Leseaktivität der letzten 12 Monate"
+        tabIndex={0}
+      >
         <HeatMap
           value={data}
           startDate={oneYearAgo}

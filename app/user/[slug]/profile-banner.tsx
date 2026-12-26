@@ -30,7 +30,7 @@ export default function ProfileBanner({
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-zinc-800" />
       </div>
 
-      <div className="relative -mt-36 px-28 pb-6">
+      <div className="relative -mt-36 px-4 md:px-28 pb-6">
         <div className="flex items-end gap-7">
           <Avatar className="size-32 border-4 border-white">
             <AvatarImage src={profileImage} alt={name} />

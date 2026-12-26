@@ -39,6 +39,7 @@ export default function CommunityRatingCard({
         <div className="flex items-center gap-3">
           <span
             className="inline-flex gap-0.5"
+            role="img"
             aria-label={`Durchschnitt: ${average} von ${MAX_RATING} Sternen`}
           >
             {Array.from({ length: MAX_RATING }, (_, index) => (
