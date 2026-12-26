@@ -95,6 +95,22 @@ describe("createComment", () => {
     );
   });
 
+  it("ignores a comment whose post id is missing or not a number", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "session-id" },
+      user: { id: "user-id" },
+    });
+
+    const formData = new FormData();
+    formData.set("text", "Great post");
+    formData.set("postId", "abc");
+
+    await createComment(formData);
+
+    expect(dbMock.insert).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
   it("creates a reply with a parent comment id", async () => {
     getSessionMock.mockResolvedValue({
       session: { id: "session-id" },
