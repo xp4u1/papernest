@@ -32,5 +32,5 @@ Option 1: PostgreSQL, version 18 in `compose.yaml` and for local development. It
 
 - Postgres-specific SQL is used in places (`db.execute` in `lib/forum.ts` and `lib/streak.ts`), so the code is not portable to other databases.
 - Search and any future caching may need extra infrastructure once data grows. For now nothing else runs.
-- The database is a single point of failure, so backups and restore procedures are an operational responsibility (not yet documented in this repo).
+- The database is a single point of failure, so backups and restore procedures are an operational responsibility. Production backups run on a schedule to S3-compatible storage through Dokploy (see the Deployment page in the [project wiki](https://github.com/xp4u1/papernest/wiki)).
 - Local development needs Docker or a local Postgres (`compose.yaml`).
