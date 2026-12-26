@@ -106,16 +106,16 @@ export default async function BookPage({
 
   return (
     <div>
-      <header className="flex gap-10">
+      <header className="flex flex-col md:flex-row gap-6 md:gap-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          className="rounded-sm shadow-xl"
+          className="rounded-sm shadow-xl w-40 md:w-auto self-start"
           src={book.coverMediumUrl ?? undefined}
           alt="cover"
         />
 
-        <div className="flex flex-col gap-5 justify-end">
-          <h1 className="font-heading font-bold text-7xl text-zinc-700">
+        <div className="flex flex-col gap-5 justify-end min-w-0">
+          <h1 className="font-heading font-bold text-4xl md:text-7xl wrap-break-word text-zinc-700">
             {book.title}
           </h1>
           <p className="font-heading text-xl italic text-zinc-700">
@@ -132,7 +132,7 @@ export default async function BookPage({
         </div>
       )}
 
-      <div className="flex gap-15">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-15">
         <div className="flex-1 flex flex-col gap-5">
           <h1 className="font-bold font-heading text-lg mt-10">
             Zusammenfassung
@@ -203,7 +203,7 @@ export default async function BookPage({
           </div>
         </div>
 
-        <div className="max-w-120 min-w-80 flex flex-col gap-5">
+        <div className="max-w-120 lg:min-w-80 flex flex-col gap-5">
           <h1 className="font-bold font-heading text-lg mt-10">Bücherregal</h1>
           <BookshelfCard bookId={book.id} bookshelfEntry={bookshelf} />
 

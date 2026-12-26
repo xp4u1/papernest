@@ -62,7 +62,7 @@ export default async function FriendsPage() {
   const friends = rows.filter((friendship) => friendship.status === "accepted");
 
   return (
-    <div className="flex gap-15">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-15">
       <div className="flex flex-col w-full gap-10">
         <h1 className="font-bold font-heading text-2xl">Freunde</h1>
 
@@ -89,7 +89,7 @@ export default async function FriendsPage() {
         ))}
       </div>
 
-      <section className="flex flex-col gap-3 max-w-lg min-w-96">
+      <section className="flex flex-col gap-3 lg:max-w-lg lg:min-w-96">
         <h2 className="font-bold font-heading text-lg">Meine Freunde</h2>
         <Card>
           <CardContent className="flex flex-col gap-3">

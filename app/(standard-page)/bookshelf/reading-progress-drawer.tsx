@@ -65,7 +65,7 @@ export function ReadingProgressDrawer({
       <DrawerTrigger asChild>
         <button
           aria-label="Lesefortschritt bearbeiten"
-          className="invisible group-hover:visible cursor-pointer"
+          className="cursor-pointer p-1 text-muted-foreground hover:text-foreground"
         >
           <Plus className="h-3 w-3" />
         </button>

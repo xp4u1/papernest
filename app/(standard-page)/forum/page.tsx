@@ -69,8 +69,8 @@ export default async function ForumPage({
   const hasMore = recentlyActiveResult.hasMore || newlyCreatedResult.hasMore;
 
   return (
-    <div className="flex gap-15">
-      <div className="w-64 flex flex-col gap-5">
+    <div className="flex flex-col lg:flex-row gap-6 lg:gap-15">
+      <div className="w-full lg:w-64 flex flex-col gap-5">
         <Button asChild color="primary" className="p-5">
           <Link href="/forum/new">Beitrag erstellen</Link>
         </Button>

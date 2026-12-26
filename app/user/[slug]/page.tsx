@@ -146,7 +146,7 @@ export default async function UserPage({
       <ProfileBanner name={user.username} profileImage={user.image!} />
 
       <PageContainer>
-        <div className="flex gap-15 justify-between">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-15 justify-between">
           <section className="flex-1 min-w-0 flex flex-col gap-5">
             <h1 className="font-bold font-heading text-lg">
               Aktivitätsverlauf
@@ -183,7 +183,7 @@ export default async function UserPage({
             </Card>
           </section>
 
-          <section className="min-w-150 flex flex-col gap-5">
+          <section className="lg:min-w-150 flex flex-col gap-5">
             <h1 className="font-bold font-heading text-lg">Statistik</h1>
             <XpStatsCard
               username={user.username}
