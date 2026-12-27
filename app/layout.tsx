@@ -53,6 +53,10 @@ export default function RootLayout({
           <NavbarProfileAvatar />
         </nav>
         <div className="flex-1 bg-zinc-50 dark:bg-black">{children}</div>
+        <footer className="flex gap-6 justify-center p-4 border-t-2 border-foreground/10 text-xs">
+          <Link href="/imprint">Impressum</Link>
+          <Link href="/privacy">Datenschutz</Link>
+        </footer>
       </body>
     </html>
   );
